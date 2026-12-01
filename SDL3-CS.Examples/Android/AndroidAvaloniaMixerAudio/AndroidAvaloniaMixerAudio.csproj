@@ -12,7 +12,7 @@
     <AndroidUseFastDeployment>false</AndroidUseFastDeployment>
     <TrimMode>full</TrimMode>
     <SDL3CSExampleUseMixer>true</SDL3CSExampleUseMixer>
-    <SDL3CSMixerVersion>3.2.4.9</SDL3CSMixerVersion>
+    <SDL3CSMixerVersion>3.2.4.15</SDL3CSMixerVersion>
   </PropertyGroup>
 
   <ItemGroup>
