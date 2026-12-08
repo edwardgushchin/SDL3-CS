@@ -9,7 +9,7 @@
     "androidPlatformArchiveUrl": "https://dl.google.com/android/repository/platform-35_r02.zip",
     "androidPlatformArchiveSha256": "0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0",
     "androidPlatformJarSha256": "4566663c3876e022b4fa4ced8c8697c4ab1688267f090114fd92d027b32e619b",
-    "androidBridgeJarSha256": "90d76b320d1a98871db2619dbbe7f9dccd43bc2392c1517d612f6391e44ac803",
+    "androidBridgeJarSha256": "50ba4bfa384f74f44a3b43e8c29a3d2b6e6e15881353075ce94b188126f9aa17",
     "androidBridgeJavaRelease": 11,
     "androidBridgeSetupJavaVersion": "11.0.32+9",
     "androidBridgeJavacVersion": "11.0.32",
@@ -496,16 +496,17 @@
       "id": "SDL",
       "repository": "https://github.com/edwardgushchin/SDL",
       "upstreamRepository": "https://github.com/libsdl-org/SDL",
-      "sourceRef": "f00dc919ca35b9756316e86c4777392de442f9b2",
+      "sourceRef": "4efb4a0d95e8187a77f2574d197e6843e483c5bf",
+      "sourceTag": "release-3.4.22",
       "sourceFolder": "SDL",
-      "nativeVersion": "3.4.20",
+      "nativeVersion": "3.4.22",
       "packageNameSuffix": "",
       "dependencies": [],
       "cmakeArgs": [
         "-DSDL_INSTALL=ON",
         "-DSDL_TESTS=OFF",
         "-DSDL_EXAMPLES=OFF",
-        "-DSDL_REVISION=SDL-3.4.20-release-3.4.20"
+        "-DSDL_REVISION=SDL-3.4.22-release-3.4.22"
       ],
       "artifactPatterns": {
         "windows": [
