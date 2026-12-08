@@ -3,7 +3,7 @@
 <p align="center">
   <img alt="Linux native package" src="https://img.shields.io/badge/platform-Linux-555?style=flat-square">
   <img alt="SDL_mixer" src="https://img.shields.io/badge/component-SDL_mixer-239120?style=flat-square">
-  <img alt="SDL_mixer 3.2.4" src="https://img.shields.io/badge/native-SDL_mixer%203.2.4-004880?style=flat-square">
+  <img alt="SDL_mixer 3.2.6" src="https://img.shields.io/badge/native-SDL_mixer%203.2.6-004880?style=flat-square">
 </p>
 
 `SDL3-CS.Linux.Mixer` contains SDL_mixer native runtime libraries for music, tracks, and mixer playback APIs for Linux applications that use SDL3-CS.
@@ -16,7 +16,7 @@ Use this package when a .NET application targets Linux and needs higher-level au
 
 | Package | Native library version | Package line |
 |---------|------------------------|--------------|
-| `SDL3-CS.Linux.Mixer` | SDL_mixer 3.2.4 | `3.2.4.x` |
+| `SDL3-CS.Linux.Mixer` | SDL_mixer 3.2.6 | `3.2.6.x` |
 
 ## Supported Runtime Identifiers
 
@@ -47,7 +47,7 @@ dotnet add package SDL3-CS.Linux.Mixer
 | `SDL3-CS.Linux` | SDL 3.4.20 | Core SDL3 runtime assets. |
 | `SDL3-CS.Linux.Image` | SDL_image 3.4.8 | Image loading and saving. |
 | `SDL3-CS.Linux.TTF` | SDL_ttf 3.2.2 | Font and text rendering APIs. |
-| `SDL3-CS.Linux.Mixer` | SDL_mixer 3.2.4 | Music and mixer playback APIs. |
+| `SDL3-CS.Linux.Mixer` | SDL_mixer 3.2.6 | Music and mixer playback APIs. |
 | `SDL3-CS.Linux.Shadercross` | SDL_shadercross 3.0.0 | Shader translation APIs. |
 
 ## Build From This Repository

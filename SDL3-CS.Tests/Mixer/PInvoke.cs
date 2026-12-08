@@ -1232,6 +1232,16 @@ internal static class PInvokeTests
             TestAssert.Equal(1.0f, result.X, "Mixer.GetTrack3DPosition(IntPtr, IntPtr) must return the last X coordinate.");
             TestAssert.Equal(2.0f, result.Y, "Mixer.GetTrack3DPosition(IntPtr, IntPtr) must return the last Y coordinate.");
             TestAssert.Equal(3.0f, result.Z, "Mixer.GetTrack3DPosition(IntPtr, IntPtr) must return the last Z coordinate.");
+
+            point.Y = point.Z;
+            Marshal.StructureToPtr(point, pointHandle, fDeleteOld: false);
+            TestAssert.True(SDL3.Mixer.SetTrack3DPosition(track.Handle, pointHandle), "Mixer.SetTrack3DPosition must accept a change to Y alone.");
+            TestAssert.True(SDL3.Mixer.GetTrack3DPosition(track.Handle, resultHandle), "Mixer.GetTrack3DPosition must read the updated point.");
+            result = Marshal.PtrToStructure<SDL3.Mixer.Point3D>(resultHandle);
+
+            TestAssert.Equal(point.X, result.X, "Updating Y must preserve X.");
+            TestAssert.Equal(point.Y, result.Y, "Updating Y must work when the new Y equals the previous Z.");
+            TestAssert.Equal(point.Z, result.Z, "Updating Y must preserve Z.");
         }
         finally
         {

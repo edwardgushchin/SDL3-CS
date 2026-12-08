@@ -1,4 +1,4 @@
-﻿#region License
+#region License
 /* Copyright (c) 2024-2026 Eduard Gushchin.
  *
  * This software is provided 'as-is', without any express or implied warranty.
@@ -42,6 +42,7 @@ namespace SDL3;
 /// <item>3. This notice may not be removed or altered from any source distribution.</item>
 /// </list>
 /// </summary>
+/// <remarks>Use SDL_mixer to load audio from trusted sources.</remarks>
 public partial class Mixer
 {
     private const string MixerLibrary = "SDL3_mixer";
