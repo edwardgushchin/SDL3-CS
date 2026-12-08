@@ -4,21 +4,21 @@
     {
       "id": "game-music-emu",
       "component": "SDL_mixer",
-      "componentSourceRef": "72a81869b45e249e8e67102db4e98dd2441f05a1",
+      "componentSourceRef": "53390b72d605efddbd7385e6fcfcef592e9d82c0",
       "upstream": "https://github.com/libsdl-org/game-music-emu",
-      "revision": "8ebb4f65096fdf980b39be2283699d523ddc09af",
-      "archive": "game-music-emu-8ebb4f65096fdf980b39be2283699d523ddc09af.tar.gz",
-      "sha256": "a1f6569436934b8815fc5c17b2b4a3b855b1db97996a4528745ec561386f70a8",
+      "revision": "9716b941b34a64896aab2717f970aa725a83d196",
+      "archive": "game-music-emu-9716b941b34a64896aab2717f970aa725a83d196.tar.gz",
+      "sha256": "b1a44eafb9d5be17ce2f3e14dd20ecb44614b43bfd9a5cf0886c71d3aaf4e070",
       "license": "licenses/Mixer/gme-license.txt"
     },
     {
       "id": "mpg123",
       "component": "SDL_mixer",
-      "componentSourceRef": "72a81869b45e249e8e67102db4e98dd2441f05a1",
+      "componentSourceRef": "53390b72d605efddbd7385e6fcfcef592e9d82c0",
       "upstream": "https://github.com/libsdl-org/mpg123",
-      "revision": "6e97a7fdf112a950977dad73de10be0d17ddb6b8",
-      "archive": "mpg123-6e97a7fdf112a950977dad73de10be0d17ddb6b8.tar.gz",
-      "sha256": "8ca8e15c66314e869b419642b6f8d0fda0a00d01d405e44f697698fef7d0728b",
+      "revision": "0913b4aa7cefb3fb3f58d157b773f5905ba130c8",
+      "archive": "mpg123-0913b4aa7cefb3fb3f58d157b773f5905ba130c8.tar.gz",
+      "sha256": "92bf07f87348b07638972e77737d2af15241dbdeb2cef33f5e89e0e747b275b3",
       "license": "licenses/Mixer/mpg123-COPYING"
     },
     {
