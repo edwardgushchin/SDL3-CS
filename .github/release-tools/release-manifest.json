@@ -559,6 +559,15 @@
         "-DSDLIMAGE_TESTS=OFF"
       ],
       "ridCmakeArgs": {
+        "win-x64": [
+          "-DCMAKE_C_FLAGS=/std:c11 /experimental:c11atomics"
+        ],
+        "win-x86": [
+          "-DCMAKE_C_FLAGS=/std:c11 /experimental:c11atomics"
+        ],
+        "win-arm64": [
+          "-DCMAKE_C_FLAGS=/std:c11 /experimental:c11atomics"
+        ],
         "android-arm": [
           "-DSDLIMAGE_AVIF=OFF"
         ],
