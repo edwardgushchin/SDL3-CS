@@ -2360,6 +2360,10 @@ public static partial class SDL
     /// <code>extern SDL_DECLSPEC bool SDLCALL SDL_LoadWAV_IO(SDL_IOStream *src, bool closeio, SDL_AudioSpec *spec, Uint8 **audio_buf, Uint32 *audio_len);</code>
     /// <summary>
     /// <para>Load the audio data of a WAVE file into memory.</para>
+    /// <para>This is designed as a convenience function for loading audio from trusted
+    /// sources. Crashes or other issues with invalid content should not be
+    /// considered security issues. If you want to load arbitrary audio you should
+    /// use an audio loading library designed with security in mind.</para>
     /// <para>Loading a WAVE file requires <c>src</c>, <c>spec</c>, <c>audioBuf</c> and <c>audioLen</c> to
     /// be valid pointers. The entire data portion of the file is then loaded into
     /// memory and decoded if necessary.</para>
@@ -2437,6 +2441,10 @@ public static partial class SDL
     /// <code>extern SDL_DECLSPEC bool SDLCALL SDL_LoadWAV(const char *path, SDL_AudioSpec *spec, Uint8 **audio_buf, Uint32 *audio_len);</code>
     /// <summary>
     /// <para>Loads a WAV from a file path.</para>
+    /// <para>This is designed as a convenience function for loading audio from trusted
+    /// sources. Crashes or other issues with invalid content should not be
+    /// considered security issues. If you want to load arbitrary audio you should
+    /// use an audio loading library designed with security in mind.</para>
     /// <para>This is a convenience function that is effectively the same as:</para>
     /// <para><code>LoadWAVIO(IOFromFile(path, "rb"), true, spec, audio_buf, audio_len);</code></para>
     /// </summary>

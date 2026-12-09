@@ -66,7 +66,11 @@ public static partial class SDL
     /// valid at least until the callback is invoked.</param>
     /// <param name="nfilters">the number of filters. Ignored if filters is <c>null</c>.</param>
     /// <param name="defaultLocation">the default folder or file to start the dialog at,
-    /// may be <c>null</c>. Not all platforms support this option.</param>
+    /// may be <c>null</c> to use the platform default. A location
+    /// ending in a path separator is a folder; otherwise
+    /// the dialog starts in the folder before the last
+    /// separator, with the rest as the default file name.
+    /// Not all platforms support this option.</param>
     /// <param name="allowMany">if non-zero, the user will be allowed to select multiple
     /// entries. Not all platforms support this option.</param>
     /// <threadsafety>This function should be called only from the main thread. The
@@ -151,7 +155,11 @@ public static partial class SDL
     /// valid at least until the callback is invoked.</param>
     /// <param name="nfilters">the number of filters. Ignored if filters is <c>null</c>.</param>
     /// <param name="defaultLocation">the default folder or file to start the dialog at,
-    /// may be <c>null</c>. Not all platforms support this option.</param>
+    /// may be <c>null</c> to use the platform default. A location
+    /// ending in a path separator is a folder; otherwise
+    /// the dialog starts in the folder before the last
+    /// separator, with the rest as the default file name.
+    /// Not all platforms support this option.</param>
     /// <threadsafety>This function should be called only from the main thread. The
     /// callback may be invoked from the same thread or from a
     /// different one, depending on the OS's constraints.</threadsafety>
@@ -227,8 +235,9 @@ public static partial class SDL
     /// it will be invoked.</param>
     /// <param name="window">the window that the dialog should be modal for, may be <c>null</c>.
     /// Not all platforms support this option.</param>
-    /// <param name="defaultLocation">the default folder or file to start the dialog at,
-    /// may be <c>null</c>. Not all platforms support this option.</param>
+    /// <param name="defaultLocation">the default folder to start the dialog at, may be
+    /// <c>null</c> to use the platform default. Not all platforms
+    /// support this option.</param>
     /// <param name="allowMany">if non-zero, the user will be allowed to select multiple
     /// entries. Not all platforms support this option.</param>
     /// <threadsafety>This function should be called only from the main thread. The
@@ -283,7 +292,10 @@ public static partial class SDL
     /// <item><see cref="Props.FileDialogWindowPointer"/>: the window that the dialog should
     /// be modal for.</item>
     /// <item><see cref="Props.FileDialogLocationString"/>: the default folder or file to
-    /// start the dialog at.</item>
+    /// start the dialog at. A location ending in a path separator is a folder;
+    /// otherwise the dialog starts in the folder before the last separator, with
+    /// the rest as the default file name. For <see cref="FileDialogType.OpenFolder"/>, the
+    /// location is always a folder.</item>
     /// <item><see cref="Props.FileDialogManyBoolean"/>: <c>true</c> to allow the user to select
     /// more than one entry.</item>
     /// <item><see cref="Props.FileDialogTitleString"/>: the title for the dialog.</item>
