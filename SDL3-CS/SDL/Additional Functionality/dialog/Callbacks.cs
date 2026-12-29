@@ -43,7 +43,8 @@ public static partial class SDL
     /// <para>The filelist argument should not be freed; it will automatically be
     /// freed when the callback returns.</para>
     /// <para>The filter argument is the index of the filter that was selected, or <c>-1</c> if
-    /// no filter was selected or if the platform or method doesn't support
+    /// no filter was selected, the dialog was canceled, or if the platform or
+    /// method doesn't support
     /// fetching the selected filter.</para>
     /// <para>In Android, the <c>filelist</c> are <c>content://</c> URIs. They should be opened
     /// using <see cref="IOFromFile"/> with appropriate modes. This applies both to open
