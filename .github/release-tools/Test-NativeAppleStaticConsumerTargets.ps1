@@ -19,6 +19,7 @@ function Get-AppleStaticFakeLibraryName {
         'SDL_image' { return 'libSDL3_image.a' }
         'SDL_mixer' { return 'libSDL3_mixer.a' }
         'SDL_ttf' { return 'libSDL3_ttf.a' }
+        'SDL_net' { return 'libSDL3_net.a' }
         'SDL_shadercross' { return 'libSDL3_shadercross.a' }
         default { throw "Unsupported component for Apple static consumer smoke: $Component" }
     }

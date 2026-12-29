@@ -305,6 +305,9 @@ foreach ($rid in $manifest.rids) {
         Add-ValidationError "RID $($rid.rid) has unsupported buildHost '$($rid.buildHost)'."
     }
 
+    if ($rid.rid -eq 'linux-x64' -and $rid.runner -ne 'ubuntu-24.04') {
+        Add-ValidationError 'linux-x64 must use ubuntu-24.04 to match the Native AOT smoke test.'
+    }
     if ($rid.buildHost -like 'github-actions-*') {
         if (-not $rid.PSObject.Properties.Name.Contains('runner') -or -not $rid.runner) {
             Add-ValidationError "RID $($rid.rid) uses GitHub Actions buildHost but has no runner."
@@ -384,6 +387,7 @@ $requiredComponentBaselines = [ordered]@{
     SDL_image = [ordered]@{ sourceRef = '0891fc30428b518e7d018677bd6fa95c1a50f4c6'; nativeVersion = '3.4.8' }
     SDL_mixer = [ordered]@{ sourceRef = '53390b72d605efddbd7385e6fcfcef592e9d82c0'; nativeVersion = '3.2.6' }
     SDL_ttf = [ordered]@{ sourceRef = 'a1ce3670aec736ecbf0936c43f2f0cc53aa61e5b'; nativeVersion = '3.2.2' }
+    SDL_net = [ordered]@{ sourceRef = '1a84a2a6b9663572f77e2eb5348d42845bac0053'; nativeVersion = '3.2.0' }
     SDL_shadercross = [ordered]@{ sourceRef = '1ff05bec573988a98ef9e0260b4da44f512b8367'; nativeVersion = '3.0.0' }
 }
 foreach ($requiredComponent in $requiredComponentBaselines.GetEnumerator()) {
@@ -656,6 +660,7 @@ $expectedComponentPackageSuffixes = [ordered]@{
     SDL_image = 'Image'
     SDL_mixer = 'Mixer'
     SDL_ttf = 'TTF'
+    SDL_net = 'Net'
     SDL_shadercross = 'Shadercross'
 }
 

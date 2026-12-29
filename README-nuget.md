@@ -13,6 +13,7 @@ This package set uses managed version `SDL3-CS 3.4.22.0`.
 | `SDL3-CS.<Platform>.Image` | `3.4.8.1` |
 | `SDL3-CS.<Platform>.Mixer` | `3.2.6` |
 | `SDL3-CS.<Platform>.TTF` | `3.2.2.15` |
+| `SDL3-CS.<Platform>.Net` | `3.2.0.0` |
 | `SDL3-CS.<Platform>.Shadercross` | `3.0.0.15` |
 
 ## Documentation
@@ -49,20 +50,21 @@ Add the native package family that matches your target platform. For a Windows d
 dotnet add package SDL3-CS.Windows
 dotnet add package SDL3-CS.Windows.Image
 dotnet add package SDL3-CS.Windows.TTF
+dotnet add package SDL3-CS.Windows.Net
 dotnet add package SDL3-CS.Windows.Mixer
 dotnet add package SDL3-CS.Windows.Shadercross
 ```
 
 Replace `Windows` with `Linux`, `MacOS`, `Android`, `iOS`, or `tvOS`.
 
-| Platform | SDL | SDL_image | SDL_ttf | SDL_mixer | SDL_shadercross |
-|----------|-----|-----------|---------|-----------|-----------------|
-| Windows | `SDL3-CS.Windows` | `SDL3-CS.Windows.Image` | `SDL3-CS.Windows.TTF` | `SDL3-CS.Windows.Mixer` | `SDL3-CS.Windows.Shadercross` |
-| Linux | `SDL3-CS.Linux` | `SDL3-CS.Linux.Image` | `SDL3-CS.Linux.TTF` | `SDL3-CS.Linux.Mixer` | `SDL3-CS.Linux.Shadercross` |
-| macOS | `SDL3-CS.MacOS` | `SDL3-CS.MacOS.Image` | `SDL3-CS.MacOS.TTF` | `SDL3-CS.MacOS.Mixer` | `SDL3-CS.MacOS.Shadercross` |
-| Android | `SDL3-CS.Android` | `SDL3-CS.Android.Image` | `SDL3-CS.Android.TTF` | `SDL3-CS.Android.Mixer` | `SDL3-CS.Android.Shadercross` |
-| iOS | `SDL3-CS.iOS` | `SDL3-CS.iOS.Image` | `SDL3-CS.iOS.TTF` | `SDL3-CS.iOS.Mixer` | `SDL3-CS.iOS.Shadercross` |
-| tvOS | `SDL3-CS.tvOS` | `SDL3-CS.tvOS.Image` | `SDL3-CS.tvOS.TTF` | `SDL3-CS.tvOS.Mixer` | `SDL3-CS.tvOS.Shadercross` |
+| Platform | SDL | SDL_image | SDL_ttf | SDL_mixer | SDL_shadercross | SDL_net |
+|----------|-----|-----------|---------|-----------|-----------------|---------|
+| Windows | `SDL3-CS.Windows` | `SDL3-CS.Windows.Image` | `SDL3-CS.Windows.TTF` | `SDL3-CS.Windows.Mixer` | `SDL3-CS.Windows.Shadercross` | `SDL3-CS.Windows.Net` |
+| Linux | `SDL3-CS.Linux` | `SDL3-CS.Linux.Image` | `SDL3-CS.Linux.TTF` | `SDL3-CS.Linux.Mixer` | `SDL3-CS.Linux.Shadercross` | `SDL3-CS.Linux.Net` |
+| macOS | `SDL3-CS.MacOS` | `SDL3-CS.MacOS.Image` | `SDL3-CS.MacOS.TTF` | `SDL3-CS.MacOS.Mixer` | `SDL3-CS.MacOS.Shadercross` | `SDL3-CS.MacOS.Net` |
+| Android | `SDL3-CS.Android` | `SDL3-CS.Android.Image` | `SDL3-CS.Android.TTF` | `SDL3-CS.Android.Mixer` | `SDL3-CS.Android.Shadercross` | `SDL3-CS.Android.Net` |
+| iOS | `SDL3-CS.iOS` | `SDL3-CS.iOS.Image` | `SDL3-CS.iOS.TTF` | `SDL3-CS.iOS.Mixer` | `SDL3-CS.iOS.Shadercross` | `SDL3-CS.iOS.Net` |
+| tvOS | `SDL3-CS.tvOS` | `SDL3-CS.tvOS.Image` | `SDL3-CS.tvOS.TTF` | `SDL3-CS.tvOS.Mixer` | `SDL3-CS.tvOS.Shadercross` | `SDL3-CS.tvOS.Net` |
 
 Android applications use `MainActivity : Org.Libsdl.App.SDLActivity`, override `GetLibraries()`, and run SDL from the managed `Main()` override.
 

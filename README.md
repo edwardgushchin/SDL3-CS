@@ -5,7 +5,7 @@
 <h3 align="center">Modern C# bindings for SDL3 and its companion libraries.</h3>
 
 <p align="center">
-  Build cross-platform .NET applications with SDL3, SDL_image, SDL_ttf, SDL_mixer, and SDL_shadercross.
+  Build cross-platform .NET applications with SDL3, SDL_image, SDL_ttf, SDL_mixer, SDL_net, and SDL_shadercross.
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
   <img alt=".NET 7, 8, 9, and 10" src="https://img.shields.io/badge/.NET-7.0%20%7C%208.0%20%7C%209.0%20%7C%2010.0-512BD4?style=flat-square">
   <img alt="C# 14" src="https://img.shields.io/badge/C%23-14-239120?style=flat-square">
   <img alt="SDL3 target 3.4.22" src="https://img.shields.io/badge/SDL3%20target-3.4.22-239120?style=flat-square">
-  <img alt="SDL companion libraries" src="https://img.shields.io/badge/addons-image%20%7C%20ttf%20%7C%20mixer%20%7C%20shadercross-555?style=flat-square">
+  <img alt="SDL companion libraries" src="https://img.shields.io/badge/addons-image%20%7C%20ttf%20%7C%20mixer%20%7C%20net%20%7C%20shadercross-555?style=flat-square">
 </p>
 
 <p align="center">
@@ -59,7 +59,7 @@ SDL3# is a C# wrapper and native package set for SDL3. It gives .NET application
 
 The repository contains:
 
-- managed C# bindings for SDL3, SDL_image, SDL_ttf, SDL_mixer, and SDL_shadercross;
+- managed C# bindings for SDL3, SDL_image, SDL_ttf, SDL_mixer, SDL_net, and SDL_shadercross;
 - platform-specific native NuGet packages for Windows, Linux, macOS, Android, iOS, and tvOS;
 - Android SDLActivity bridge bindings for managed Android applications;
 - examples that cover window creation, rendering, input, audio, images, fonts, GPU usage, and mobile app setup;
@@ -79,6 +79,7 @@ This source tree targets the following release lines:
 | SDL3 native runtime | `SDL3-CS.{Platform}` | SDL `3.4.22` | `3.4.22.x` |
 | SDL_image native runtime | `SDL3-CS.{Platform}.Image` | SDL_image `3.4.8` | `3.4.8.x` |
 | SDL_ttf native runtime | `SDL3-CS.{Platform}.TTF` | SDL_ttf `3.2.2` | `3.2.2.x` |
+| SDL_net native runtime | `SDL3-CS.{Platform}.Net` | SDL_net `3.2.0` | `3.2.0.x` |
 | SDL_mixer native runtime | `SDL3-CS.{Platform}.Mixer` | SDL_mixer `3.2.6` | `3.2.6.x` |
 | SDL_shadercross native runtime | `SDL3-CS.{Platform}.Shadercross` | SDL_shadercross `3.0.0` | `3.0.0.x` |
 
@@ -95,6 +96,12 @@ For upstream SDL API documentation, see the official [SDL3 Wiki](https://wiki.li
 ## 🧭 Supported Platforms
 
 The managed `SDL3-CS` wrapper targets .NET 7, .NET 8, .NET 9, and .NET 10.
+
+The wrapper declares Native AOT compatibility for .NET 8 and later.
+[Linux x64 CI](.github/workflows/ci.yml) builds the wrapper with the AOT and
+trimming analyzers enabled for those targets, then publishes and runs a .NET 8
+Native AOT console app that checks the SDL version and event subsystem using
+the repository's Linux x64 SDL3 library.
 
 Official native package families are built for the following release targets:
 
@@ -139,6 +146,7 @@ Optional SDL companion libraries use the same platform suffix:
 ```bash
 dotnet add package SDL3-CS.Windows.Image
 dotnet add package SDL3-CS.Windows.TTF
+dotnet add package SDL3-CS.Windows.Net
 dotnet add package SDL3-CS.Windows.Mixer
 dotnet add package SDL3-CS.Windows.Shadercross
 ```
@@ -158,6 +166,57 @@ git clone https://github.com/edwardgushchin/SDL3-CS
 cd SDL3-CS
 dotnet build SDL3-CS.sln -c Release
 ```
+
+### SDL_net loopback
+
+Install the base runtime and its matching `.Net` package. For example, use `SDL3-CS.Windows` with `SDL3-CS.Windows.Net`. The following example resolves only the local IPv4 address. Change it to `::1` for IPv6.
+
+```csharp
+using SDL3;
+
+if (!Net.Init())
+{
+    throw new InvalidOperationException(SDL.GetError());
+}
+
+try
+{
+    var address = Net.ResolveHostname("127.0.0.1");
+    if (address == 0)
+    {
+        throw new InvalidOperationException(SDL.GetError());
+    }
+
+    try
+    {
+        var status = Net.WaitUntilResolved(address, 5000);
+        if (status == Net.Status.Success)
+        {
+            Console.WriteLine(Net.GetAddressString(address));
+        }
+        else if (status == Net.Status.Waiting)
+        {
+            Console.WriteLine("Resolution timed out.");
+        }
+        else
+        {
+            throw new InvalidOperationException(SDL.GetError());
+        }
+    }
+    finally
+    {
+        Net.UnrefAddress(address);
+    }
+}
+finally
+{
+    Net.Quit();
+}
+```
+
+`GetAddressString` copies borrowed UTF-8 text. `GetAddressBytes` returns a borrowed native socket address, including the family and port. Release the extra reference from `GetStreamSocketAddress` with `UnrefAddress`. A successful accept or receive can return a zero handle when nothing is ready. Destroy each received datagram after use. Its buffer and sender address belong to the packet.
+
+See the [TCP and UDP loopback test](SDL3-CS.Tests/Net/PInvoke.cs) for bounded waits, packet access, and cleanup on both address families.
 
 ### Managed Main Callbacks
 

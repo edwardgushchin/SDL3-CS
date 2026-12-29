@@ -534,6 +534,11 @@ $surfaces = [ordered]@{
         Page = 'API-TTF'
         Description = 'Font loading, text shaping, measurement, and rendering functions.'
     }
+    Net = @{
+        Title = 'SDL_net API'
+        Page = 'API-Net'
+        Description = 'Address resolution, TCP streams, and UDP datagrams.'
+    }
     ShaderCross = @{
         Title = 'SDL_shadercross API'
         Page = 'API-ShaderCross'
@@ -597,6 +602,7 @@ $homePage = @(
     '- [SDL_image API](API-Image)',
     '- [SDL_mixer API](API-Mixer)',
     '- [SDL_ttf API](API-TTF)',
+    '- [SDL_net API](API-Net)',
     '- [SDL_shadercross API](API-ShaderCross)'
 )
 Write-WikiFile -Name $HomePageName -Content $homePage -Directory $OutputPath
@@ -608,6 +614,7 @@ $sidebar = @(
     '  * [SDL_image API](API-Image)',
     '  * [SDL_mixer API](API-Mixer)',
     '  * [SDL_ttf API](API-TTF)',
+    '  * [SDL_net API](API-Net)',
     '  * [SDL_shadercross API](API-ShaderCross)'
 )
 Write-WikiFile -Name '_Sidebar' -Content $sidebar -Directory $OutputPath

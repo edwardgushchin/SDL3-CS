@@ -327,6 +327,7 @@ foreach ($package in $packages) {
         'SDL_image' { @('Image', 'libwebp') }
         'SDL_mixer' { @('Mixer') }
         'SDL_ttf' { @('TTF') }
+        'SDL_net' { @('Net') }
         'SDL_shadercross' { @('Shadercross') }
     })
     $licenseFileCounts = @{
@@ -335,6 +336,7 @@ foreach ($package in $packages) {
         libwebp = 1
         Mixer = 14
         TTF = 6
+        Net = 1
         Shadercross = 2
         DirectXShaderCompiler = 4
         ShadercrossVkd3d = 2

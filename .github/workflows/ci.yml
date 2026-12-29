@@ -82,6 +82,10 @@ jobs:
         shell: pwsh
         run: dotnet run --project .\SDL3-CS.Tests\SDL3-CS.Tests.csproj -c Release --no-build --no-restore
 
+      - name: Check SDL_net ABI and IPv4 and IPv6 loopback
+        shell: pwsh
+        run: dotnet run --project .\SDL3-CS.Tests\SDL3-CS.Tests.csproj -c Release --no-build --no-restore -- --net-only
+
       - name: Audit public wrapper XML documentation
         shell: pwsh
         run: ./.github/release-tools/Test-PublicWrapperXmlDocs.ps1 -SourceRoot .\SDL3-CS
@@ -131,6 +135,38 @@ jobs:
           }
           ./.github/release-tools/Test-AndroidPageSizeCompatibility.ps1 -Path $androidPayloadRoots
           ./.github/release-tools/Test-ReleaseWorkflow.Tests.ps1
+
+  native-aot:
+    name: Native AOT (Linux x64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout SDL3-CS
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install Native AOT prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang zlib1g-dev
+
+      - name: Build all wrapper targets with warnings treated as errors
+        run: dotnet build SDL3-CS/SDL3-CS.csproj -c Release -p:GeneratePackageOnBuild=false -warnaserror
+
+      - name: Publish and run the Native AOT smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/sdl3-native-aot"
+          dotnet publish .github/native-aot-smoke/NativeAotSmoke.csproj -c Release -r linux-x64 \
+            -p:GeneratePackageOnBuild=false -warnaserror -o "$output"
+          cp SDL3-CS.NativePackages/SDL3-CS.Linux/lib/linux-x64/libSDL3.so "$output/"
+          "$output/NativeAotSmoke"
 
   lgpl-sources:
     name: LGPL source and replacement checks
@@ -232,7 +268,7 @@ jobs:
           - name: Linux
             runner: ubuntu-latest
           - name: macOS
-            runner: macos-15
+            runner: macos-15-intel
 
     steps:
       - name: Checkout SDL3-CS
