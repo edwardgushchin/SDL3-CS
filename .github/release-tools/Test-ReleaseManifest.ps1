@@ -305,6 +305,9 @@ foreach ($rid in $manifest.rids) {
         Add-ValidationError "RID $($rid.rid) has unsupported buildHost '$($rid.buildHost)'."
     }
 
+    if ($rid.rid -eq 'linux-x64' -and $rid.runner -ne 'ubuntu-24.04') {
+        Add-ValidationError 'linux-x64 must use ubuntu-24.04 to match the Native AOT smoke test.'
+    }
     if ($rid.buildHost -like 'github-actions-*') {
         if (-not $rid.PSObject.Properties.Name.Contains('runner') -or -not $rid.runner) {
             Add-ValidationError "RID $($rid.rid) uses GitHub Actions buildHost but has no runner."
