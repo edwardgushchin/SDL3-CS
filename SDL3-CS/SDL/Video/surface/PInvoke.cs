@@ -490,7 +490,11 @@ public static partial class SDL
 
     /// <code>extern SDL_DECLSPEC SDL_Surface * SDLCALL SDL_LoadSurface_IO(SDL_IOStream *src, bool closeio);</code>
     /// <summary>
-    /// <para>Load a BMP, PNG or JPEG image from a seekable SDL data stream.</para>
+    /// <para>Load a BMP or PNG image from a seekable SDL data stream.</para>
+    /// <para>This is designed as a convenience function for loading images from trusted
+    /// sources. Crashes or other issues with invalid content should not be
+    /// considered security issues. If you want to load arbitrary images you should
+    /// use an image loading library designed with security in mind.</para>
     /// <para>The new surface should be freed with <see cref="DestroySurface"/>. Not doing so
     /// will result in a memory leak.</para>
     /// </summary>
@@ -517,7 +521,11 @@ public static partial class SDL
 
     /// <code>extern SDL_DECLSPEC SDL_Surface * SDLCALL SDL_LoadSurface(const char *file);</code>
     /// <summary>
-    /// Load a BMP, PNG or JPEG image from a file.
+    /// Load a BMP or PNG image from a file.
+    /// <para>This is designed as a convenience function for loading images from trusted
+    /// sources. Crashes or other issues with invalid content should not be
+    /// considered security issues. If you want to load arbitrary images you should
+    /// use an image loading library designed with security in mind.</para>
     /// <para>The new surface should be freed with <see cref="DestroySurface"/>. Not doing so
     /// will result in a memory leak.</para>
     /// </summary>
@@ -541,6 +549,10 @@ public static partial class SDL
     /// <code>extern SDL_DECLSPEC SDL_Surface * SDLCALL SDL_LoadBMP_IO(SDL_IOStream *src, bool closeio);</code>
     /// <summary>
     /// <para>Load a BMP image from a seekable SDL data stream.</para>
+    /// <para>This is designed as a convenience function for loading images from trusted
+    /// sources. Crashes or other issues with invalid content should not be
+    /// considered security issues. If you want to load arbitrary images you should
+    /// use an image loading library designed with security in mind.</para>
     /// <para>The new surface should be freed with <see cref="DestroySurface"/>. Not doing so
     /// will result in a memory leak.</para>
     /// </summary>
@@ -569,6 +581,10 @@ public static partial class SDL
     /// <code>extern SDL_DECLSPEC SDL_Surface * SDLCALL SDL_LoadBMP(const char *file);</code>
     /// <summary>
     /// <para>Load a BMP image from a file.</para>
+    /// <para>This is designed as a convenience function for loading images from trusted
+    /// sources. Crashes or other issues with invalid content should not be
+    /// considered security issues. If you want to load arbitrary images you should
+    /// use an image loading library designed with security in mind.</para>
     /// <para>The new surface should be freed with <see cref="DestroySurface"/>. Not doing so
     /// will result in a memory leak.</para>
     /// </summary>
@@ -659,9 +675,10 @@ public static partial class SDL
     /// <code>extern SDL_DECLSPEC SDL_Surface * SDLCALL SDL_LoadPNG_IO(SDL_IOStream *src, bool closeio);</code>
     /// <summary>
     /// Load a PNG image from a seekable SDL data stream.
-    /// <para>This is intended as a convenience function for loading images from trusted
-    /// sources. If you want to load arbitrary images you should use libpng or
-    /// another image loading library designed with security in mind.</para>
+    /// <para>This is designed as a convenience function for loading images from trusted
+    /// sources. Crashes or other issues with invalid content should not be
+    /// considered security issues. If you want to load arbitrary images you should
+    /// use libpng or another image loading library designed with security in mind.</para>
     /// <para>The new surface should be freed with <see cref="DestroySurface"/>. Not doing so
     /// will result in a memory leak.</para>
     /// </summary>
@@ -690,9 +707,10 @@ public static partial class SDL
     /// <code>extern SDL_DECLSPEC SDL_Surface * SDLCALL SDL_LoadPNG(const char *file);</code>
     /// <summary>
     /// Load a PNG image from a file.
-    /// <para>This is intended as a convenience function for loading images from trusted
-    /// sources. If you want to load arbitrary images you should use libpng or
-    /// another image loading library designed with security in mind.</para>
+    /// <para>This is designed as a convenience function for loading images from trusted
+    /// sources. Crashes or other issues with invalid content should not be
+    /// considered security issues. If you want to load arbitrary images you should
+    /// use libpng or another image loading library designed with security in mind.</para>
     /// <para>The new surface should be freed with <see cref="DestroySurface"/>. Not doing so
     /// will result in a memory leak.</para>
     /// </summary>

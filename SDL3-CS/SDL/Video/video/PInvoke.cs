@@ -879,6 +879,13 @@ public static partial class SDL
     /// <para>On non-Apple devices, SDL requires you to either not link to the Vulkan
     /// loader or link to a dynamic library version. This limitation may be removed
     /// in a future version of SDL.</para>
+    /// <para>If <see cref="WindowFlags.Transparent"/> is specified, the window contents are composited
+    /// with the desktop using premultiplied alpha, so the color channels must
+    /// already be multiplied by alpha. For example, white at 50% opacity is
+    /// (128, 128, 128, 128), not (255, 255, 255, 128). With <c>SDL_Renderer</c>, clearing
+    /// to transparent black and drawing with <see cref="BlendMode.Blend"/> produces
+    /// premultiplied output, but colors written with <see cref="BlendMode.None"/> or used
+    /// with <see cref="RenderClear"/> must be premultiplied by the application.</para>
     /// </summary>
     /// <param name="title">the title of the window, in UTF-8 encoding.</param>
     /// <param name="w">the width of the window.</param>
@@ -3230,7 +3237,8 @@ public static partial class SDL
     /// <param name="proc">the name of an OpenGL function.</param>
     /// <returns>a pointer to the named OpenGL function. The returned pointer
     /// should be cast to the appropriate function signature.</returns>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread (as long as
+    /// a unique GL context was made current for that thread).</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     /// <see cref="GLExtensionSupported"/>
     /// <see cref="GLLoadLibrary"/>
@@ -3258,7 +3266,8 @@ public static partial class SDL
     /// <param name="proc">the name of an EGL function.</param>
     /// <returns>a pointer to the named EGL function. The returned pointer should
     /// be cast to the appropriate function signature.</returns>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread (as long as
+    /// a unique GL context was made current for that thread).</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     /// <seealso cref="EGLGetCurrentDisplay"/>
     public static IntPtr EGLGetProcAddress([MarshalAs(UnmanagedType.LPUTF8Str)] string proc)
@@ -3307,7 +3316,8 @@ public static partial class SDL
     /// every time you need to know.</para>
     /// </summary>
     /// <param name="extension">the name of the extension to check.</param>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread (as long as
+    /// a unique GL context was made current for that thread).</threadsafety>
     /// <returns><c>true</c> if the extension is supported, <c>false</c> otherwise.</returns>
     /// <since>This function is available since SDL 3.2.0</since>
     public static bool GLExtensionSupported([MarshalAs(UnmanagedType.LPUTF8Str)] string extension)
@@ -3325,8 +3335,11 @@ public static partial class SDL
     /// <code>extern SDL_DECLSPEC void SDLCALL SDL_GL_ResetAttributes(void);</code>
     /// <summary>
     /// Reset all previously set OpenGL context attributes to their default values.
+    /// <para>SDL's GL attributes are global state, and while you can use related
+    /// functions from any thread, you should only use them to prepare a single GL
+    /// context at a time.</para>
     /// </summary>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     /// <seealso cref="GLGetAttribute"/>
     /// <seealso cref="GLSetAttribute"/>
@@ -3345,17 +3358,20 @@ public static partial class SDL
 
     /// <code>extern SDL_DECLSPEC bool SDLCALL SDL_GL_SetAttribute(SDL_GLAttr attr, int value);</code>
     /// <summary>
-    /// Set an OpenGL window attribute before window creation.
+    /// Set an OpenGL window attribute before context creation.
     /// <para>This function sets the OpenGL attribute <c>attr</c> to <c>value</c>. The requested
-    /// attributes should be set before creating an OpenGL window. You should use
+    /// attributes should be set before creating an OpenGL context. You should use
     /// <see cref="GLGetAttribute"/> to check the values after creating the OpenGL
     /// context, since the values obtained can differ from the requested ones.</para>
+    /// <para>SDL's GL attributes are global state, and while you can use related
+    /// functions from any thread, you should only use them to prepare a single GL
+    /// context at a time.</para>
     /// </summary>
     /// <param name="attr">an enum value specifying the OpenGL attribute to set.</param>
     /// <param name="value">the desired value for the attribute.</param>
     /// <returns><c>true</c> on success or <c>false</c> on failure; call <see cref="GetError"/> for more
     /// information.</returns>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     /// <seealso cref="GLCreateContext"/>
     /// <seealso cref="GLGetAttribute"/>
@@ -3376,13 +3392,15 @@ public static partial class SDL
     /// <code>extern SDL_DECLSPEC bool SDLCALL SDL_GL_GetAttribute(SDL_GLAttr attr, int *value);</code>
     /// <summary>
     /// Get the actual value for an attribute from the current context.
+    /// <para>SDL's GL attributes are global state, and while you can use related
+    /// functions from any thread, you should only use them to prepare a single GL
+    /// context at a time.</para>
     /// </summary>
-    /// <param name="attr">an <see cref="GLAttr"/> enum value specifying the OpenGL attribute to
-    /// get.</param>
+    /// <param name="attr">the OpenGL attribute to query.</param>
     /// <param name="value">a pointer filled in with the current value of <c>attr</c>.</param>
     /// <returns><c>true</c> on success or <c>false</c> on failure; call <see cref="GetError"/> for more
     /// information.</returns>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     /// <seealso cref="GLResetAttributes"/>
     /// <seealso cref="GLSetAttribute"/>
@@ -3434,14 +3452,20 @@ public static partial class SDL
 
     /// <code>extern SDL_DECLSPEC bool SDLCALL SDL_GL_MakeCurrent(SDL_Window *window, SDL_GLContext context);</code>
     /// <summary>
-    /// <para>Set up an OpenGL context for rendering into an OpenGL window.</para>
+    /// <para>Set the currently-active OpenGL context.</para>
+    /// <para>This function makes a GL context "current," in all the ways that term
+    /// implies in OpenGL.</para>
+    /// <para>This is a per-thread state that specifies what context future calls into
+    /// OpenGL will operate on. Beyond context creation work, you must have a
+    /// current context for the thread before attempting to use OpenGL in any way.</para>
     /// <para>The context must have been created with a compatible window.</para>
     /// </summary>
     /// <param name="window">the window to associate with the context.</param>
     /// <param name="context">the OpenGL context to associate with the window.</param>
     /// <returns><c>true</c> on success or <c>false</c> on failure; call <see cref="GetError"/> for more
     /// information.</returns>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread (as long as
+    /// a unique GL context was created for that thread).</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     /// <seealso cref="GLCreateContext"/>
     public static bool GLMakeCurrent(IntPtr window, IntPtr context)
@@ -3462,7 +3486,7 @@ public static partial class SDL
     /// </summary>
     /// <returns>the currently active OpenGL window on success or <c>null</c> on failure;
     /// call <see cref="GetError"/> for more information.</returns>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     public static IntPtr GLGetCurrentWindow()
     {
@@ -3482,7 +3506,7 @@ public static partial class SDL
     /// </summary>
     /// <returns>the currently active OpenGL context or <c>null</c> on failure; call
     /// <see cref="GetError"/> for more information.</returns>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     /// <seealso cref="GLMakeCurrent"/>
     public static IntPtr GLGetCurrentContext()
@@ -3503,7 +3527,7 @@ public static partial class SDL
     /// </summary>
     /// <returns>the currently active EGL display or <c>null</c> on failure; call
     /// <see cref="GetError"/> for more information.</returns>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     public static IntPtr EGLGetCurrentDisplay()
     {
@@ -3523,7 +3547,7 @@ public static partial class SDL
     /// </summary>
     /// <returns>the currently active EGL config or <c>null</c> on failure; call
     /// <see cref="GetError"/> for more information.</returns>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     public static IntPtr EGLGetCurrentConfig()
     {
@@ -3540,11 +3564,12 @@ public static partial class SDL
     /// <code>extern SDL_DECLSPEC SDL_EGLSurface SDLCALL SDL_EGL_GetWindowSurface(SDL_Window *window);</code>
     /// <summary>
     /// Get the EGL surface associated with the window.
+    /// <para>This operates on the current GL context for the calling thread.</para>
     /// </summary>
     /// <param name="window">the window to query.</param>
     /// <returns>the EGLSurface pointer associated with the window, or <c>null</c> on
     /// failure.</returns>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     public static IntPtr EGLGetWindowSurface(IntPtr window)
     {
@@ -3568,6 +3593,9 @@ public static partial class SDL
     /// initialization.</para>
     /// <para>Callbacks that aren't needed can be set to <c>null</c>.</para>
     /// <para>NOTE: These callback pointers will be reset after <see cref="GLResetAttributes"/>.</para>
+    /// <para>Note that this is global state, and while you can use related functions
+    /// from any thread, you should only use them to prepare a single GL context at
+    /// a time.</para>
     /// </summary>
     /// <param name="platformAttribCallback">callback for attributes to pass to
     /// eglGetPlatformDisplay. May be <c>null</c>.</param>
@@ -3576,7 +3604,7 @@ public static partial class SDL
     /// <param name="contextAttribCallback">callback for attributes to pass to
     /// eglCreateContext. May be <c>null</c>.</param>
     /// <param name="userdata">a pointer that is passed to the callbacks.</param>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     public static void EGLSetAttributeCallbacks(EGLAttribArrayCallback? platformAttribCallback,
         EGLIntArrayCallback? surfaceAttribCallback, EGLIntArrayCallback? contextAttribCallback, IntPtr userdata)
@@ -3612,7 +3640,8 @@ public static partial class SDL
     /// the vertical retrace, -1 for adaptive vsync.</param>
     /// <returns><c>true</c> on success or <c>false</c> on failure; call <see cref="GetError"/> for more
     /// information.</returns>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread (as long as
+    /// a unique GL context was made current for that thread).</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     /// <seealso cref="GLGetSwapInterval"/>
     public static bool GLSetSwapInterval(int interval)
@@ -3640,7 +3669,8 @@ public static partial class SDL
     /// immediately instead of waiting for the next retrace.</param>
     /// <returns><c>true</c> on success or <c>false</c> on failure; call <see cref="GetError"/> for more
     /// information.</returns>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread (as long as
+    /// a unique GL context was made current for that thread).</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     /// <seealso cref="GLSetSwapInterval"/>
     public static bool GLGetSwapInterval(out int interval)
@@ -3690,7 +3720,7 @@ public static partial class SDL
     /// <param name="window">the OpenGL context to be deleted.</param>
     /// <returns><c>true</c> on success or <c>false</c> on failure; call <see cref="GetError"/> for more
     /// information.</returns>
-    /// <threadsafety>This function should only be called on the main thread.</threadsafety>
+    /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
     /// <since>This function is available since SDL 3.2.0</since>
     /// <seealso cref="GLCreateContext"/>
     public static bool GLDestroyContext(IntPtr window)
