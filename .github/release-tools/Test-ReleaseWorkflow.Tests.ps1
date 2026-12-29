@@ -88,6 +88,21 @@ try {
         }
     }
 
+    $setupJavaPin = 'uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0'
+    foreach ($stepName in @('Setup exact Java for Android bridge', 'Setup Java for Android package build')) {
+        $pinnedStep = "- name: $stepName`n        $setupJavaPin"
+        if (-not $normalizedWorkflowText.Contains($pinnedStep, [System.StringComparison]::Ordinal)) {
+            throw "Release workflow fixture must pin setup-java in '$stepName'."
+        }
+
+        $unpinnedStep = "- name: $stepName`n        uses: actions/setup-java@v6.3.0"
+        $unpinnedJavaWorkflow = $normalizedWorkflowText.Replace($pinnedStep, $unpinnedStep)
+        Set-Content -LiteralPath $tempWorkflow -Value $unpinnedJavaWorkflow -Encoding UTF8
+        Assert-WorkflowValidationFails -Description "unpinned setup-java in '$stepName'" -Action {
+            & $validator -WorkflowPath $tempWorkflow -ManifestPath $ManifestPath *> $null
+        }
+    }
+
     $hardcodedAppleXcodeWorkflow = $workflowText.Replace(
         'xcode_path="/Applications/Xcode_${APPLE_XCODE_VERSION}.app"',
         'xcode_path="/Applications/Xcode_26.6.app"'
