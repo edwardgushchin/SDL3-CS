@@ -127,13 +127,13 @@ else {
             $requiredRevisionZeroOverrides = [ordered]@{
                 SDL_image = 1
                 SDL_ttf = 15
-                SDL_shadercross = 15
+                SDL_shadercross = 16
             }
             foreach ($componentOverride in $requiredRevisionZeroOverrides.GetEnumerator()) {
                 $componentId = $componentOverride.Key
                 $override = $revisionZero.Value.PSObject.Properties[$componentId]
                 if (-not $override -or [int] $override.Value -ne $componentOverride.Value) {
-                    Add-VersioningError "componentPackageRevisionOverrides.0.$componentId must be $($componentOverride.Value) for release v3.4.20.0."
+                    Add-VersioningError "componentPackageRevisionOverrides.0.$componentId must be $($componentOverride.Value) for the default release revision."
                 }
             }
             if ($revisionZero.Value.PSObject.Properties['SDL']) {

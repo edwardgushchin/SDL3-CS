@@ -30,7 +30,7 @@
       "0": {
         "SDL_image": 1,
         "SDL_ttf": 15,
-        "SDL_shadercross": 15
+        "SDL_shadercross": 16
       },
       "1": {
         "SDL_image": 0,
@@ -948,7 +948,7 @@
       "id": "SDL_shadercross",
       "repository": "https://github.com/edwardgushchin/SDL_shadercross",
       "upstreamRepository": "https://github.com/libsdl-org/SDL_shadercross",
-      "sourceRef": "1ff05bec573988a98ef9e0260b4da44f512b8367",
+      "sourceRef": "45ffcfb83004651755c816c196666d0d7456ee63",
       "sourceFolder": "SDL_shadercross",
       "nativeVersion": "3.0.0",
       "packageNameSuffix": "Shadercross",

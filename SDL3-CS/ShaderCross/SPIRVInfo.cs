@@ -27,6 +27,10 @@ namespace SDL3;
 
 public partial class ShaderCross
 {
+    /// <summary>
+    /// Various parameters that can be specified when transpiling from SPIR-V.
+    /// </summary>
+    /// <since>This struct is available since SDL_shadercross 3.0.0.</since>
     [StructLayout(LayoutKind.Sequential)]
     public struct SPIRVInfo
     {

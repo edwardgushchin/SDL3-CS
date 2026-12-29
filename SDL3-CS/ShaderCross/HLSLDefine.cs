@@ -27,6 +27,20 @@ namespace SDL3;
 
 public partial class ShaderCross
 {
+    /// <summary>
+    /// <para>Used to specify HLSL preprocess definitions for compiles.</para>
+    /// <para>These are simple name/value pairs, as if the shader started with:</para>
+    /// <code>
+    /// #define name value
+    /// </code>
+    /// <para>Specifying a <c>null</c> value defines a symbol with an empty value, like:</para>
+    /// <code>
+    /// #define name
+    /// </code>
+    /// <para>So that <c>#ifdef name</c> would be <c>true</c>.</para>
+    /// </summary>
+    /// <since>This struct is available since SDL_shadercross 3.0.0.</since>
+    /// <seealso cref="HLSLInfo"/>
     [StructLayout(LayoutKind.Sequential)]
     public struct HLSLDefine
     {
