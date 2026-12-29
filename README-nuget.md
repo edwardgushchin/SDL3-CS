@@ -11,7 +11,7 @@ This package set uses managed version `SDL3-CS 3.4.20.0`.
 | `SDL3-CS` | `3.4.20.0` |
 | `SDL3-CS.<Platform>` | `3.4.20.0` |
 | `SDL3-CS.<Platform>.Image` | `3.4.8.1` |
-| `SDL3-CS.<Platform>.Mixer` | `3.2.4.15` |
+| `SDL3-CS.<Platform>.Mixer` | `3.2.6` |
 | `SDL3-CS.<Platform>.TTF` | `3.2.2.15` |
 | `SDL3-CS.<Platform>.Shadercross` | `3.0.0.15` |
 
