@@ -21,7 +21,7 @@ function Assert-Rejected {
 
 try {
     New-Item -ItemType Directory -Path $source -Force | Out-Null
-    $components = @('SDL', 'SDL_image', 'SDL_mixer', 'SDL_ttf', 'SDL_shadercross')
+    $components = @('SDL', 'SDL_image', 'SDL_mixer', 'SDL_ttf', 'SDL_net', 'SDL_shadercross')
     @{ components = @($components | ForEach-Object { @{ id = $_; nativeVersion = '3.4.18' } }) } |
         ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifest
     $file = Join-Path $source 'PInvoke.cs'
@@ -37,7 +37,7 @@ try {
     New-Item -ItemType Directory -Path (Join-Path $source 'obj') | Out-Null
     '/// <since>This function is available since SDL 9.0.0.</since>' | Set-Content -LiteralPath (Join-Path $source 'obj/Generated.cs')
     & $validator -SourceRoot $source -ManifestPath $manifest
-    Write-Host 'Stable API boundary regression tests passed (all five components).'
+    Write-Host 'Stable API boundary regression tests passed (all six components).'
 }
 finally {
     if (Test-Path -LiteralPath $fixture) { Remove-Item -LiteralPath $fixture -Recurse -Force }

@@ -47,6 +47,7 @@ $managedPages = @(
     'API-Image.md',
     'API-Mixer.md',
     'API-TTF.md',
+    'API-Net.md',
     'API-ShaderCross.md'
 )
 

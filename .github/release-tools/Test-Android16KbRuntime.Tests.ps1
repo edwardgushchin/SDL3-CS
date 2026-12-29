@@ -61,6 +61,7 @@ foreach ($nativeCall in @(
     'SDL3.Image.Version()',
     'SDL3.Mixer.Version()',
     'SDL3.TTF.Version()',
+    'SDL3.Net.Version()',
     'SDL3.ShaderCross.GetSPIRVShaderFormats()'
 )) {
     $nativeCallIndex = $nativeProbeBody.IndexOf($nativeCall, [System.StringComparison]::Ordinal)
