@@ -96,6 +96,12 @@ For upstream SDL API documentation, see the official [SDL3 Wiki](https://wiki.li
 
 The managed `SDL3-CS` wrapper targets .NET 7, .NET 8, .NET 9, and .NET 10.
 
+The wrapper declares Native AOT compatibility for .NET 8 and later.
+[Linux x64 CI](.github/workflows/ci.yml) builds the wrapper with the AOT and
+trimming analyzers enabled for those targets, then publishes and runs a .NET 8
+Native AOT console app that checks the SDL version and event subsystem using
+the repository's Linux x64 SDL3 library.
+
 Official native package families are built for the following release targets:
 
 | Platform family | Package suffix | Supported RIDs / ABIs | Notes |
