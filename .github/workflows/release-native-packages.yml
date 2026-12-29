@@ -43,6 +43,11 @@ on:
         required: true
         type: boolean
         default: false
+      expected_sha:
+        description: Full verified main commit SHA required for full native publication.
+        required: false
+        type: string
+        default: ""
       selective_native_repack:
         description: Repack exact published native packages without running the native matrix.
         required: true
@@ -108,6 +113,22 @@ jobs:
           }
           if (-not [string]::IsNullOrWhiteSpace($env:NATIVE_RIDS) -and $managed) {
             throw 'native_rids can be used only when managed_only=false.'
+          }
+
+      - name: Verify full release candidate
+        if: ${{ !inputs.managed_only && (inputs.publish_github || inputs.publish_nuget) }}
+        shell: pwsh
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          if ($env:EXPECTED_SHA -notmatch '\A[0-9a-fA-F]{40}\z') {
+            throw 'Full native publication requires expected_sha to contain exactly 40 hexadecimal characters.'
+          }
+          if ($env:GITHUB_REF -cne 'refs/heads/main') {
+            throw 'Full native publication requires the main branch.'
+          }
+          if ($env:EXPECTED_SHA -ne $env:GITHUB_SHA) {
+            throw "The verified candidate does not match the workflow event SHA ($env:GITHUB_SHA)."
           }
 
   plan:
