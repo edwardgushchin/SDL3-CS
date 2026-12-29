@@ -27,6 +27,13 @@ namespace SDL3;
 
 public partial class ShaderCross
 {
+    /// <summary>
+    /// Information needed to compile an HLSL shader.
+    /// </summary>
+    /// <since>This struct is available since SDL_shadercross 3.0.0.</since>
+    /// <seealso cref="CompileDXBCFromHLSL"/>
+    /// <seealso cref="CompileDXILFromHLSL"/>
+    /// <seealso cref="CompileSPIRVFromHLSL(ref HLSLInfo, out UIntPtr)"/>
     [StructLayout(LayoutKind.Sequential)]
     public struct HLSLInfo
     {

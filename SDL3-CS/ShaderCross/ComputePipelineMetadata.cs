@@ -27,6 +27,13 @@ namespace SDL3;
 
 public partial class ShaderCross
 {
+    /// <summary>
+    /// <para>Provides a compute pipeline's metadata.</para>
+    /// <para>This information is obtained through reflection APIs. This is for compute pipelines. Graphics shaders use <see cref="GraphicsShaderMetadata"/> instead.</para>
+    /// </summary>
+    /// <seealso cref="ReflectComputeSPIRV"/>
+    /// <seealso cref="CompileComputePipelineFromSPIRV"/>
+    /// <seealso cref="GraphicsShaderMetadata"/>
     [StructLayout(LayoutKind.Sequential)]
     public struct ComputePipelineMetadata
     {

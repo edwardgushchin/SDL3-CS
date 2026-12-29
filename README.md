@@ -77,7 +77,7 @@ This source tree targets the following release lines:
 |-----------|-----------------|---------------|--------------|
 | SDL3 managed bindings | `SDL3-CS` | SDL `3.4.22` | `3.4.22.x` |
 | SDL3 native runtime | `SDL3-CS.{Platform}` | SDL `3.4.22` | `3.4.22.x` |
-| SDL_image native runtime | `SDL3-CS.{Platform}.Image` | SDL_image `3.4.8` | `3.4.8.x` |
+| SDL_image native runtime | `SDL3-CS.{Platform}.Image` | SDL_image `3.4.10` | `3.4.10.x` |
 | SDL_ttf native runtime | `SDL3-CS.{Platform}.TTF` | SDL_ttf `3.2.2` | `3.2.2.x` |
 | SDL_net native runtime | `SDL3-CS.{Platform}.Net` | SDL_net `3.2.0` | `3.2.0.x` |
 | SDL_mixer native runtime | `SDL3-CS.{Platform}.Mixer` | SDL_mixer `3.2.6` | `3.2.6.x` |

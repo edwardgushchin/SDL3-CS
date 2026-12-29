@@ -25,6 +25,12 @@ namespace SDL3;
 
 public partial class ShaderCross
 {
+    /// <summary>
+    /// A enum of the shader stage.
+    /// </summary>
+    /// <since>This enum is available since SDL_shadercross 3.0.0.</since>
+    /// <seealso cref="SPIRVInfo"/>
+    /// <seealso cref="HLSLInfo"/>
     public enum ShaderStage
     {
         Vertex,
