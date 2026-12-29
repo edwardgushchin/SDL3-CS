@@ -79,6 +79,32 @@ try {
         throw "Unexpected validator status: $($result.Status)"
     }
 
+    $agentsPath = Join-Path $trunkRoot 'AGENTS.md'
+    $branchRule = 'Start short-lived topic branches from the latest `origin/main`, merge through pull requests, and delete topic branches after merging.'
+    $releaseRule = 'Build and publish from a verified `main` commit that includes the milestone changes.'
+    $permission = 'The owner authorizes publication from the exact verified `main` commit.'
+    Set-Content -LiteralPath $agentsPath -Value @('## Git and releases', $branchRule, $releaseRule, $permission)
+    $result = & $validator -RepositoryRoot $trunkRoot | ConvertFrom-Json
+    if ($result.Status -ne 'Passed') {
+        throw 'The validator rejected the Taskboard project rules.'
+    }
+
+    foreach ($case in @(
+        @{ Rule = $releaseRule; Expected = 'AGENTS.md does not define the short-lived' }
+        @{ Rule = $branchRule; Expected = 'AGENTS.md does not require an exact verified commit' }
+    )) {
+        Set-Content -LiteralPath $agentsPath -Value @('## Git and releases', $case.Rule, $permission)
+        try {
+            & $validator -RepositoryRoot $trunkRoot *> $null
+            throw 'The validator accepted incomplete Taskboard rules.'
+        }
+        catch {
+            if (-not $_.Exception.Message.Contains($case.Expected)) {
+                throw
+            }
+        }
+    }
+
     Write-Host 'Trunk-based release lifecycle tests passed.'
 }
 finally {

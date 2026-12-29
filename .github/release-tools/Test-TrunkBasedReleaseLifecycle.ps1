@@ -29,10 +29,10 @@ foreach ($entry in $requiredFiles.GetEnumerator()) {
 }
 
 if ($errors.Count -eq 0) {
-    if ($content.Agents -notmatch '(?m)^## Short-Lived SDL3-CS Branch Lifecycle\s*$') {
+    if ($content.Agents -notmatch '\bshort-lived topic branch(?:es)?\b') {
         $errors.Add('AGENTS.md does not define the short-lived SDL3-CS branch lifecycle.')
     }
-    if ($content.Agents -notmatch 'exact verified commit from `main`') {
+    if ($content.Agents -notmatch 'exact verified commit from `main`|build and publish from a verified `main` commit\b') {
         $errors.Add('AGENTS.md does not require an exact verified commit from main.')
     }
     if ($content.Agents -match '(?m)^## Release Branch Mainline Parity\s*$') {
