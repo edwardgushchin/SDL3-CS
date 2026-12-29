@@ -27,7 +27,7 @@ $requiredToolchains = [ordered]@{
     androidPlatformArchiveUrl = 'https://dl.google.com/android/repository/platform-35_r02.zip'
     androidPlatformArchiveSha256 = '0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0'
     androidPlatformJarSha256 = '4566663c3876e022b4fa4ced8c8697c4ab1688267f090114fd92d027b32e619b'
-    androidBridgeJarSha256 = '90d76b320d1a98871db2619dbbe7f9dccd43bc2392c1517d612f6391e44ac803'
+    androidBridgeJarSha256 = '50ba4bfa384f74f44a3b43e8c29a3d2b6e6e15881353075ce94b188126f9aa17'
     androidBridgeJavaRelease = '11'
     androidBridgeSetupJavaVersion = '11.0.32+9'
     androidBridgeJavacVersion = '11.0.32'
@@ -380,7 +380,7 @@ if ($componentIds.Count -ne ($componentIds | Select-Object -Unique).Count) {
 }
 
 $requiredComponentBaselines = [ordered]@{
-    SDL = [ordered]@{ sourceRef = 'f00dc919ca35b9756316e86c4777392de442f9b2'; nativeVersion = '3.4.20' }
+    SDL = [ordered]@{ sourceRef = '4efb4a0d95e8187a77f2574d197e6843e483c5bf'; nativeVersion = '3.4.22' }
     SDL_image = [ordered]@{ sourceRef = '0891fc30428b518e7d018677bd6fa95c1a50f4c6'; nativeVersion = '3.4.8' }
     SDL_mixer = [ordered]@{ sourceRef = '72a81869b45e249e8e67102db4e98dd2441f05a1'; nativeVersion = '3.2.4' }
     SDL_ttf = [ordered]@{ sourceRef = 'a1ce3670aec736ecbf0936c43f2f0cc53aa61e5b'; nativeVersion = '3.2.2' }
@@ -403,7 +403,11 @@ foreach ($requiredComponent in $requiredComponentBaselines.GetEnumerator()) {
 
 $sdlComponents = @($manifest.components | Where-Object id -EQ 'SDL')
 if ($sdlComponents.Count -eq 1) {
-    $expectedSdlRevisionArg = '-DSDL_REVISION=SDL-3.4.20-release-3.4.20'
+    if (-not $sdlComponents[0].PSObject.Properties.Name.Contains('sourceTag') -or
+        $sdlComponents[0].sourceTag -ne 'release-3.4.22') {
+        Add-ValidationError 'Component SDL sourceTag must be release-3.4.22.'
+    }
+    $expectedSdlRevisionArg = '-DSDL_REVISION=SDL-3.4.22-release-3.4.22'
     if (@($sdlComponents[0].cmakeArgs) -notcontains $expectedSdlRevisionArg) {
         Add-ValidationError "Component SDL must pin its exact release identity with cmake argument '$expectedSdlRevisionArg'."
     }
