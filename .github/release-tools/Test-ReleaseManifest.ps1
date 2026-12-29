@@ -56,10 +56,10 @@ else {
 }
 
 $requiredReleaseOverrides = [ordered]@{
-    '0' = [ordered]@{ SDL_image = 1; SDL_mixer = 15; SDL_ttf = 15; SDL_shadercross = 15 }
-    '1' = [ordered]@{ SDL_image = 0; SDL_mixer = 14; SDL_ttf = 14; SDL_shadercross = 14 }
-    '6' = [ordered]@{ SDL_image = 8; SDL_mixer = 7; SDL_ttf = 7; SDL_shadercross = 7 }
-    '7' = [ordered]@{ SDL_image = 9; SDL_mixer = 8; SDL_ttf = 8; SDL_shadercross = 8 }
+    '0' = [ordered]@{ SDL_image = 1; SDL_ttf = 15; SDL_shadercross = 15 }
+    '1' = [ordered]@{ SDL_image = 0; SDL_ttf = 14; SDL_shadercross = 14 }
+    '6' = [ordered]@{ SDL_image = 8; SDL_ttf = 7; SDL_shadercross = 7 }
+    '7' = [ordered]@{ SDL_image = 9; SDL_ttf = 8; SDL_shadercross = 8 }
 }
 foreach ($releaseOverride in $requiredReleaseOverrides.GetEnumerator()) {
     $actualOverride = $null
@@ -305,6 +305,9 @@ foreach ($rid in $manifest.rids) {
         Add-ValidationError "RID $($rid.rid) has unsupported buildHost '$($rid.buildHost)'."
     }
 
+    if ($rid.rid -eq 'linux-x64' -and $rid.runner -ne 'ubuntu-24.04') {
+        Add-ValidationError 'linux-x64 must use ubuntu-24.04 to match the Native AOT smoke test.'
+    }
     if ($rid.buildHost -like 'github-actions-*') {
         if (-not $rid.PSObject.Properties.Name.Contains('runner') -or -not $rid.runner) {
             Add-ValidationError "RID $($rid.rid) uses GitHub Actions buildHost but has no runner."
@@ -381,8 +384,8 @@ if ($componentIds.Count -ne ($componentIds | Select-Object -Unique).Count) {
 
 $requiredComponentBaselines = [ordered]@{
     SDL = [ordered]@{ sourceRef = '4efb4a0d95e8187a77f2574d197e6843e483c5bf'; nativeVersion = '3.4.22' }
-    SDL_image = [ordered]@{ sourceRef = '0891fc30428b518e7d018677bd6fa95c1a50f4c6'; nativeVersion = '3.4.8' }
-    SDL_mixer = [ordered]@{ sourceRef = '72a81869b45e249e8e67102db4e98dd2441f05a1'; nativeVersion = '3.2.4' }
+    SDL_image = [ordered]@{ sourceRef = '9c8724d8d375b5576571ab1da7dd4ae384406308'; nativeVersion = '3.4.10' }
+    SDL_mixer = [ordered]@{ sourceRef = '53390b72d605efddbd7385e6fcfcef592e9d82c0'; nativeVersion = '3.2.6' }
     SDL_ttf = [ordered]@{ sourceRef = 'a1ce3670aec736ecbf0936c43f2f0cc53aa61e5b'; nativeVersion = '3.2.2' }
     SDL_shadercross = [ordered]@{ sourceRef = '1ff05bec573988a98ef9e0260b4da44f512b8367'; nativeVersion = '3.0.0' }
 }

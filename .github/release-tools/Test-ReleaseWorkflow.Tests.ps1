@@ -31,6 +31,89 @@ function Assert-WorkflowValidationFails {
 
 $resolvedWorkflow = [System.IO.Path]::GetFullPath($WorkflowPath)
 $workflowText = Get-Content -LiteralPath $resolvedWorkflow -Raw -Encoding UTF8
+$normalizedWorkflowText = $workflowText -replace "\r\n", "`n"
+$validationJob = [regex]::Match($normalizedWorkflowText, '(?ms)^  validate-mode:\n.*?(?=^  plan:\n)').Value
+$candidateStep = [regex]::Match(
+    $validationJob,
+    '(?m)^      - name: Verify full release candidate\n' +
+    '        if: \$\{\{ !inputs\.managed_only && \(inputs\.publish_github \|\| inputs\.publish_nuget\) \}\}\n' +
+    '        shell: pwsh\n        env:\n' +
+    '          EXPECTED_SHA: \$\{\{ inputs\.expected_sha \}\}\n' +
+    '        run: \|\n(?<script>(?: {10}[^\n]*\n)+)'
+)
+if (-not $candidateStep.Success) {
+    throw 'The full release candidate step is missing its publication condition or SHA input.'
+}
+if ($normalizedWorkflowText -notmatch '(?m)^  plan:\n    name: [^\n]+\n    if: [^\n]+\n    needs: validate-mode$') {
+    throw 'Native matrix planning must depend on release mode validation.'
+}
+
+$guard = [scriptblock]::Create($candidateStep.Groups['script'].Value)
+$eventSha = '0123456789abcdef0123456789abcdef01234567'
+$savedExpectedSha = $env:EXPECTED_SHA
+$savedGitHubSha = $env:GITHUB_SHA
+$savedGitHubRef = $env:GITHUB_REF
+try {
+    $env:GITHUB_SHA = $eventSha
+    $env:GITHUB_REF = 'refs/heads/main'
+    foreach ($invalidSha in @('', ' ', $eventSha.Substring(0, 39), ('g' + $eventSha.Substring(1)), " $eventSha", "$eventSha`n")) {
+        $env:EXPECTED_SHA = $invalidSha
+        Assert-WorkflowValidationFails -Description 'missing or malformed candidate SHA' -Action { & $guard }
+    }
+
+    $env:EXPECTED_SHA = 'f' * 40
+    Assert-WorkflowValidationFails -Description 'main advanced after the candidate was verified' -Action { & $guard }
+    $env:EXPECTED_SHA = $eventSha
+    $env:GITHUB_REF = 'refs/heads/topic'
+    Assert-WorkflowValidationFails -Description 'publishing a branch other than main' -Action { & $guard }
+    $env:GITHUB_REF = 'refs/tags/main'
+    Assert-WorkflowValidationFails -Description 'publishing a tag named main' -Action { & $guard }
+
+    $env:GITHUB_REF = 'refs/heads/main'
+    & $guard
+    $env:EXPECTED_SHA = $eventSha.ToUpperInvariant()
+    & $guard
+}
+finally {
+    $env:EXPECTED_SHA = $savedExpectedSha
+    $env:GITHUB_SHA = $savedGitHubSha
+    $env:GITHUB_REF = $savedGitHubRef
+}
+
+$launcher = Join-Path $PSScriptRoot 'Invoke-GitHubReleaseWorkflow.ps1'
+$launcherOptions = @{
+    SkipLocalValidation = $true
+    SkipRemoteStateCheck = $true
+    Branch = 'main'
+}
+$dryRun = (& $launcher @launcherOptions 6>&1 | Out-String -Width 4096)
+if ($dryRun -notmatch 'publish_github=false.*publish_nuget=false' -or $dryRun -match 'expected_sha=') {
+    throw 'A build-only dispatch must work without a candidate SHA.'
+}
+
+foreach ($publishOptions in @(
+    @{ PublishGitHub = $true },
+    @{ PublishNuGet = $true },
+    @{
+        PublishGitHub = $true
+        PublishNuGet = $true
+    }
+)) {
+    Assert-WorkflowValidationFails -Description 'publication without a candidate SHA' -Action {
+        & $launcher @launcherOptions @publishOptions *> $null
+    }
+    Assert-WorkflowValidationFails -Description 'publication with a malformed candidate SHA' -Action {
+        & $launcher @launcherOptions @publishOptions -ExpectedSha "$eventSha`n" *> $null
+    }
+    Assert-WorkflowValidationFails -Description 'publication from a topic branch' -Action {
+        & $launcher @launcherOptions @publishOptions -Branch topic -ExpectedSha $eventSha *> $null
+    }
+    $publishPlan = (& $launcher @launcherOptions @publishOptions -ExpectedSha $eventSha.ToUpperInvariant() 3>$null 6>&1 | Out-String -Width 4096)
+    if ($publishPlan -cnotmatch "expected_sha=$eventSha\b") {
+        throw 'The publishing dispatch must forward the verified candidate SHA.'
+    }
+}
+
 $pinnedLoginPattern = '(?m)^\s+uses:\s+NuGet/login@[0-9a-f]{40}\s+#\s+v1\s*$'
 if ($workflowText -notmatch $pinnedLoginPattern) {
     throw 'Release workflow fixture must contain a SHA-pinned NuGet/login v1 action.'
@@ -69,7 +152,6 @@ try {
         '(?m)(?<prefix>^[ ]{6}package_revision:[ \t]*\r?\n(?:^[ ]{8,}[^\r\n]*\r?\n)*?^[ ]{8}default:[ \t]+)["'']?\d+["'']?[ \t]*\r?$'
     )
 
-    $normalizedWorkflowText = $workflowText -replace "\r\n?", "`n"
     foreach ($lineEndingCase in @(
         [pscustomobject]@{ Name = 'LF'; NewLine = "`n" },
         [pscustomobject]@{ Name = 'CRLF'; NewLine = "`r`n" }
@@ -85,6 +167,21 @@ try {
         $lineEndingMatches = $packageRevisionDefaultRegex.Matches($lineEndingWorkflow)
         if ($lineEndingMatches.Count -ne 1) {
             throw "Expected exactly one package_revision default in $($lineEndingCase.Name) workflow; found $($lineEndingMatches.Count)."
+        }
+    }
+
+    $setupJavaPin = 'uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0'
+    foreach ($stepName in @('Setup exact Java for Android bridge', 'Setup Java for Android package build')) {
+        $pinnedStep = "- name: $stepName`n        $setupJavaPin"
+        if (-not $normalizedWorkflowText.Contains($pinnedStep, [System.StringComparison]::Ordinal)) {
+            throw "Release workflow fixture must pin setup-java in '$stepName'."
+        }
+
+        $unpinnedStep = "- name: $stepName`n        uses: actions/setup-java@v6.3.0"
+        $unpinnedJavaWorkflow = $normalizedWorkflowText.Replace($pinnedStep, $unpinnedStep)
+        Set-Content -LiteralPath $tempWorkflow -Value $unpinnedJavaWorkflow -Encoding UTF8
+        Assert-WorkflowValidationFails -Description "unpinned setup-java in '$stepName'" -Action {
+            & $validator -WorkflowPath $tempWorkflow -ManifestPath $ManifestPath *> $null
         }
     }
 
