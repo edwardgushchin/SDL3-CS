@@ -8,7 +8,7 @@
       "upstream": "https://github.com/libsdl-org/game-music-emu",
       "revision": "9716b941b34a64896aab2717f970aa725a83d196",
       "archive": "game-music-emu-9716b941b34a64896aab2717f970aa725a83d196.tar.gz",
-      "sha256": "b1a44eafb9d5be17ce2f3e14dd20ecb44614b43bfd9a5cf0886c71d3aaf4e070",
+      "sha256": "a2f194844175bb39ea021c4267af3998a543249d13814ea6d4f46996ba6d124d",
       "license": "licenses/Mixer/gme-license.txt"
     },
     {
@@ -18,7 +18,7 @@
       "upstream": "https://github.com/libsdl-org/mpg123",
       "revision": "0913b4aa7cefb3fb3f58d157b773f5905ba130c8",
       "archive": "mpg123-0913b4aa7cefb3fb3f58d157b773f5905ba130c8.tar.gz",
-      "sha256": "92bf07f87348b07638972e77737d2af15241dbdeb2cef33f5e89e0e747b275b3",
+      "sha256": "b41382bb606a71ce63aeab6c98408ef2fd0e9c7fe30a255a754a409b6a7ebd93",
       "license": "licenses/Mixer/mpg123-COPYING"
     },
     {

@@ -213,7 +213,7 @@ jobs:
             entry=$(jq -ec --arg id "$source" '[.sources[] | select(.id == $id)] | select(length == 1) | .[0]' "$source_manifest")
             revision=$(jq -er '.revision | select(test("^[0-9a-f]{40}$"))' <<< "$entry")
             archive=$(jq -er '.archive | select(test("^[a-zA-Z0-9._-]+[.]tar[.]gz$"))' <<< "$entry")
-            git -C "$mixer_root/$submodule" archive --format=tar --prefix="$source/" "$revision" > "$RUNNER_TEMP/$source.tar"
+            git -C "$mixer_root/$submodule" -c core.autocrlf=false -c core.eol=lf archive --format=tar --prefix="$source/" "$revision" > "$RUNNER_TEMP/$source.tar"
             gzip -dc -- "$source_root/$archive" | cmp - "$RUNNER_TEMP/$source.tar"
           done
 
