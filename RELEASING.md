@@ -71,6 +71,8 @@ pwsh .\.github\release-tools\Test-ReleaseReadiness.ps1 -FailOnError
 
 For a managed-only release, only inapplicable native artifact or toolchain steps may be skipped. The reason for each skip must follow from the milestone and the actual diff; managed build, tests, package validation, and release-scope validation remain mandatory.
 
+The LGPL source CI job reads source checkouts, submodule revisions, and archive names from `SDL3-CS.NativePackages/ThirdPartySources/SOURCE_MANIFEST.json`. Keep those records aligned with the release manifest and regenerate the bundled source archives when their submodule commits change. The job compares the decompressed Mixer archives with output from `git -c core.autocrlf=false -c core.eol=lf archive` for the recorded commits. Use these settings and `gzip -n` when regenerating the archives so checkout defaults and timestamps cannot affect the result.
+
 ## Native Package Revision Consistency
 
 Every native component package family must use one package revision across all supported platforms. A component family includes all platform-specific packages that share the same native component and version, such as `SDL3-CS.<Platform>.Image` packages for one SDL_image version.
