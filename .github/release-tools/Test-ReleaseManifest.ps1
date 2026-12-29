@@ -56,7 +56,7 @@ else {
 }
 
 $requiredReleaseOverrides = [ordered]@{
-    '0' = [ordered]@{ SDL_image = 1; SDL_ttf = 15; SDL_shadercross = 16 }
+    '0' = [ordered]@{ SDL_image = 1; SDL_ttf = 16; SDL_shadercross = 16 }
     '1' = [ordered]@{ SDL_image = 0; SDL_ttf = 14; SDL_shadercross = 14 }
     '6' = [ordered]@{ SDL_image = 8; SDL_ttf = 7; SDL_shadercross = 7 }
     '7' = [ordered]@{ SDL_image = 9; SDL_ttf = 8; SDL_shadercross = 8 }

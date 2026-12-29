@@ -126,7 +126,7 @@ else {
         else {
             $requiredRevisionZeroOverrides = [ordered]@{
                 SDL_image = 1
-                SDL_ttf = 15
+                SDL_ttf = 16
                 SDL_shadercross = 16
             }
             foreach ($componentOverride in $requiredRevisionZeroOverrides.GetEnumerator()) {
