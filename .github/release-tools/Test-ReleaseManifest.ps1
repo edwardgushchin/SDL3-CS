@@ -56,7 +56,7 @@ else {
 }
 
 $requiredReleaseOverrides = [ordered]@{
-    '0' = [ordered]@{ SDL_image = 1; SDL_ttf = 15; SDL_shadercross = 15 }
+    '0' = [ordered]@{ SDL_image = 1; SDL_ttf = 15; SDL_shadercross = 16 }
     '1' = [ordered]@{ SDL_image = 0; SDL_ttf = 14; SDL_shadercross = 14 }
     '6' = [ordered]@{ SDL_image = 8; SDL_ttf = 7; SDL_shadercross = 7 }
     '7' = [ordered]@{ SDL_image = 9; SDL_ttf = 8; SDL_shadercross = 8 }
@@ -384,7 +384,7 @@ $requiredComponentBaselines = [ordered]@{
     SDL_image = [ordered]@{ sourceRef = '0891fc30428b518e7d018677bd6fa95c1a50f4c6'; nativeVersion = '3.4.8' }
     SDL_mixer = [ordered]@{ sourceRef = '53390b72d605efddbd7385e6fcfcef592e9d82c0'; nativeVersion = '3.2.6' }
     SDL_ttf = [ordered]@{ sourceRef = 'a1ce3670aec736ecbf0936c43f2f0cc53aa61e5b'; nativeVersion = '3.2.2' }
-    SDL_shadercross = [ordered]@{ sourceRef = '1ff05bec573988a98ef9e0260b4da44f512b8367'; nativeVersion = '3.0.0' }
+    SDL_shadercross = [ordered]@{ sourceRef = '45ffcfb83004651755c816c196666d0d7456ee63'; nativeVersion = '3.0.0' }
 }
 foreach ($requiredComponent in $requiredComponentBaselines.GetEnumerator()) {
     $matches = @($manifest.components | Where-Object id -EQ $requiredComponent.Key)

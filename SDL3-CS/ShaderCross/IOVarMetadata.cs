@@ -27,6 +27,12 @@ namespace SDL3;
 
 public partial class ShaderCross
 {
+    /// <summary>
+    /// <para>Metadata about a variable in a shader.</para>
+    /// <para>This generally covers inputs and outputs, not local vars in a function.</para>
+    /// </summary>
+    /// <since>This struct is available since SDL_shadercross 3.0.0.</since>
+    /// <seealso cref="GraphicsShaderMetadata"/>
     [StructLayout(LayoutKind.Sequential)]
     public struct IOVarMetadata
     {

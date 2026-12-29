@@ -27,6 +27,12 @@ namespace SDL3;
 
 public partial class ShaderCross
 {
+    /// <summary>
+    /// Info on what resources a given shader references.
+    /// </summary>
+    /// <since>This struct is available since SDL_shadercross 3.0.0.</since>
+    /// <seealso cref="GraphicsShaderMetadata"/>
+    /// <seealso cref="CompileGraphicsShaderFromSPIRV(nint, ref SPIRVInfo, ref GraphicsShaderResourceInfo, uint)"/>
     [StructLayout(LayoutKind.Sequential)]
     public struct GraphicsShaderResourceInfo
     {

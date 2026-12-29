@@ -39,10 +39,13 @@ public partial class ShaderCross
 
     /// <code>extern SDL_DECLSPEC bool SDLCALL SDL_ShaderCross_Init(void);</code>
     /// <summary>
-    /// Initializes SDL_shadercross
+    /// <para>Initializes SDL_shadercross.</para>
+    /// <para>This must be called before using any other SDL_shadercross functions.</para>
     /// </summary>
     /// <returns><c>true</c> on success, <c>false</c> otherwise.</returns>
     /// <threadsafety>This should only be called once, from a single thread.</threadsafety>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
+    /// <seealso cref="Quit"/>
     public static bool Init()
     {
         return InitNativeFunction();
@@ -57,9 +60,12 @@ public partial class ShaderCross
 
     /// <code>extern SDL_DECLSPEC void SDLCALL SDL_ShaderCross_Quit(void);</code>
     /// <summary>
-    /// De-initializes SDL_shadercross
+    /// <para>Deinitializes SDL_shadercross.</para>
+    /// <para>This must be called last, when the app is done using SDL_shadercross.</para>
     /// </summary>
     /// <threadsafety>This should only be called once, from a single thread.</threadsafety>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
+    /// <seealso cref="Init"/>
     public static void Quit()
     {
         QuitNativeFunction();
@@ -74,10 +80,11 @@ public partial class ShaderCross
 
     /// <code>extern SDL_DECLSPEC SDL_GPUShaderFormat SDLCALL SDL_ShaderCross_GetSPIRVShaderFormats(void);</code>
     /// <summary>
-    /// Get the supported shader formats that SPIRV cross-compilation can output
+    /// Get the supported shader formats that SPIRV cross-compilation can output.
     /// </summary>
     /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
     /// <returns>GPU shader formats supported by SPIRV cross-compilation.</returns>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
     public static SDL.GPUShaderFormat GetSPIRVShaderFormats()
     {
         return GetSPIRVShaderFormatsNativeFunction();
@@ -101,6 +108,7 @@ public partial class ShaderCross
     /// </summary>
     /// <param name="info">a struct describing the shader to transpile.</param>
     /// <returns>an SDL_malloc'd string containing MSL code.</returns>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
     public static IntPtr TranspileMSLFromSPIRV(in SPIRVInfo info)
     {
         return TranspileMSLFromSPIRVNativeFunction(in info);
@@ -116,7 +124,7 @@ public partial class ShaderCross
     /// <code>extern SDL_DECLSPEC void * SDLCALL SDL_ShaderCross_TranspileHLSLFromSPIRV(const SDL_ShaderCross_SPIRV_Info *info);</code>
     /// <summary>
     /// <para>Transpile to HLSL code from SPIRV code.</para>
-    /// You must SDL_free the returned string once you are done with it.
+    /// You must <see cref="SDL.Free"/> the returned string once you are done with it.
     /// <para>These are the optional properties that can be used:</para>
     /// <list type="bullet">
     /// <item><see cref="Props.SPIRVPSSLCompatibilityBoolean"/>: generates PSSL-compatible shader.</item>
@@ -124,6 +132,7 @@ public partial class ShaderCross
     /// </summary>
     /// <param name="info">a struct describing the shader to transpile.</param>
     /// <returns>an SDL_malloc'd string containing HLSL code.</returns>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
     public static IntPtr TranspileHLSLFromSPIRV(in SPIRVInfo info)
     {
         return TranspileHLSLFromSPIRVNativeFunction(in info);
@@ -140,10 +149,11 @@ public partial class ShaderCross
     /// <summary>
     /// Compile DXBC bytecode from SPIRV code.
     /// </summary>
-    /// <remarks>You must SDL_free the returned buffer once you are done with it.</remarks>
+    /// <remarks>You must <see cref="SDL.Free"/> the returned buffer once you are done with it.</remarks>
     /// <param name="info">a struct describing the shader to transpile.</param>
     /// <param name="size">filled in with the bytecode buffer size.</param>
     /// <returns>an SDL_malloc'd buffer containing DXBC bytecode.</returns>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
     public static IntPtr CompileDXBCFromSPIRV(in SPIRVInfo info, out UIntPtr size)
     {
         return CompileDXBCFromSPIRVNativeFunction(in info, out size);
@@ -160,10 +170,11 @@ public partial class ShaderCross
     /// <summary>
     /// Compile DXIL bytecode from SPIRV code.
     /// </summary>
-    /// <remarks>You must SDL_free the returned buffer once you are done with it.</remarks>
+    /// <remarks>You must <see cref="SDL.Free"/> the returned buffer once you are done with it.</remarks>
     /// <param name="info">a struct describing the shader to transpile.</param>
     /// <param name="size">filled in with the bytecode buffer size.</param>
     /// <returns>an SDL_malloc'd buffer containing DXIL bytecode.</returns>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
     public static IntPtr CompileDXILFromSPIRV(in SPIRVInfo info, out UIntPtr size)
     {
         return CompileDXILFromSPIRVNativeFunction(in info, out size);
@@ -176,16 +187,18 @@ public partial class ShaderCross
     private delegate IntPtr CompileGraphicsShaderFromSPIRVNativeDelegate(IntPtr device, ref SPIRVInfo info, ref GraphicsShaderResourceInfo resourceInfo, uint props);
     private static CompileGraphicsShaderFromSPIRVNativeDelegate CompileGraphicsShaderFromSPIRVNativeFunction = SDL_ShaderCross_CompileGraphicsShaderFromSPIRV;
 
-    /// <code>extern SDL_DECLSPEC SDL_GPUShader * SDLCALL SDL_ShaderCross_CompileGraphicsShaderFromSPIRV(SDL_GPUDevice *device, const SDL_ShaderCross_SPIRV_Info *info, const SDL_ShaderCross_GraphicsShaderMetadata *metadata, SDL_PropertiesID props);</code>
+    /// <code>extern SDL_DECLSPEC SDL_GPUShader * SDLCALL SDL_ShaderCross_CompileGraphicsShaderFromSPIRV(SDL_GPUDevice *device, const SDL_ShaderCross_SPIRV_Info *info, const SDL_ShaderCross_GraphicsShaderResourceInfo *resource_info, SDL_PropertiesID props);</code>
     /// <summary>
-    /// Compile an SDL GPU shader from SPIRV code. If your shader source is HLSL, you should obtain SPIR-V bytecode from <see cref="CompileSPIRVFromHLSL(ref HLSLInfo, out UIntPtr)"/>.
+    /// <para>Compile an SDL GPU shader from SPIRV code.</para>
+    /// <para>If your shader source is HLSL, you should obtain SPIR-V bytecode from <see cref="CompileSPIRVFromHLSL(ref HLSLInfo, out UIntPtr)"/>.</para>
     /// </summary>
     /// <param name="device">the SDL GPU device.</param>
     /// <param name="info">a struct describing the shader to transpile.</param>
     /// <param name="resourceInfo">a struct describing resource info of the shader. Can be obtained from <see cref="ReflectGraphicsSPIRV"/>.</param>
     /// <param name="props">a properties object filled in with extra shader metadata.</param>
-    /// <returns>a compiled SDL_GPUShader</returns>
+    /// <returns>a compiled SDL_GPUShader.</returns>
     /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
     public static IntPtr CompileGraphicsShaderFromSPIRV(IntPtr device, ref SPIRVInfo info, ref GraphicsShaderResourceInfo resourceInfo, uint props)
     {
         return CompileGraphicsShaderFromSPIRVNativeFunction(device, ref info, ref resourceInfo, props);
@@ -249,7 +262,8 @@ public partial class ShaderCross
 
     /// <code>extern SDL_DECLSPEC SDL_GPUComputePipeline * SDLCALL SDL_ShaderCross_CompileComputePipelineFromSPIRV(SDL_GPUDevice *device, const SDL_ShaderCross_SPIRV_Info *info, const SDL_ShaderCross_ComputePipelineMetadata *metadata, SDL_PropertiesID props);</code>
     /// <summary>
-    /// Compile an SDL GPU compute pipeline from SPIRV code. If your shader source is HLSL, you should obtain SPIR-V bytecode from <see cref="CompileSPIRVFromHLSL(ref HLSLInfo, out UIntPtr)"/>.
+    /// <para>Compile an SDL GPU compute pipeline from SPIRV code.</para>
+    /// <para>If your shader source is HLSL, you should obtain SPIR-V bytecode from <see cref="CompileSPIRVFromHLSL(ref HLSLInfo, out UIntPtr)"/>.</para>
     /// </summary>
     /// <param name="device">the SDL GPU device.</param>
     /// <param name="info">a struct describing the shader to transpile.</param>
@@ -257,6 +271,7 @@ public partial class ShaderCross
     /// <param name="props">a properties object filled in with extra shader metadata.</param>
     /// <returns>a compiled SDL_GPUComputePipeline.</returns>
     /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
     public static IntPtr CompileComputePipelineFromSPIRV(IntPtr device, in SPIRVInfo info, in ComputePipelineMetadata metadata, uint props)
     {
         return CompileComputePipelineFromSPIRVNativeFunction(device, in info, in metadata, props);
@@ -271,13 +286,16 @@ public partial class ShaderCross
 
     /// <code>extern SDL_DECLSPEC SDL_ShaderCross_GraphicsShaderMetadata * SDLCALL SDL_ShaderCross_ReflectGraphicsSPIRV(const Uint8 *bytecode, size_t bytecode_size, SDL_PropertiesID props);</code>
     /// <summary>
-    /// Reflect graphics shader info from SPIRV code. If your shader source is HLSL, you should obtain SPIR-V bytecode from <see cref="CompileSPIRVFromHLSL(ref HLSLInfo, out UIntPtr)"/>. This must be freed with <see cref="SDL.Free"/> when you are done with the metadata.
+    /// <para>Reflect graphics shader info from SPIRV code.</para>
+    /// <para>If your shader source is HLSL, you should obtain SPIR-V bytecode from <see cref="CompileSPIRVFromHLSL(ref HLSLInfo, out UIntPtr)"/>.</para>
+    /// <para>You must <see cref="SDL.Free"/> the returned pointer when you are done with it.</para>
     /// </summary>
     /// <param name="bytecode">the SPIRV bytecode.</param>
     /// <param name="bytecodeSize">the length of the SPIRV bytecode.</param>
     /// <param name="props">a properties object filled in with extra shader metadata, provided by the user.</param>
-    /// <returns>A metadata struct on success, <c>null</c> otherwise. The struct must be free'd when it is no longer needed.</returns>
+    /// <returns>a metadata struct on success, <c>null</c> otherwise.</returns>
     /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
     public static IntPtr ReflectGraphicsSPIRV(IntPtr bytecode, UIntPtr bytecodeSize, uint props)
     {
         return ReflectGraphicsSPIRVNativeFunction(bytecode, bytecodeSize, props);
@@ -292,13 +310,16 @@ public partial class ShaderCross
 
     /// <code>extern SDL_DECLSPEC SDL_ShaderCross_ComputePipelineMetadata * SDLCALL SDL_ShaderCross_ReflectComputeSPIRV(const Uint8 *bytecode, size_t bytecode_size, SDL_PropertiesID props);</code>
     /// <summary>
-    /// Reflect compute pipeline info from SPIRV code.
+    /// <para>Reflect compute pipeline info from SPIRV code.</para>
+    /// <para>If your shader source is HLSL, you should obtain SPIR-V bytecode from <see cref="CompileSPIRVFromHLSL(ref HLSLInfo, out UIntPtr)"/>.</para>
+    /// <para>You must <see cref="SDL.Free"/> the returned pointer when you are done with it.</para>
     /// </summary>
     /// <param name="bytecode">the SPIRV bytecode.</param>
     /// <param name="bytecodeSize">the length of the SPIRV bytecode.</param>
     /// <param name="props">a properties object filled in with extra shader metadata, provided by the user.</param>
-    /// <returns>A metadata struct on success, <c>null</c> otherwise.</returns>
+    /// <returns>a metadata struct on success, <c>null</c> otherwise.</returns>
     /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
     public static IntPtr ReflectComputeSPIRV(IntPtr bytecode, UIntPtr bytecodeSize, uint props)
     {
         return ReflectComputeSPIRVNativeFunction(bytecode, bytecodeSize, props);
@@ -313,10 +334,11 @@ public partial class ShaderCross
 
     /// <code>extern SDL_DECLSPEC SDL_GPUShaderFormat SDLCALL SDL_ShaderCross_GetHLSLShaderFormats(void);</code>
     /// <summary>
-    /// Get the supported shader formats that HLSL cross-compilation can output
+    /// Get the supported shader formats that HLSL cross-compilation can output.
     /// </summary>
     /// <returns>GPU shader formats supported by HLSL cross-compilation.</returns>
     /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
     public static SDL.GPUShaderFormat GetHLSLShaderFormats()
     {
         return GetHLSLShaderFormatsNativeFunction();
@@ -345,6 +367,7 @@ public partial class ShaderCross
     /// <param name="size">filled in with the bytecode buffer size.</param>
     /// <returns>an SDL_malloc'd buffer containing DXBC bytecode.</returns>
     /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
     public static IntPtr CompileDXBCFromHLSL(in HLSLInfo info, out UIntPtr size)
     {
         return CompileDXBCFromHLSLNativeFunction(in info, out size);
@@ -373,6 +396,7 @@ public partial class ShaderCross
     /// <param name="size">filled in with the bytecode buffer size.</param>
     /// <returns>an SDL_malloc'd buffer containing DXIL bytecode.</returns>
     /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
     public static IntPtr CompileDXILFromHLSL(in HLSLInfo info, out UIntPtr size)
     {
         return CompileDXILFromHLSLNativeFunction(in info, out size);
@@ -400,6 +424,9 @@ public partial class ShaderCross
     /// <param name="size">filled in with the bytecode buffer size.</param>
     /// <returns>an SDL_malloc'd buffer containing SPIRV bytecode.</returns>
     /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
+    /// <since>This function is available since SDL_shadercross 3.0.0.</since>
+    /// <seealso cref="CompileDXBCFromHLSL"/>
+    /// <seealso cref="CompileDXILFromHLSL"/>
     public static IntPtr CompileSPIRVFromHLSL(ref HLSLInfo info, out UIntPtr size)
     {
         return CompileSPIRVFromHLSLNativeFunction(ref info, out size);

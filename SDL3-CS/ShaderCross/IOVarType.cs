@@ -25,19 +25,36 @@ namespace SDL3;
 
 public partial class ShaderCross
 {
+    /// <summary>
+    /// A enum of datatypes for variable metadata.
+    /// </summary>
+    /// <since>This enum is available since SDL_shadercross 3.0.0.</since>
+    /// <seealso cref="IOVarMetadata"/>
     public enum IOVarType
     {
+        /// <summary>Unknown data type.</summary>
         Unknown,
+        /// <summary>Signed 8-bit integer.</summary>
         Int8,
+        /// <summary>Unsigned 8-bit integer.</summary>
         UInt8,
+        /// <summary>Signed 16-bit integer.</summary>
         Int16,
+        /// <summary>Unsigned 16-bit integer.</summary>
         UInt16,
+        /// <summary>Signed 32-bit integer.</summary>
         Int32,
+        /// <summary>Unsigned 32-bit integer.</summary>
         UInt32,
+        /// <summary>Signed 64-bit integer.</summary>
         Int64,
+        /// <summary>Unsigned 64-bit integer.</summary>
         UInt64,
+        /// <summary>Signed 16-bit floating point.</summary>
         Float16,
+        /// <summary>Signed 32-bit floating point.</summary>
         Float32,
+        /// <summary>Signed 64-bit floating point.</summary>
         Float64
     }
 }
