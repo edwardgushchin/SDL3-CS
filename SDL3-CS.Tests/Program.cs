@@ -1,5 +1,12 @@
 using SDL3;
 
+if (args.SequenceEqual(["--net-only"]))
+{
+    SDL3.Tests.Networking.PInvokeTests.Run();
+    Console.WriteLine("SDL_net ABI and IPv4/IPv6 TCP/UDP loopback passed.");
+    return;
+}
+
 if (args.SequenceEqual(["--sdl-3.4.20-only"]))
 {
     SDL3.Tests.SDL.Basics.Hints.HintTests.PS2GSColorDepth_UsesNativeName();
