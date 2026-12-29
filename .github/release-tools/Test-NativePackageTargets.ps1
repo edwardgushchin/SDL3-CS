@@ -62,6 +62,9 @@ function Get-ExpectedLinkerTokens {
         'SDL_mixer' {
             return @()
         }
+        'SDL_net' {
+            return @()
+        }
         'SDL_ttf' {
             return @(
                 'CoreText',

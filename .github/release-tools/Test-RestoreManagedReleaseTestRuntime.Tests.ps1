@@ -144,7 +144,7 @@ try {
         throw "Tracked SDL3.dll reports SDL_GetRevision()='$($runtimeIdentity[1])'; expected '$expectedRevision'."
     }
 
-    foreach ($requiredFile in @('SDL3.dll', 'SDL3_image.dll', 'SDL3_mixer.dll', 'SDL3_ttf.dll', 'SDL3_shadercross.dll')) {
+    foreach ($requiredFile in @('SDL3.dll', 'SDL3_image.dll', 'SDL3_mixer.dll', 'SDL3_ttf.dll', 'SDL3_net.dll', 'SDL3_shadercross.dll')) {
         $path = Join-Path $destination $requiredFile
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
             throw "Tracked managed test runtime is missing $requiredFile."
