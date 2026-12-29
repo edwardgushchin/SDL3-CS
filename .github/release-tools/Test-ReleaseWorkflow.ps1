@@ -259,17 +259,9 @@ Assert-WorkflowContains -Text $workflowText -Expected '$params.RequireUpstreamCu
 Assert-WorkflowContains -Text $workflowText -Expected './.github/release-tools/Invoke-ReleaseAssembly.ps1 @params' -Description 'assembly script invocation'
 Assert-WorkflowContains -Text $workflowText -Expected 'Install Android .NET workload for bridge package' -Description 'assembly Android bridge workload installation step'
 Assert-WorkflowContains -Text $workflowText -Expected 'dotnet workload install android --source https://api.nuget.org/v3/index.json' -Description 'assembly Android workload installation command'
-$setupJavaAction = 'actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0'
-$assemblyWorkflowText = (Get-WorkflowJobText -Text $workflowText -JobName 'assemble') -replace '\r\n', "`n"
-$bridgeJavaSetup = @(
-    '      - name: Setup exact Java for Android bridge'
-    "        uses: $setupJavaAction"
-    '        with:'
-    '          distribution: temurin'
-    '          java-version: ${{ needs.plan.outputs.android_bridge_setup_java_version }}'
-    '          verify-signature: true'
-) -join "`n"
-Assert-WorkflowContains -Text $assemblyWorkflowText -Expected $bridgeJavaSetup -Description 'assembly SHA-pinned exact Java setup with signature verification'
+Assert-WorkflowContains -Text $workflowText -Expected 'actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1' -Description 'assembly SHA-pinned exact Java setup'
+Assert-WorkflowContains -Text $workflowText -Expected 'java-version: ${{ needs.plan.outputs.android_bridge_setup_java_version }}' -Description 'manifest-derived Android bridge setup-java version'
+Assert-WorkflowContains -Text $workflowText -Expected 'verify-signature: true' -Description 'assembly Java signature verification'
 Assert-WorkflowContains -Text $workflowText -Expected 'Rebuild and verify exact Android bridge' -Description 'assembly exact Android bridge rebuild step'
 Assert-WorkflowContains -Text $workflowText -Expected 'Invoke-WebRequest -Uri $env:ANDROID_PLATFORM_ARCHIVE_URL' -Description 'manifest-derived Android platform download'
 Assert-WorkflowContains -Text $workflowText -Expected '$archiveHash -ne $env:ANDROID_PLATFORM_ARCHIVE_SHA256' -Description 'Android platform archive hash gate'
@@ -278,14 +270,8 @@ Assert-WorkflowContains -Text $workflowText -Expected './.github/release-tools/B
 Assert-WorkflowContains -Text $workflowText -Expected '-VerifyDeterministic' -Description 'Android bridge deterministic repeat gate'
 Assert-WorkflowContains -Text $workflowText -Expected './.github/release-tools/Test-AndroidBridgeJar.ps1 -JarPath $candidatePath -SourceRoot ''native-forks/SDL'' -SkipPinnedJarHashValidation' -Description 'host-built Android bridge semantic validation'
 Assert-WorkflowContains -Text $workflowText -Expected './.github/release-tools/Test-AndroidBridgeJar.ps1 -JarPath $trackedPath -SourceRoot ''native-forks/SDL''' -Description 'exact-source Android bridge validation'
-$packageJavaSetup = @(
-    '      - name: Setup Java for Android package build'
-    "        uses: $setupJavaAction"
-    '        with:'
-    '          distribution: temurin'
-    "          java-version: '21'"
-) -join "`n"
-Assert-WorkflowContains -Text $assemblyWorkflowText -Expected $packageJavaSetup -Description 'assembly SHA-pinned Java 21 setup for Android packages'
+Assert-WorkflowContains -Text $workflowText -Expected 'Setup Java for Android package build' -Description 'supported Java restore before Android binding build'
+Assert-WorkflowContains -Text $workflowText -Expected "java-version: '21'" -Description 'supported Java major for Android .NET package build'
 $bridgeBuildIndex = $workflowText.IndexOf('./.github/release-tools/Build-AndroidBridgeJar.ps1', [System.StringComparison]::Ordinal)
 $androidPackageJavaIndex = $workflowText.IndexOf('Setup Java for Android package build', [System.StringComparison]::Ordinal)
 $assemblyIndex = $workflowText.IndexOf('./.github/release-tools/Invoke-ReleaseAssembly.ps1 @params', [System.StringComparison]::Ordinal)

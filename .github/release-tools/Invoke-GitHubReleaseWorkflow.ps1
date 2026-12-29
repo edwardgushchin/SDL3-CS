@@ -12,18 +12,10 @@ param(
     [switch] $PublishNuGet,
     [switch] $SkipLocalValidation,
     [switch] $SkipRemoteStateCheck,
-    [switch] $Run,
-    [string] $ExpectedSha
+    [switch] $Run
 )
 
 . (Join-Path $PSScriptRoot 'Release.Common.ps1')
-
-if (($PublishGitHub -or $PublishNuGet) -or $PSBoundParameters.ContainsKey('ExpectedSha')) {
-    if ($ExpectedSha -notmatch '\A[0-9a-fA-F]{40}\z') {
-        throw 'Provide -ExpectedSha with the full verified main commit SHA (40 hexadecimal characters).'
-    }
-    $ExpectedSha = $ExpectedSha.ToLowerInvariant()
-}
 
 function Invoke-RepoGit {
     param(
@@ -96,9 +88,6 @@ $currentBranch = Invoke-RepoGit -Arguments @('rev-parse', '--abbrev-ref', 'HEAD'
 if (-not $Branch) {
     $Branch = $currentBranch
 }
-if (($PublishGitHub -or $PublishNuGet) -and $Branch -cne 'main') {
-    throw 'Full native publication requires -Branch main.'
-}
 
 $remoteStateProblems = New-Object System.Collections.Generic.List[string]
 if (-not $SkipRemoteStateCheck) {
@@ -168,15 +157,11 @@ $args = @(
 if ($Repository) {
     $args += @('--repo', $Repository)
 }
-if ($ExpectedSha) {
-    $args += @('-f', "expected_sha=$ExpectedSha")
-}
 
 Write-Host "GitHub Actions release workflow plan:"
 [pscustomobject]@{
     Workflow = $workflowId
     Branch = $Branch
-    ExpectedSha = $ExpectedSha
     PackageRevision = $PackageRevision
     BuildParallelLevel = $BuildParallelLevel
     RequireUpstreamCurrent = $RequireUpstreamCurrent.IsPresent

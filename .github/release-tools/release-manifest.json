@@ -29,26 +29,31 @@
     "componentPackageRevisionOverrides": {
       "0": {
         "SDL_image": 1,
+        "SDL_mixer": 15,
         "SDL_ttf": 15,
         "SDL_shadercross": 15
       },
       "1": {
         "SDL_image": 0,
+        "SDL_mixer": 14,
         "SDL_ttf": 14,
         "SDL_shadercross": 14
       },
       "2": {
         "SDL_image": 11,
+        "SDL_mixer": 12,
         "SDL_ttf": 12,
         "SDL_shadercross": 12
       },
       "6": {
         "SDL_image": 8,
+        "SDL_mixer": 7,
         "SDL_ttf": 7,
         "SDL_shadercross": 7
       },
       "7": {
         "SDL_image": 9,
+        "SDL_mixer": 8,
         "SDL_ttf": 8,
         "SDL_shadercross": 8
       }
@@ -537,9 +542,9 @@
       "id": "SDL_image",
       "repository": "https://github.com/edwardgushchin/SDL_image",
       "upstreamRepository": "https://github.com/libsdl-org/SDL_image",
-      "sourceRef": "9c8724d8d375b5576571ab1da7dd4ae384406308",
+      "sourceRef": "0891fc30428b518e7d018677bd6fa95c1a50f4c6",
       "sourceFolder": "SDL_image",
-      "nativeVersion": "3.4.10",
+      "nativeVersion": "3.4.8",
       "packageNameSuffix": "Image",
       "dependencies": [
         "SDL"
@@ -677,9 +682,9 @@
       "id": "SDL_mixer",
       "repository": "https://github.com/edwardgushchin/SDL_mixer",
       "upstreamRepository": "https://github.com/libsdl-org/SDL_mixer",
-      "sourceRef": "53390b72d605efddbd7385e6fcfcef592e9d82c0",
+      "sourceRef": "72a81869b45e249e8e67102db4e98dd2441f05a1",
       "sourceFolder": "SDL_mixer",
-      "nativeVersion": "3.2.6",
+      "nativeVersion": "3.2.4",
       "packageNameSuffix": "Mixer",
       "dependencies": [
         "SDL"

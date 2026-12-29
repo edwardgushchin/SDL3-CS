@@ -126,6 +126,7 @@ else {
         else {
             $requiredRevisionZeroOverrides = [ordered]@{
                 SDL_image = 1
+                SDL_mixer = 15
                 SDL_ttf = 15
                 SDL_shadercross = 15
             }
