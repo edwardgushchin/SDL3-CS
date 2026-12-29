@@ -29,7 +29,7 @@
     "componentPackageRevisionOverrides": {
       "0": {
         "SDL_image": 1,
-        "SDL_ttf": 15,
+        "SDL_ttf": 16,
         "SDL_shadercross": 16
       },
       "1": {
