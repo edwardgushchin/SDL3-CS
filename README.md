@@ -9,34 +9,33 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/edwardgushchin/SDL3-CS/actions/workflows/ci.yml">
-    <img alt="CI" src="https://github.com/edwardgushchin/SDL3-CS/actions/workflows/ci.yml/badge.svg?branch=main">
-  </a>
-  <a href="https://www.nuget.org/packages/SDL3-CS">
-    <img alt="NuGet SDL3-CS version" src="https://img.shields.io/nuget/v/SDL3-CS?style=flat-square">
-  </a>
-  <a href="https://www.nuget.org/packages/SDL3-CS">
-    <img alt="NuGet SDL3-CS downloads" src="https://img.shields.io/nuget/dt/SDL3-CS?style=flat-square">
-  </a>
-  <img alt="zlib license" src="https://img.shields.io/badge/license-zlib-blue?style=flat-square">
-  <img alt="GitHub contributors" src="https://img.shields.io/github/contributors/edwardgushchin/SDL3-CS?style=flat-square">
-  <img alt="GitHub last commit" src="https://img.shields.io/github/last-commit/edwardgushchin/SDL3-CS?style=flat-square">
+  <a href="https://github.com/edwardgushchin/SDL3-CS/actions/workflows/ci.yml" title="Is CI passing on main?"><img alt="CI status on main" src="https://img.shields.io/github/actions/workflow/status/edwardgushchin/SDL3-CS/ci.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;logoColor=white&amp;style=flat&amp;labelColor=334155"></a>
+  <a href="https://www.nuget.org/packages/SDL3-CS" title="Which version is available on NuGet?"><img alt="NuGet version of SDL3-CS" src="https://img.shields.io/nuget/v/SDL3-CS?label=NuGet&amp;logo=nuget&amp;logoColor=white&amp;style=flat&amp;labelColor=334155&amp;color=0369a1"></a>
+  <a href="https://www.nuget.org/packages/SDL3-CS#versions-body-tab" title="How many times has SDL3-CS been downloaded?"><img alt="Downloads of SDL3-CS on NuGet" src="https://img.shields.io/nuget/dt/SDL3-CS?label=Downloads&amp;style=flat&amp;labelColor=334155&amp;color=0369a1"></a>
+  <a href="https://github.com/edwardgushchin/SDL3-CS/graphs/contributors" title="How many people have contributed?"><img alt="Contributors on GitHub" src="https://img.shields.io/github/contributors/edwardgushchin/SDL3-CS?label=Contributors&amp;style=flat&amp;labelColor=334155&amp;color=0369a1"></a>
+  <a href="https://github.com/edwardgushchin/SDL3-CS/commits/main/" title="When was the last commit to main?"><img alt="Last commit to main" src="https://img.shields.io/github/last-commit/edwardgushchin/SDL3-CS/main?label=Last%20Commit&amp;style=flat&amp;labelColor=334155&amp;color=0369a1"></a>
 </p>
 
 <p align="center">
-  <img alt=".NET 7, 8, 9, and 10" src="https://img.shields.io/badge/.NET-7.0%20%7C%208.0%20%7C%209.0%20%7C%2010.0-512BD4?style=flat-square">
-  <img alt="C# 14" src="https://img.shields.io/badge/C%23-14-239120?style=flat-square">
-  <img alt="SDL3 target 3.4.22" src="https://img.shields.io/badge/SDL3%20target-3.4.22-239120?style=flat-square">
-  <img alt="SDL companion libraries" src="https://img.shields.io/badge/addons-image%20%7C%20ttf%20%7C%20mixer%20%7C%20shadercross-555?style=flat-square">
+  <a href="#-versioning-and-native-compatibility" title="Which SDL version do the bindings target?"><img alt="SDL3 target 3.4.22" src="https://img.shields.io/badge/SDL3%20Target-3.4.22-6545b5?style=flat&amp;labelColor=334155"></a>
+  <a href="#-supported-platforms" title="Which .NET versions can I use?"><img alt=".NET 7, 8, 9, and 10" src="https://img.shields.io/badge/.NET-7%20%7C%208%20%7C%209%20%7C%2010-6545b5?style=flat&amp;labelColor=334155"></a>
+  <a href="./SDL3-CS/SDL3-CS.csproj" title="Which C# version does the wrapper use?"><img alt="C# 14" src="https://img.shields.io/badge/C%23-14-6545b5?style=flat&amp;labelColor=334155"></a>
+  <a href="#-supported-platforms" title="Which .NET versions support Native AOT with SDL3-CS?"><img alt="Native AOT compatibility on .NET 8 and later" src="https://img.shields.io/badge/Native%20AOT-.NET%208%2B-6545b5?style=flat&amp;labelColor=334155"></a>
+  <a href="./LICENSE" title="Which license applies to SDL3-CS?"><img alt="License – zlib" src="https://img.shields.io/badge/License-zlib-6545b5?style=flat&amp;labelColor=334155"></a>
 </p>
 
 <p align="center">
-  <img alt="Windows win-x86, win-x64, win-arm64" src="https://img.shields.io/badge/Windows-win--x86%20%7C%20win--x64%20%7C%20win--arm64-0078D6?style=flat-square">
-  <img alt="Linux x64 and arm64" src="https://img.shields.io/badge/Linux-x64%20%7C%20arm64-FCC624?style=flat-square">
-  <img alt="macOS x64 and arm64" src="https://img.shields.io/badge/macOS-x64%20%7C%20arm64-000000?style=flat-square">
-  <img alt="Android arm, arm64, x86, x64" src="https://img.shields.io/badge/Android-arm%20%7C%20arm64%20%7C%20x86%20%7C%20x64-3DDC84?style=flat-square">
-  <img alt="iOS ios-arm64, iossimulator-arm64, and iossimulator-x64" src="https://img.shields.io/badge/iOS-ios--arm64%20%7C%20iossimulator--arm64%20%7C%20iossimulator--x64-lightgrey?style=flat-square">
-  <img alt="tvOS tvos-arm64, tvossimulator-arm64, and tvossimulator-x64" src="https://img.shields.io/badge/tvOS-tvos--arm64%20%7C%20tvossimulator--arm64%20%7C%20tvossimulator--x64-lightgrey?style=flat-square">
+  <a href="#-versioning-and-native-compatibility" title="Which SDL_image version do the bindings target?"><img alt="SDL_image target 3.4.10" src="https://img.shields.io/badge/Image-3.4.10-2563b9?style=flat&amp;labelColor=334155"></a>
+  <a href="#-versioning-and-native-compatibility" title="Which SDL_mixer version do the bindings target?"><img alt="SDL_mixer target 3.2.6" src="https://img.shields.io/badge/Mixer-3.2.6-2563b9?style=flat&amp;labelColor=334155"></a>
+  <a href="https://github.com/edwardgushchin/SDL3-CS/milestone/11" title="Which SDL_net version is planned for SDL3-CS?"><img alt="SDL_net 3.2.0 (planned)" src="https://img.shields.io/badge/Net-3.2.0%20%28planned%29-586581?style=flat&amp;labelColor=334155"></a>
+  <a href="#-versioning-and-native-compatibility" title="Which SDL_shadercross version do the bindings target?"><img alt="SDL_shadercross target 3.0.0" src="https://img.shields.io/badge/Shadercross-3.0.0-2563b9?style=flat&amp;labelColor=334155"></a>
+  <a href="#-versioning-and-native-compatibility" title="Which SDL_ttf version do the bindings target?"><img alt="SDL_ttf target 3.2.2" src="https://img.shields.io/badge/TTF-3.2.2-2563b9?style=flat&amp;labelColor=334155"></a>
+</p>
+
+<p align="center">
+  <a href="#-supported-platforms" title="Which desktop platforms can I target?"><img alt="PC – Windows, Linux, macOS" src="https://img.shields.io/badge/PC-Windows%20%7C%20Linux%20%7C%20MacOS-0f766e?style=flat&amp;labelColor=334155"></a>
+  <a href="#-supported-platforms" title="Which mobile platforms can I target?"><img alt="Mobile – Android, iOS" src="https://img.shields.io/badge/Mobile-Android%20%7C%20iOS-0f766e?style=flat&amp;labelColor=334155"></a>
+  <a href="#-supported-platforms" title="Which TV platforms use the Android and tvOS packages?"><img alt="TV – Android TV, tvOS" src="https://img.shields.io/badge/TV-AndroidTV%20%7C%20tvOS-0f766e?style=flat&amp;labelColor=334155"></a>
 </p>
 
 <p align="center">
