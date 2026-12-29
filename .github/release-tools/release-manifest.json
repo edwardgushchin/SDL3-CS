@@ -945,6 +945,52 @@
       }
     },
     {
+      "id": "SDL_net",
+      "repository": "https://github.com/libsdl-org/SDL_net",
+      "upstreamRepository": "https://github.com/libsdl-org/SDL_net",
+      "sourceRef": "1a84a2a6b9663572f77e2eb5348d42845bac0053",
+      "sourceTag": "release-3.2.0",
+      "sourceFolder": "SDL_net",
+      "nativeVersion": "3.2.0",
+      "packageNameSuffix": "Net",
+      "dependencies": [
+        "SDL"
+      ],
+      "cmakeArgs": [
+        "-DCMAKE_PREFIX_PATH={installRoot}",
+        "-DSDL3_DIR={installRoot}/lib/cmake/SDL3",
+        "-DSDLNET_INSTALL=ON",
+        "-DSDLNET_SAMPLES=OFF",
+        "-DSDLNET_STUB_ONLY=OFF"
+      ],
+      "artifactPatterns": {
+        "windows": [
+          "bin/SDL3_net.dll",
+          "**/SDL3_net.dll"
+        ],
+        "linux": [
+          "lib/libSDL3_net.so*",
+          "**/libSDL3_net.so*"
+        ],
+        "android": [
+          "lib/libSDL3_net.so*",
+          "**/libSDL3_net.so*"
+        ],
+        "ios": [
+          "lib/libSDL3_net*.a",
+          "**/libSDL3_net*.a"
+        ],
+        "tvos": [
+          "lib/libSDL3_net*.a",
+          "**/libSDL3_net*.a"
+        ],
+        "macos": [
+          "lib/libSDL3_net.dylib",
+          "**/libSDL3_net.dylib"
+        ]
+      }
+    },
+    {
       "id": "SDL_shadercross",
       "repository": "https://github.com/edwardgushchin/SDL_shadercross",
       "upstreamRepository": "https://github.com/libsdl-org/SDL_shadercross",

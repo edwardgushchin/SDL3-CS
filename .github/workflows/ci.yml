@@ -82,6 +82,10 @@ jobs:
         shell: pwsh
         run: dotnet run --project .\SDL3-CS.Tests\SDL3-CS.Tests.csproj -c Release --no-build --no-restore
 
+      - name: Check SDL_net ABI and IPv4 and IPv6 loopback
+        shell: pwsh
+        run: dotnet run --project .\SDL3-CS.Tests\SDL3-CS.Tests.csproj -c Release --no-build --no-restore -- --net-only
+
       - name: Audit public wrapper XML documentation
         shell: pwsh
         run: ./.github/release-tools/Test-PublicWrapperXmlDocs.ps1 -SourceRoot .\SDL3-CS

@@ -25,6 +25,10 @@
   <ItemGroup Condition="'$(PackageId)' == 'SDL3-CS.$(NativePackagePlatform).TTF'">
     <None Include="$(ThirdPartyLicenseRoot)\TTF\*" Pack="true" PackagePath="licenses\TTF" />
   </ItemGroup>
+
+  <ItemGroup Condition="'$(PackageId)' == 'SDL3-CS.$(NativePackagePlatform).Net'">
+    <None Include="$(ThirdPartyLicenseRoot)\Net\*" Pack="true" PackagePath="licenses\Net" />
+  </ItemGroup>
   <ItemGroup Condition="'$(PackageId)' == 'SDL3-CS.$(NativePackagePlatform).Shadercross'">
     <None Include="$(ThirdPartyLicenseRoot)\Shadercross\*" Pack="true" PackagePath="licenses\Shadercross" />
   </ItemGroup>
