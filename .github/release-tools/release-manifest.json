@@ -292,7 +292,7 @@
       "os": "linux",
       "arch": "x64",
       "buildHost": "github-actions-linux",
-      "runner": "ubuntu-latest",
+      "runner": "ubuntu-24.04",
       "cmakeArgs": []
     },
     {
