@@ -537,9 +537,9 @@
       "id": "SDL_image",
       "repository": "https://github.com/edwardgushchin/SDL_image",
       "upstreamRepository": "https://github.com/libsdl-org/SDL_image",
-      "sourceRef": "0891fc30428b518e7d018677bd6fa95c1a50f4c6",
+      "sourceRef": "9c8724d8d375b5576571ab1da7dd4ae384406308",
       "sourceFolder": "SDL_image",
-      "nativeVersion": "3.4.8",
+      "nativeVersion": "3.4.10",
       "packageNameSuffix": "Image",
       "dependencies": [
         "SDL"

@@ -381,7 +381,7 @@ if ($componentIds.Count -ne ($componentIds | Select-Object -Unique).Count) {
 
 $requiredComponentBaselines = [ordered]@{
     SDL = [ordered]@{ sourceRef = '4efb4a0d95e8187a77f2574d197e6843e483c5bf'; nativeVersion = '3.4.22' }
-    SDL_image = [ordered]@{ sourceRef = '0891fc30428b518e7d018677bd6fa95c1a50f4c6'; nativeVersion = '3.4.8' }
+    SDL_image = [ordered]@{ sourceRef = '9c8724d8d375b5576571ab1da7dd4ae384406308'; nativeVersion = '3.4.10' }
     SDL_mixer = [ordered]@{ sourceRef = '53390b72d605efddbd7385e6fcfcef592e9d82c0'; nativeVersion = '3.2.6' }
     SDL_ttf = [ordered]@{ sourceRef = 'a1ce3670aec736ecbf0936c43f2f0cc53aa61e5b'; nativeVersion = '3.2.2' }
     SDL_shadercross = [ordered]@{ sourceRef = '1ff05bec573988a98ef9e0260b4da44f512b8367'; nativeVersion = '3.0.0' }
