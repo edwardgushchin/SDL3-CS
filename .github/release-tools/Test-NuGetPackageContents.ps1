@@ -334,7 +334,7 @@ foreach ($package in $packages) {
         SDL = 1
         Image = 10
         libwebp = 1
-        Mixer = 11
+        Mixer = 14
         TTF = 6
         Net = 1
         Shadercross = 2

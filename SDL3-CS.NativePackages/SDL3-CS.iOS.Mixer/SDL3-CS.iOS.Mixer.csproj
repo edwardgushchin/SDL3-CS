@@ -15,7 +15,7 @@
 
   <PropertyGroup Label="NuGet">
     <PackageId>SDL3-CS.iOS.Mixer</PackageId>
-    <VersionPrefix>3.2.4</VersionPrefix>
+    <VersionPrefix>3.2.6</VersionPrefix>
     <Title>iOS SDL_mixer native runtime for SDL3-CS</Title>
     <Authors>Eduard Gushchin</Authors>
     <Company>Eduard Gushchin</Company>
