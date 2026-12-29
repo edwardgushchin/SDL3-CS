@@ -182,6 +182,7 @@ public sealed class MainActivity : SDLActivity
         "SDL3_image",
         "SDL3_mixer",
         "SDL3_ttf",
+        "SDL3_net",
         "SDL3_shadercross"
     ];
 
@@ -205,8 +206,9 @@ public sealed class MainActivity : SDLActivity
             var imageVersion = SDL3.Image.Version();
             var mixerVersion = SDL3.Mixer.Version();
             var ttfVersion = SDL3.TTF.Version();
+            var netVersion = SDL3.Net.Version();
             _ = SDL3.ShaderCross.GetSPIRVShaderFormats();
-            if (sdlVersion <= 0 || imageVersion <= 0 || mixerVersion <= 0 || ttfVersion <= 0)
+            if (sdlVersion <= 0 || imageVersion <= 0 || mixerVersion <= 0 || ttfVersion <= 0 || netVersion != 3002000)
             {
                 Android.Util.Log.Error("SDL3CSConsumer", "SDL3CS_RUNTIME_FAILED: a native component returned an invalid version");
                 return;
@@ -540,6 +542,7 @@ $requiredPackageIds = @(
     'SDL3-CS.Android.Image',
     'SDL3-CS.Android.Mixer',
     'SDL3-CS.Android.TTF',
+    'SDL3-CS.Android.Net',
     'SDL3-CS.Android.Shadercross'
 )
 foreach ($requiredPackageId in $requiredPackageIds) {
@@ -565,6 +568,7 @@ $expectedPrimaryLibraries = @(
     'libSDL3_image.so',
     'libSDL3_mixer.so',
     'libSDL3_ttf.so',
+    'libSDL3_net.so',
     'libSDL3_shadercross.so'
 )
 $expectedBridgeClassDescriptors = @(

@@ -387,6 +387,7 @@ $requiredComponentBaselines = [ordered]@{
     SDL_image = [ordered]@{ sourceRef = '9c8724d8d375b5576571ab1da7dd4ae384406308'; nativeVersion = '3.4.10' }
     SDL_mixer = [ordered]@{ sourceRef = '53390b72d605efddbd7385e6fcfcef592e9d82c0'; nativeVersion = '3.2.6' }
     SDL_ttf = [ordered]@{ sourceRef = 'a1ce3670aec736ecbf0936c43f2f0cc53aa61e5b'; nativeVersion = '3.2.2' }
+    SDL_net = [ordered]@{ sourceRef = '1a84a2a6b9663572f77e2eb5348d42845bac0053'; nativeVersion = '3.2.0' }
     SDL_shadercross = [ordered]@{ sourceRef = '45ffcfb83004651755c816c196666d0d7456ee63'; nativeVersion = '3.0.0' }
 }
 foreach ($requiredComponent in $requiredComponentBaselines.GetEnumerator()) {
@@ -659,6 +660,7 @@ $expectedComponentPackageSuffixes = [ordered]@{
     SDL_image = 'Image'
     SDL_mixer = 'Mixer'
     SDL_ttf = 'TTF'
+    SDL_net = 'Net'
     SDL_shadercross = 'Shadercross'
 }
 

@@ -8,6 +8,7 @@
 | Image | `Image`, `libwebp` | Windows, Linux, MacOS, Android, iOS, tvOS |
 | Mixer | `Mixer` | Windows, Linux, MacOS, Android, iOS, tvOS |
 | TTF | `TTF` | Windows, Linux, MacOS, Android, iOS, tvOS |
+| Net | `Net` | Windows, Linux, MacOS, Android, iOS, tvOS |
 | Shadercross | `Shadercross` | Windows, Linux, MacOS, Android, iOS, tvOS |
 | Shadercross | `DirectXShaderCompiler` | Windows, Linux, MacOS |
 | Shadercross | `ShadercrossVkd3d` | Linux, MacOS |

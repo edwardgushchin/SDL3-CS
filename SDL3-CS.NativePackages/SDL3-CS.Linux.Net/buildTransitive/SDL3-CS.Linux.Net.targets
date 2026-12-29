@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <_SDL3CSNativeNetAppleStaticRid Condition="'$(RuntimeIdentifier)' == 'ios-arm64' or '$(RuntimeIdentifier)' == 'iossimulator-arm64' or '$(RuntimeIdentifier)' == 'iossimulator-x64' or '$(RuntimeIdentifier)' == 'tvos-arm64' or '$(RuntimeIdentifier)' == 'tvossimulator-arm64' or '$(RuntimeIdentifier)' == 'tvossimulator-x64'">true</_SDL3CSNativeNetAppleStaticRid>
+    <_SDL3CSNativeNetAppleStaticLibDir Condition="'$(_SDL3CSNativeNetAppleStaticRid)' == 'true'">$(MSBuildThisFileDirectory)..\runtimes\$(RuntimeIdentifier)\native\</_SDL3CSNativeNetAppleStaticLibDir>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(_SDL3CSNativeNetAppleStaticRid)' == 'true' and Exists('$(_SDL3CSNativeNetAppleStaticLibDir)')">
+    <NativeReference Include="$(_SDL3CSNativeNetAppleStaticLibDir)*.a">
+      <Kind>Static</Kind>
+      <ForceLoad>true</ForceLoad>
+      <SmartLink>true</SmartLink>
+    </NativeReference>
+  </ItemGroup>
+</Project>
