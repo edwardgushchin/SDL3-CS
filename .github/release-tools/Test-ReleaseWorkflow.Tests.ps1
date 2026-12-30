@@ -133,6 +133,12 @@ New-Item -ItemType Directory -Force -Path $tempRoot | Out-Null
 $tempWorkflow = Join-Path $tempRoot 'release-native-packages.yml'
 
 try {
+    $withoutSdk11 = $workflowText.Replace('11.0.x', '7.0.x')
+    Set-Content -LiteralPath $tempWorkflow -Value $withoutSdk11 -Encoding UTF8
+    Assert-WorkflowValidationFails -Description 'obsolete SDK matrix without .NET 11' -Action {
+        & $validator -WorkflowPath $tempWorkflow -ManifestPath $ManifestPath *> $null
+    }
+
     $manifest = Get-Content -LiteralPath $ManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json -Depth 64
     $expectedPackageRevisionDefault = [int]$manifest.versioning.packageRevisionDefault
     $managedPackages = @(Get-ReleasePackageVersions -Manifest $manifest -PackageRevision $expectedPackageRevisionDefault |

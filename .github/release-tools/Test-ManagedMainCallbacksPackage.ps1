@@ -8,6 +8,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$frameworks = @('net8.0', 'net9.0', 'net10.0', 'net11.0')
 $resolvedPackage = (Resolve-Path -LiteralPath $PackagePath).Path
 $packageDirectory = Split-Path -Parent $resolvedPackage
 $temporaryBase = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath())
@@ -23,6 +24,18 @@ try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [System.IO.Compression.ZipFile]::OpenRead($resolvedPackage)
     try {
+        foreach ($framework in $frameworks) {
+            foreach ($extension in 'dll', 'xml') {
+                $asset = "lib/$framework/SDL3-CS.$extension"
+                if (!$archive.GetEntry($asset)) {
+                    throw "The managed package is missing $asset."
+                }
+            }
+        }
+        if ($archive.Entries.FullName -match '^(lib|ref)/net7\.0/') {
+            throw 'The managed package still includes .NET 7 assets.'
+        }
+
         $analyzerEntry = $archive.GetEntry('analyzers/dotnet/cs/SDL3-CS.Generators.dll')
         if ($null -eq $analyzerEntry) {
             throw 'SDL3-CS package does not contain the managed main callback generator under analyzers/dotnet/cs.'
@@ -87,11 +100,12 @@ try {
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFrameworks>$($frameworks -join ';')</TargetFrameworks>
+    <UseAppHost>false</UseAppHost>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
-    <CompilerGeneratedFilesOutputPath>Generated</CompilerGeneratedFilesOutputPath>
+    <CompilerGeneratedFilesOutputPath>obj/Generated/`$(TargetFramework)</CompilerGeneratedFilesOutputPath>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="SDL3-CS" Version="$PackageVersion" />
@@ -141,11 +155,13 @@ internal sealed partial class Game : SDL.IMainCallbacks<Game>
         throw "Managed main callback consumer build failed with exit code $LASTEXITCODE."
     }
 
-    $generatedSource = Get-ChildItem -LiteralPath (Join-Path $temporaryRoot 'Generated') -Recurse -Filter '*.g.cs' |
-        Where-Object { (Get-Content -LiteralPath $_.FullName -Raw) -match 'RunMainCallbacks<global::Game>' } |
-        Select-Object -First 1
-    if ($null -eq $generatedSource) {
-        throw 'The package consumer build did not emit the expected SDL managed Main source.'
+    foreach ($framework in $frameworks) {
+        $generatedSource = Get-ChildItem -LiteralPath (Join-Path $temporaryRoot "obj/Generated/$framework") -Recurse -Filter '*.g.cs' |
+            Where-Object { (Get-Content -LiteralPath $_.FullName -Raw) -match 'RunMainCallbacks<global::Game>' } |
+            Select-Object -First 1
+        if ($null -eq $generatedSource) {
+            throw "The $framework consumer did not emit the expected SDL managed Main source."
+        }
     }
 
     Write-Output 'Managed main callback package consumer validation passed.'

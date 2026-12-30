@@ -13,7 +13,9 @@ Thank you for helping improve SDL3-CS. Contributions are welcome for managed bin
 
 ## Development Setup
 
-The managed wrapper supports .NET 7, .NET 8, .NET 9, and .NET 10. Install the matching .NET SDKs and PowerShell 7. Native-package work can also require CMake and the platform toolchains used by the relevant workflow.
+Install the .NET 11 SDK and PowerShell 7 to build the wrapper. The test runners use the .NET 8 runtime and the examples use .NET 10. Native-package work can also require CMake and the platform toolchains used by the relevant workflow.
+
+The managed package ships assemblies for .NET 8, 9, 10, and 11. Keep .NET 8 and 9 through June 30, 2027. For future retirements, announce the change in the README and GitHub release notes. Remove a target only after both the announcement and [Microsoft's end of support](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) are at least six months old.
 
 Clone your fork and restore the managed projects:
 

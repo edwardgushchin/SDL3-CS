@@ -317,10 +317,10 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
+            11.0.x
             10.0.x
             9.0.x
             8.0.x
-            7.0.x
 
       - name: Install Windows native tools
         if: runner.os == 'Windows'
@@ -467,10 +467,10 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
+            11.0.x
             10.0.x
             9.0.x
             8.0.x
-            7.0.x
 
       - name: Setup exact Java for Android bridge
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -737,10 +737,10 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
+            11.0.x
             10.0.x
             9.0.x
             8.0.x
-            7.0.x
 
       - name: Install Android .NET workload
         shell: bash
@@ -989,10 +989,10 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
+            11.0.x
             10.0.x
             9.0.x
             8.0.x
-            7.0.x
 
       - name: Initialize native forks
         shell: pwsh
@@ -1079,10 +1079,10 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
+            11.0.x
             10.0.x
             9.0.x
             8.0.x
-            7.0.x
 
       - name: Validate managed-only release scope
         shell: pwsh

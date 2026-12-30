@@ -1,7 +1,7 @@
 # SDL3-CS Managed Wrapper Project
 
 <p align="center">
-  <img alt=".NET 7, 8, 9, and 10" src="https://img.shields.io/badge/.NET-7.0%20%7C%208.0%20%7C%209.0%20%7C%2010.0-512BD4?style=flat-square">
+  <img alt=".NET 8, 9, 10, and 11" src="https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0%20%7C%2011.0-512BD4?style=flat-square">
   <img alt="C# 14" src="https://img.shields.io/badge/C%23-14-239120?style=flat-square">
   <img alt="SDL target 3.4.22" src="https://img.shields.io/badge/SDL3%20target-3.4.22-239120?style=flat-square">
   <img alt="NuGet package SDL3-CS" src="https://img.shields.io/badge/NuGet-SDL3--CS-004880?style=flat-square">
@@ -26,14 +26,16 @@ The managed wrapper package does not carry platform native binaries. Application
 
 | Target | Purpose |
 |--------|---------|
-| `net7.0` | Long-running applications that still target .NET 7. |
-| `net8.0` | Current LTS-friendly applications and the test runner baseline. |
-| `net9.0` | Applications on the .NET 9 line. |
-| `net10.0` | Latest SDK and example project line in this repository. |
+| `net8.0` | Test runner baseline. Available through June 30, 2027. |
+| `net9.0` | Available through June 30, 2027. |
+| `net10.0` | Recommended LTS target for new apps and the default for examples. |
+| `net11.0` | Applications targeting .NET 11. |
+
+[SDL3-CS 3.4.22.0](https://github.com/edwardgushchin/SDL3-CS/releases/tag/v3.4.22.0) is the last release for .NET 7.
 
 ## Build
 
-From the repository root:
+Run this command from the repository root with the .NET 11 SDK.
 
 ```powershell
 dotnet build .\SDL3-CS\SDL3-CS.csproj -c Release

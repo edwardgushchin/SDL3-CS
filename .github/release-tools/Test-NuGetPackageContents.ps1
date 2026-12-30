@@ -217,15 +217,20 @@ foreach ($package in $packages) {
             'README.md',
             'SDL3-CS.xml',
             'logo.png',
-            'lib/net7.0/SDL3-CS.dll',
-            'lib/net7.0/SDL3-CS.xml',
             'lib/net8.0/SDL3-CS.dll',
             'lib/net8.0/SDL3-CS.xml',
             'lib/net9.0/SDL3-CS.dll',
             'lib/net9.0/SDL3-CS.xml',
             'lib/net10.0/SDL3-CS.dll',
-            'lib/net10.0/SDL3-CS.xml'
+            'lib/net10.0/SDL3-CS.xml',
+            'lib/net11.0/SDL3-CS.dll',
+            'lib/net11.0/SDL3-CS.xml'
         )
+        foreach ($entry in $entryNames) {
+            if ($entry -match '^(lib|ref)/net7\.0/') {
+                Add-ContentError "$($package.Id) contains an obsolete .NET 7 asset: $entry"
+            }
+        }
         foreach ($expectedEntry in $managedExpectedEntries) {
             $status = if ($entrySet.Contains($expectedEntry)) { 'present' } else { 'missing' }
             if ($status -eq 'missing') {
