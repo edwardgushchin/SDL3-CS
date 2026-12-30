@@ -5,38 +5,37 @@
 <h3 align="center">Modern C# bindings for SDL3 and its companion libraries.</h3>
 
 <p align="center">
-  Build cross-platform .NET applications with SDL3, SDL_image, SDL_ttf, SDL_mixer, SDL_net, and SDL_shadercross.
+  Use SDL3, SDL_image, SDL_ttf, SDL_mixer, SDL_net, and SDL_shadercross in cross-platform .NET apps.
 </p>
 
 <p align="center">
-  <a href="https://github.com/edwardgushchin/SDL3-CS/actions/workflows/ci.yml">
-    <img alt="CI" src="https://github.com/edwardgushchin/SDL3-CS/actions/workflows/ci.yml/badge.svg?branch=main">
-  </a>
-  <a href="https://www.nuget.org/packages/SDL3-CS">
-    <img alt="NuGet SDL3-CS version" src="https://img.shields.io/nuget/v/SDL3-CS?style=flat-square">
-  </a>
-  <a href="https://www.nuget.org/packages/SDL3-CS">
-    <img alt="NuGet SDL3-CS downloads" src="https://img.shields.io/nuget/dt/SDL3-CS?style=flat-square">
-  </a>
-  <img alt="zlib license" src="https://img.shields.io/badge/license-zlib-blue?style=flat-square">
-  <img alt="GitHub contributors" src="https://img.shields.io/github/contributors/edwardgushchin/SDL3-CS?style=flat-square">
-  <img alt="GitHub last commit" src="https://img.shields.io/github/last-commit/edwardgushchin/SDL3-CS?style=flat-square">
+  <a href="https://github.com/edwardgushchin/SDL3-CS/actions/workflows/ci.yml" title="Is CI passing on main?"><img alt="CI status on main" src="https://img.shields.io/github/actions/workflow/status/edwardgushchin/SDL3-CS/ci.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;logoColor=white&amp;style=flat&amp;labelColor=334155"></a>
+  <a href="https://www.nuget.org/packages/SDL3-CS" title="Which version is available on NuGet?"><img alt="NuGet version of SDL3-CS" src="https://img.shields.io/nuget/v/SDL3-CS?label=NuGet&amp;logo=nuget&amp;logoColor=white&amp;style=flat&amp;labelColor=334155&amp;color=0369a1"></a>
+  <a href="https://www.nuget.org/packages/SDL3-CS#versions-body-tab" title="How many times has SDL3-CS been downloaded?"><img alt="Downloads of SDL3-CS on NuGet" src="https://img.shields.io/nuget/dt/SDL3-CS?label=Downloads&amp;style=flat&amp;labelColor=334155&amp;color=0369a1"></a>
+  <a href="https://github.com/edwardgushchin/SDL3-CS/graphs/contributors" title="How many people have contributed?"><img alt="Contributors on GitHub" src="https://img.shields.io/github/contributors/edwardgushchin/SDL3-CS?label=Contributors&amp;style=flat&amp;labelColor=334155&amp;color=0369a1"></a>
+  <a href="https://github.com/edwardgushchin/SDL3-CS/commits/main/" title="When was the last commit to main?"><img alt="Last commit to main" src="https://img.shields.io/github/last-commit/edwardgushchin/SDL3-CS/main?label=Last%20Commit&amp;style=flat&amp;labelColor=334155&amp;color=0369a1"></a>
 </p>
 
 <p align="center">
-  <img alt=".NET 7, 8, 9, and 10" src="https://img.shields.io/badge/.NET-7.0%20%7C%208.0%20%7C%209.0%20%7C%2010.0-512BD4?style=flat-square">
-  <img alt="C# 14" src="https://img.shields.io/badge/C%23-14-239120?style=flat-square">
-  <img alt="SDL3 target 3.4.22" src="https://img.shields.io/badge/SDL3%20target-3.4.22-239120?style=flat-square">
-  <img alt="SDL companion libraries" src="https://img.shields.io/badge/addons-image%20%7C%20ttf%20%7C%20mixer%20%7C%20net%20%7C%20shadercross-555?style=flat-square">
+  <a href="#-versioning-and-native-compatibility" title="Which SDL version do the bindings target?"><img alt="SDL3 target 3.4.22" src="https://img.shields.io/badge/SDL3%20Target-3.4.22-6545b5?style=flat&amp;labelColor=334155"></a>
+  <a href="#-supported-platforms" title="Which .NET versions can I use?"><img alt=".NET 7, 8, 9, and 10" src="https://img.shields.io/badge/.NET-7%20%7C%208%20%7C%209%20%7C%2010-6545b5?style=flat&amp;labelColor=334155"></a>
+  <a href="./SDL3-CS/SDL3-CS.csproj" title="Which C# version does the wrapper use?"><img alt="C# 14" src="https://img.shields.io/badge/C%23-14-6545b5?style=flat&amp;labelColor=334155"></a>
+  <a href="#-supported-platforms" title="Which .NET versions support Native AOT with SDL3-CS?"><img alt="Native AOT compatibility on .NET 8 and later" src="https://img.shields.io/badge/Native%20AOT-.NET%208%2B-6545b5?style=flat&amp;labelColor=334155"></a>
+  <a href="./LICENSE" title="Which license applies to SDL3-CS?"><img alt="License – zlib" src="https://img.shields.io/badge/License-zlib-6545b5?style=flat&amp;labelColor=334155"></a>
 </p>
 
 <p align="center">
-  <img alt="Windows win-x86, win-x64, win-arm64" src="https://img.shields.io/badge/Windows-win--x86%20%7C%20win--x64%20%7C%20win--arm64-0078D6?style=flat-square">
-  <img alt="Linux x64 and arm64" src="https://img.shields.io/badge/Linux-x64%20%7C%20arm64-FCC624?style=flat-square">
-  <img alt="macOS x64 and arm64" src="https://img.shields.io/badge/macOS-x64%20%7C%20arm64-000000?style=flat-square">
-  <img alt="Android arm, arm64, x86, x64" src="https://img.shields.io/badge/Android-arm%20%7C%20arm64%20%7C%20x86%20%7C%20x64-3DDC84?style=flat-square">
-  <img alt="iOS ios-arm64, iossimulator-arm64, and iossimulator-x64" src="https://img.shields.io/badge/iOS-ios--arm64%20%7C%20iossimulator--arm64%20%7C%20iossimulator--x64-lightgrey?style=flat-square">
-  <img alt="tvOS tvos-arm64, tvossimulator-arm64, and tvossimulator-x64" src="https://img.shields.io/badge/tvOS-tvos--arm64%20%7C%20tvossimulator--arm64%20%7C%20tvossimulator--x64-lightgrey?style=flat-square">
+  <a href="#-versioning-and-native-compatibility" title="Which SDL_image version do the bindings target?"><img alt="SDL_image target 3.4.10" src="https://img.shields.io/badge/Image-3.4.10-2563b9?style=flat&amp;labelColor=334155"></a>
+  <a href="#-versioning-and-native-compatibility" title="Which SDL_mixer version do the bindings target?"><img alt="SDL_mixer target 3.2.6" src="https://img.shields.io/badge/Mixer-3.2.6-2563b9?style=flat&amp;labelColor=334155"></a>
+  <a href="#-versioning-and-native-compatibility" title="Which SDL_net version do the bindings target?"><img alt="SDL_net target 3.2.0" src="https://img.shields.io/badge/Net-3.2.0-2563b9?style=flat&amp;labelColor=334155"></a>
+  <a href="#-versioning-and-native-compatibility" title="Which SDL_shadercross version do the bindings target?"><img alt="SDL_shadercross target 3.0.0" src="https://img.shields.io/badge/Shadercross-3.0.0-2563b9?style=flat&amp;labelColor=334155"></a>
+  <a href="#-versioning-and-native-compatibility" title="Which SDL_ttf version do the bindings target?"><img alt="SDL_ttf target 3.2.2" src="https://img.shields.io/badge/TTF-3.2.2-2563b9?style=flat&amp;labelColor=334155"></a>
+</p>
+
+<p align="center">
+  <a href="#-supported-platforms" title="Which desktop platforms can I target?"><img alt="PC – Windows, Linux, macOS" src="https://img.shields.io/badge/PC-Windows%20%7C%20Linux%20%7C%20MacOS-0f766e?style=flat&amp;labelColor=334155"></a>
+  <a href="#-supported-platforms" title="Which mobile platforms can I target?"><img alt="Mobile – Android, iOS" src="https://img.shields.io/badge/Mobile-Android%20%7C%20iOS-0f766e?style=flat&amp;labelColor=334155"></a>
+  <a href="#-supported-platforms" title="Which TV platforms use the Android and tvOS packages?"><img alt="TV – Android TV, tvOS" src="https://img.shields.io/badge/TV-AndroidTV%20%7C%20tvOS-0f766e?style=flat&amp;labelColor=334155"></a>
 </p>
 
 <p align="center">
@@ -51,27 +50,19 @@
   <a href="#-license">License</a>
 </p>
 
-<p align="center">⭐ <a href="https://github.com/edwardgushchin/SDL3-CS">Star us on GitHub</a> - it motivates us a lot!</p>
+<p align="center">⭐ <a href="https://github.com/edwardgushchin/SDL3-CS">Star us on GitHub</a>! It keeps us going.</p>
 
 ## 🚀 About
 
-SDL3# is a C# wrapper and native package set for SDL3. It gives .NET applications direct access to SDL3 APIs while keeping native runtime distribution predictable across desktop, mobile, and Apple TV targets.
+SDL3# lets you call SDL3's low-level APIs directly from C#. The same managed bindings work on Windows, Linux, macOS, Android, iOS, and tvOS (Apple TV).
 
-The repository contains:
+NuGet packages supply the native libraries for each platform, so you don't have to build and package SDL yourself. On Android, you can also use SDLActivity from C# through SDL's Java bridge.
 
-- managed C# bindings for SDL3, SDL_image, SDL_ttf, SDL_mixer, SDL_net, and SDL_shadercross;
-- platform-specific native NuGet packages for Windows, Linux, macOS, Android, iOS, and tvOS;
-- Android SDLActivity bridge bindings for managed Android applications;
-- examples that cover window creation, rendering, input, audio, images, fonts, GPU usage, and mobile app setup;
-- release tooling and tests that validate package layout, native assets, and wrapper metadata.
-
-SDL3# is intended for developers who want low-level SDL3 access from modern .NET without maintaining a separate native binary distribution pipeline for every supported platform.
+The repository includes example apps, along with release tools and tests that check the package layout, native assets, and wrapper metadata.
 
 ## 🔢 Versioning and Native Compatibility
 
-SDL3# package versions follow the native SDL component versions. The first three version segments identify the upstream native component version. The final segment is the SDL3# package revision and may contain binding, packaging, or documentation fixes.
-
-This source tree targets the following release lines:
+The first three numbers in each package version match the upstream library version this source tree targets. The fourth number is the SDL3# revision. It can change when we fix the bindings, packaging, or documentation.
 
 | Component | Package pattern | Native target | Package line |
 |-----------|-----------------|---------------|--------------|
@@ -85,25 +76,21 @@ This source tree targets the following release lines:
 
 `{Platform}` is one of `Windows`, `Linux`, `MacOS`, `Android`, `iOS`, or `tvOS`.
 
-Published NuGet packages can lag behind the development state in `main` while native packages are being assembled. The NuGet badge, package pages, and [GitHub Releases](https://github.com/edwardgushchin/SDL3-CS/releases) are authoritative for what is currently published.
+While we build the native packages, `main` may target newer versions than you can install from NuGet. Check the NuGet badge, the package pages, and [GitHub Releases](https://github.com/edwardgushchin/SDL3-CS/releases) to see what's available.
 
 ## 📚 Documentation
 
-Project documentation lives in the [SDL3-CS Wiki](https://github.com/edwardgushchin/SDL3-CS/wiki). Use the wiki, examples, and [GitHub Releases](https://github.com/edwardgushchin/SDL3-CS/releases) for version notes, migration guidance, platform details, and release documentation.
+The [SDL3-CS Wiki](https://github.com/edwardgushchin/SDL3-CS/wiki) and examples cover platform setup and migration. For changes in a specific version, see the release notes on [GitHub Releases](https://github.com/edwardgushchin/SDL3-CS/releases).
 
-For upstream SDL API documentation, see the official [SDL3 Wiki](https://wiki.libsdl.org/SDL3/FrontPage).
+The official [SDL3 Wiki](https://wiki.libsdl.org/SDL3/FrontPage) documents the underlying C API.
 
 ## 🧭 Supported Platforms
 
-The managed `SDL3-CS` wrapper targets .NET 7, .NET 8, .NET 9, and .NET 10.
+The managed `SDL3-CS` wrapper targets .NET 7, .NET 8, .NET 9, and .NET 10. It declares Native AOT compatibility for .NET 8 and later.
 
-The wrapper declares Native AOT compatibility for .NET 8 and later.
-[Linux x64 CI](.github/workflows/ci.yml) builds the wrapper with the AOT and
-trimming analyzers enabled for those targets, then publishes and runs a .NET 8
-Native AOT console app that checks the SDL version and event subsystem using
-the repository's Linux x64 SDL3 library.
+[Linux x64 CI](.github/workflows/ci.yml) builds those targets with the AOT and trimming analyzers enabled. It then publishes and runs a .NET 8 Native AOT console app. The app uses the Linux x64 SDL3 library in this repository to check the SDL version and event subsystem.
 
-Official native package families are built for the following release targets:
+Check that the native package for your platform includes your runtime identifier (RID) or Android ABI.
 
 | Platform family | Package suffix | Supported RIDs / ABIs | Notes |
 |-----------------|----------------|------------------------|-------|
@@ -114,23 +101,23 @@ Official native package families are built for the following release targets:
 | iOS | `iOS` | `ios-arm64`, `iossimulator-arm64`, `iossimulator-x64` | Static native assets are linked through package build targets. |
 | tvOS | `tvOS` | `tvos-arm64`, `tvossimulator-arm64`, `tvossimulator-x64` | Static native assets are linked through package build targets. |
 
-Other platforms can use the managed bindings if the application supplies compatible SDL native libraries manually.
+On other platforms, you can use the managed bindings if you supply compatible native SDL libraries yourself.
 
 ## 📝 Installation
 
-Install the managed bindings:
+Install the managed bindings in your app project.
 
 ```bash
 dotnet add package SDL3-CS
 ```
 
-Add the native package for your target platform:
+Next, add the native runtime for your target platform. This example targets Windows.
 
 ```bash
 dotnet add package SDL3-CS.Windows
 ```
 
-Replace `Windows` with the package suffix for your target platform:
+For other platforms, replace `Windows` with the corresponding package suffix.
 
 | Target platform | Package suffix |
 |-----------------|----------------|
@@ -141,7 +128,7 @@ Replace `Windows` with the package suffix for your target platform:
 | iOS | `iOS` |
 | tvOS | `tvOS` |
 
-Optional SDL companion libraries use the same platform suffix:
+The companion libraries are optional. Add the ones your app needs, using the same platform suffix as the native runtime.
 
 ```bash
 dotnet add package SDL3-CS.Windows.Image
@@ -151,13 +138,13 @@ dotnet add package SDL3-CS.Windows.Mixer
 dotnet add package SDL3-CS.Windows.Shadercross
 ```
 
-Use the same platform suffix for every SDL3# package in the same application.
-
 ### Android
 
-Android applications that use SDL video, surfaces, input, or the full SDL lifecycle should reference `SDL3-CS.Android` and use `MainActivity : Org.Libsdl.App.SDLActivity` with a managed `Main()` override. The Android package includes the SDL Java bridge bindings and ABI-specific `libSDL3.so` files.
+If your app uses SDL video, surfaces, input, or the full SDL lifecycle, reference `SDL3-CS.Android`. Declare `MainActivity : Org.Libsdl.App.SDLActivity` and override `Main()` in C#. The package includes the SDL Java bridge bindings and a `libSDL3.so` file for each supported ABI.
 
-Audio-only applications can keep an existing Android Activity, including `AvaloniaMainActivity`, initialize the smaller SDL JNI/context bridge, and initialize only `SDL.InitFlags.Audio`. See the runnable [Avalonia + SDL_mixer audio example](SDL3-CS.Examples/Android/AndroidAvaloniaMixerAudio/README.md) for lifecycle, error handling, and an emulator/device smoke test. This narrower setup does not provide an SDL video surface inside the existing Activity.
+If you only need SDL for audio, you can keep your existing Activity, including `AvaloniaMainActivity`. Set up the SDL JNI bridge with your Android context, then initialize SDL with just `SDL.InitFlags.Audio`. This setup doesn't create an SDL video surface in your Activity.
+
+The [Avalonia + SDL_mixer audio example](SDL3-CS.Examples/Android/AndroidAvaloniaMixerAudio/README.md) shows how to handle Activity lifecycle events and errors. You can run its smoke test on an emulator or a device.
 
 ### Build from Source
 
@@ -169,7 +156,9 @@ dotnet build SDL3-CS.sln -c Release
 
 ### SDL_net loopback
 
-Install the base runtime and its matching `.Net` package. For example, use `SDL3-CS.Windows` with `SDL3-CS.Windows.Net`. The following example resolves only the local IPv4 address. Change it to `::1` for IPv6.
+Install the base runtime and the matching `.Net` package. On Windows, use `SDL3-CS.Windows` and `SDL3-CS.Windows.Net`.
+
+This example resolves the IPv4 loopback address. To try IPv6, change the address to `::1`.
 
 ```csharp
 using SDL3;
@@ -214,13 +203,17 @@ finally
 }
 ```
 
-`GetAddressString` copies borrowed UTF-8 text. `GetAddressBytes` returns a borrowed native socket address, including the family and port. Release the extra reference from `GetStreamSocketAddress` with `UnrefAddress`. A successful accept or receive can return a zero handle when nothing is ready. Destroy each received datagram after use. Its buffer and sender address belong to the packet.
+`GetAddressString` copies the borrowed UTF-8 text into a managed string. `GetAddressBytes` returns a borrowed pointer to the native socket address, including the address family and port. Keep the address alive while you use that pointer.
 
-See the [TCP and UDP loopback test](SDL3-CS.Tests/Net/PInvoke.cs) for bounded waits, packet access, and cleanup on both address families.
+`GetStreamSocketAddress` gives you an extra reference to the address. Release it with `UnrefAddress` when you're done.
+
+An accept or receive call can succeed and still return a zero handle if nothing is ready. Each datagram owns its buffer and sender address. Destroy the datagram when you're done with both.
+
+The [TCP and UDP loopback test](SDL3-CS.Tests/Net/PInvoke.cs) shows how to set timeouts, read packets, and clean up resources with both IPv4 and IPv6.
 
 ### Managed Main Callbacks
 
-SDL3-CS can generate the application entry point for SDL's main-callback lifecycle. Implement `SDL.IMainCallbacks<TSelf>` on a partial class and opt in with `[SDL.GenerateMain]`:
+If you use SDL's main callbacks, SDL3-CS can generate your app's entry point. Implement `SDL.IMainCallbacks<TSelf>` on a partial class and mark it with `[SDL.GenerateMain]`.
 
 ```csharp
 using SDL3;
@@ -247,9 +240,13 @@ internal sealed partial class Game : SDL.IMainCallbacks<Game>
 }
 ```
 
-The package generator creates `Main(string[] args)` and calls `SDL.RunMainCallbacks<Game>`. The runner manages the native app-state handle, callback lifetime, argument conversion, cleanup, and managed exception boundary. The existing low-level callback APIs remain available for applications that need direct control.
+In this example, the generator creates a `Main(string[] args)` method that calls `SDL.RunMainCallbacks<Game>`. The runner converts the arguments, keeps the callbacks alive, and manages the native handle for the app state. It also cleans up resources and keeps managed exceptions from crossing into native code.
+
+If you need direct control, you can still use the low-level callback APIs.
 
 ## 🎓 Examples
+
+This program opens an 800 × 600 window, fills it with cornflower blue, and handles events until you close the window.
 
 ```csharp
 using SDL3;
@@ -299,7 +296,7 @@ internal static class Program
 }
 ```
 
-More examples can be found in [SDL3-CS.Examples](https://github.com/edwardgushchin/SDL3-CS/tree/main/SDL3-CS.Examples).
+The projects in [SDL3-CS.Examples](https://github.com/edwardgushchin/SDL3-CS/tree/main/SDL3-CS.Examples) show how to create windows, render graphics, handle input, play audio, load images and fonts, use the GPU, and set up a mobile app.
 
 ## 🌟 Projects Using SDL3-CS
 
@@ -322,9 +319,11 @@ Found a bug or have an idea? Open an [issue](https://github.com/edwardgushchin/S
 
 Before contributing, read the [contribution guide](CONTRIBUTING.md). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md) in all project interactions.
 
-For usage help, see the [support guide](SUPPORT.md). Report suspected vulnerabilities privately according to the [security policy](SECURITY.md); do not disclose them in a public issue.
+For help using SDL3-CS, see the [support guide](SUPPORT.md).
 
-You can contact the maintainer at [eduardgushchin@yandex.ru](mailto:eduardgushchin@yandex.ru) or join the [Telegram chat](https://t.me/sdl3cs) for questions and feedback.
+If you suspect a vulnerability, follow the [security policy](SECURITY.md) to report it privately. Don't disclose it in a public issue.
+
+For questions or feedback, email the maintainer at [eduardgushchin@yandex.ru](mailto:eduardgushchin@yandex.ru) or join the [Telegram chat](https://t.me/sdl3cs).
 
 ## 💻 Contributors
 
@@ -332,7 +331,7 @@ You can contact the maintainer at [eduardgushchin@yandex.ru](mailto:eduardgushch
   <img src="https://contrib.rocks/image?repo=edwardgushchin/SDL3-CS" alt="SDL3-CS contributors">
 </a>
 
-See the full list of [contributors](https://github.com/edwardgushchin/SDL3-CS/graphs/contributors) who participated in this project.
+See the full list of [contributors](https://github.com/edwardgushchin/SDL3-CS/graphs/contributors).
 
 ## 📃 License
 
