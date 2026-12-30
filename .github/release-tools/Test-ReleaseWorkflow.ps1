@@ -142,8 +142,14 @@ Assert-WorkflowRegex -Text $workflowText -Pattern '(?ms)if \(\[string\]::IsNullO
 Assert-WorkflowRegex -Text $workflowText -Pattern "(?ms)^\s{2}contents:\s+write\s*$" -Description 'workflow permissions for GitHub release creation'
 Assert-WorkflowRegex -Text $workflowText -Pattern "(?ms)^\s{2}id-token:\s+write\s*$" -Description 'workflow permissions for NuGet Trusted Publishing OIDC'
 
-foreach ($sdkVersion in @('10.0.x', '9.0.x', '8.0.x', '7.0.x')) {
-    Assert-WorkflowContains -Text $workflowText -Expected $sdkVersion -Description ".NET SDK setup"
+foreach ($job in @('native', 'assemble', 'android-consumer', 'publish', 'managed-build')) {
+    $jobText = Get-WorkflowJobText -Text $workflowText -JobName $job
+    foreach ($sdkVersion in @('11.0.x', '10.0.x', '9.0.x', '8.0.x')) {
+        Assert-WorkflowContains -Text $jobText -Expected $sdkVersion -Description ".NET SDK setup in $job"
+    }
+    if ($jobText -match '(?m)^\s*7\.0\.x\s*$') {
+        Add-WorkflowError "The $job job still installs the .NET 7 SDK."
+    }
 }
 
 Assert-WorkflowContains -Text $workflowText -Expected "Get-Content -LiteralPath '.github/release-tools/release-manifest.json'" -Description 'plan job manifest load'

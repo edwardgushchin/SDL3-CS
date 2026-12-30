@@ -34,10 +34,14 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
+            11.0.x
             10.0.x
             9.0.x
             8.0.x
-            7.0.x
+
+      - name: Check wrapper and native package target frameworks
+        shell: pwsh
+        run: ./.github/release-tools/Test-TargetFrameworks.Tests.ps1
 
       - name: Restore managed projects
         shell: pwsh
@@ -148,7 +152,7 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Install Native AOT prerequisites
         run: |
@@ -237,7 +241,7 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Publish 32-bit IO regression tests
         shell: pwsh
@@ -277,7 +281,7 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Build all desktop examples
         shell: pwsh
@@ -295,7 +299,7 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Validate Avalonia SDL_mixer Android example contract
         shell: pwsh

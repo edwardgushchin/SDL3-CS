@@ -25,7 +25,9 @@ This package set uses managed version `SDL3-CS 3.4.22.0`.
 
 ## Supported Platforms
 
-The managed wrapper targets .NET 7, .NET 8, .NET 9, and .NET 10.
+The managed wrapper targets .NET 8, 9, 10, and 11. We recommend .NET 10 LTS for new applications. We will keep shipping .NET 8 and 9 assemblies through June 30, 2027.
+
+If your application still targets .NET 7, use [SDL3-CS 3.4.22.0](https://github.com/edwardgushchin/SDL3-CS/releases/tag/v3.4.22.0), the last release for that runtime.
 
 | Platform family | Native package suffix | Supported RIDs / ABIs | Notes |
 |-----------------|-----------------------|------------------------|-------|

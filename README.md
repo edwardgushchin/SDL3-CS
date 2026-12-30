@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="#-versioning-and-native-compatibility" title="Which SDL version do the bindings target?"><img alt="SDL3 target 3.4.22" src="https://img.shields.io/badge/SDL3%20Target-3.4.22-6545b5?style=flat&amp;labelColor=334155"></a>
-  <a href="#-supported-platforms" title="Which .NET versions can I use?"><img alt=".NET 7, 8, 9, and 10" src="https://img.shields.io/badge/.NET-7%20%7C%208%20%7C%209%20%7C%2010-6545b5?style=flat&amp;labelColor=334155"></a>
+  <a href="#-supported-platforms" title="Which .NET versions can I use?"><img alt=".NET 8, 9, 10, and 11" src="https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010%20%7C%2011-6545b5?style=flat&amp;labelColor=334155"></a>
   <a href="./SDL3-CS/SDL3-CS.csproj" title="Which C# version does the wrapper use?"><img alt="C# 14" src="https://img.shields.io/badge/C%23-14-6545b5?style=flat&amp;labelColor=334155"></a>
   <a href="#-supported-platforms" title="Which .NET versions support Native AOT with SDL3-CS?"><img alt="Native AOT compatibility on .NET 8 and later" src="https://img.shields.io/badge/Native%20AOT-.NET%208%2B-6545b5?style=flat&amp;labelColor=334155"></a>
   <a href="./LICENSE" title="Which license applies to SDL3-CS?"><img alt="License – zlib" src="https://img.shields.io/badge/License-zlib-6545b5?style=flat&amp;labelColor=334155"></a>
@@ -86,7 +86,11 @@ The official [SDL3 Wiki](https://wiki.libsdl.org/SDL3/FrontPage) documents the u
 
 ## 🧭 Supported Platforms
 
-The managed `SDL3-CS` wrapper targets .NET 7, .NET 8, .NET 9, and .NET 10. It declares Native AOT compatibility for .NET 8 and later.
+The managed `SDL3-CS` wrapper on `main` targets .NET 8, 9, 10, and 11. It declares Native AOT compatibility for all four targets. We recommend .NET 10 LTS for new applications.
+
+**[SDL3-CS 3.4.22.0](https://github.com/edwardgushchin/SDL3-CS/releases/tag/v3.4.22.0) is the last release for .NET 7.** If your app still targets .NET 7, stay on that package set until you can upgrade. The next release adds a dedicated .NET 11 assembly.
+
+We will keep shipping .NET 8 and 9 assemblies through **June 30, 2027**. Microsoft has already [ended support for these runtimes](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core). For future retirements, we will keep each target for at least six months after Microsoft ends support and give at least six months' notice before removing it.
 
 [Linux x64 CI](.github/workflows/ci.yml) builds those targets with the AOT and trimming analyzers enabled. It then publishes and runs a .NET 8 Native AOT console app. The app uses the Linux x64 SDL3 library in this repository to check the SDL version and event subsystem.
 
@@ -147,6 +151,8 @@ If you only need SDL for audio, you can keep your existing Activity, including `
 The [Avalonia + SDL_mixer audio example](SDL3-CS.Examples/Android/AndroidAvaloniaMixerAudio/README.md) shows how to handle Activity lifecycle events and errors. You can run its smoke test on an emulator or a device.
 
 ### Build from Source
+
+Install the .NET 11 SDK to build all targets. The examples still target .NET 10.
 
 ```bash
 git clone https://github.com/edwardgushchin/SDL3-CS

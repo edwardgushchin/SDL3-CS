@@ -53,7 +53,7 @@ Runtime dependency for this example: `SDL3-CS.Android` runtime and SDLActivity b
 
 ## Requirements
 
-- .NET 10 SDK.
+- .NET 11 SDK to build the local wrapper. The example targets .NET 10.
 - A platform supported by the SDL3-CS native packages.
 - For desktop examples: Windows, Linux, or macOS with a graphics environment available.
 - For device-specific examples: the matching device or host capability, such as camera, gamepad, joystick, pen, or audio output.

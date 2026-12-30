@@ -139,7 +139,7 @@ if ($nativeSkipCount -lt 7) {
 
 $scriptExpectations = [ordered]@{
     'Pack-NuGet.ps1' = @('[switch] $ManagedOnly', "`$_.Kind -eq 'managed'", '-ManagedOnly:$ManagedOnly')
-    'Test-NuGetPackageContents.ps1' = @('[switch] $ManagedOnly', 'lib/net7.0/SDL3-CS.dll', 'lib/net10.0/SDL3-CS.xml', "StartsWith('runtimes/'")
+    'Test-NuGetPackageContents.ps1' = @('[switch] $ManagedOnly', 'lib/net8.0/SDL3-CS.dll', 'lib/net11.0/SDL3-CS.xml', "StartsWith('runtimes/'")
     'Test-ReleasePublishState.ps1' = @('[switch] $ManagedOnly', "`$_.Kind -eq 'managed'")
     'Publish-Release.ps1' = @('[switch] $ManagedOnly', '-ManagedOnly:$ManagedOnly', 'Test-ManagedReleaseScope.ps1')
     'Test-ManagedReleaseScope.ps1' = @('SDL3-CS.NativePackages/', 'native-forks/', 'release-manifest.json', '[switch] $CheckNuGet')
