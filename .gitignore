@@ -8,6 +8,7 @@ artifacts/
 .agents/
 TASKS.md
 dev-diary/
+.dev-diary/
 docs/
 completed-tasks/
 SDL3-CS.sln.DotSettings.user
