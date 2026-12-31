@@ -13,7 +13,7 @@ if (-not $Components -or $Components.Count -eq 0) {
 }
 
 $rids = @($manifest.rids | ForEach-Object { $_.rid })
-$nativePackages = @(Get-ReleasePackageVersions -Manifest $manifest -PackageRevision 1 | Where-Object {
+$nativePackages = @(Get-ReleasePackageVersions -Manifest $manifest -PackageRevision 0 | Where-Object {
     $_.Kind -eq 'native' -and $Components -contains $_.VersionComponent
 })
 $targetsRelativePath = '..\..\.github\release-tools\NativePackageRidItems.targets'

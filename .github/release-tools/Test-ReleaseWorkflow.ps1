@@ -77,6 +77,12 @@ if (-not (Test-Path -LiteralPath $workflowFile -PathType Leaf)) {
 
 $manifest = Get-ReleaseManifest -ManifestPath $ManifestPath
 $workflowText = Get-Content -LiteralPath $workflowFile -Raw -Encoding UTF8
+Assert-WorkflowRegex -Text $workflowText -Pattern '(?m)^      sdl_channel:\s*\n(?:        .*\n){3}        default: Stable\s*$' -Description 'Stable channel default'
+Assert-WorkflowContains -Text $workflowText -Expected 'SDLChannel: ${{ inputs.sdl_channel }}' -Description 'release channel propagation'
+foreach ($job in 'apple-consumer', 'android-consumer', 'publish') {
+    $jobText = Get-WorkflowJobText -Text $workflowText -JobName $job
+    Assert-WorkflowContains -Text $jobText -Expected 'RELEASE_PACKAGE_HASH: ${{ needs.assemble.outputs.package_hash }}' -Description "$job assembly binding"
+}
 $requiredToolchains = [ordered]@{
     androidNdkVersion = '28.2.13676358'
     androidCompileSdkVersion = '35'
@@ -152,7 +158,8 @@ foreach ($job in @('native', 'assemble', 'android-consumer', 'publish', 'managed
     }
 }
 
-Assert-WorkflowContains -Text $workflowText -Expected "Get-Content -LiteralPath '.github/release-tools/release-manifest.json'" -Description 'plan job manifest load'
+$plan = Get-WorkflowJobText -Text $workflowText -JobName 'plan'
+Assert-WorkflowContains -Text $plan -Expected '$manifest = Get-ReleaseManifest' -Description 'plan job manifest load'
 Assert-WorkflowContains -Text $workflowText -Expected '$manifest.rids | ForEach-Object' -Description 'plan job RID enumeration'
 Assert-WorkflowContains -Text $workflowText -Expected 'rid = $_.rid' -Description 'plan job RID field'
 Assert-WorkflowContains -Text $workflowText -Expected 'runner = $_.runner' -Description 'plan job runner field'
@@ -301,6 +308,8 @@ if ($bridgeBuildIndex -lt 0 -or $androidPackageJavaIndex -le $bridgeBuildIndex -
 $wikiReleaseBuildCommand = 'dotnet build ./SDL3-CS/SDL3-CS.csproj -c Release /p:GeneratePackageOnBuild=false'
 Assert-WorkflowContains -Text $workflowText -Expected $wikiReleaseBuildCommand -Description 'assembly Wiki Release output build'
 $publishJobText = Get-WorkflowJobText -Text $workflowText -JobName 'publish'
+Assert-WorkflowContains -Text $publishJobText -Expected 'RELEASE_STATE_HASH: ${{ needs.assemble.outputs.state_hash }}' -Description 'same-run archive digest'
+Assert-WorkflowContains -Text $publishJobText -Expected 'EXPECTED_SHA: ${{ inputs.expected_sha }}' -Description 'publish candidate'
 Assert-WorkflowContains -Text $publishJobText -Expected 'Build wrapper Release output for publish Wiki readiness' -Description 'publish Wiki Release output build step'
 Assert-WorkflowContains -Text $publishJobText -Expected $wikiReleaseBuildCommand -Description 'publish Wiki Release output build command'
 $publishWikiBuildIndex = $publishJobText.IndexOf($wikiReleaseBuildCommand, [System.StringComparison]::Ordinal)

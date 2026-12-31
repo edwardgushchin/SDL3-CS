@@ -11,8 +11,9 @@ param(
     [switch] $AllowExistingGitHubRelease,
     [switch] $AllowExistingNuGetPackages,
     [switch] $ManagedOnly,
+    [hashtable] $Resume = @{},
     [ValidateSet('Stable', 'Preview')]
-    [string] $SDLChannel = 'Stable'
+    [string] $SDLChannel = $(if ($env:SDLChannel) { $env:SDLChannel } else { 'Stable' })
 )
 
 . (Join-Path $PSScriptRoot 'Release.Common.ps1')
@@ -35,7 +36,7 @@ function Test-GitHubReleaseExists {
         [string] $Repository
     )
 
-    $output = & gh release view $Tag --repo $Repository 2>&1
+    $output = & gh release view $Tag --repo $Repository --json isDraft,isPrerelease,targetCommitish,assets,tagName 2>&1
     $exitCode = $LASTEXITCODE
     $text = (($output | Out-String).Trim())
 
@@ -92,7 +93,7 @@ function Test-GitHubTagExists {
         }
     }
 
-    if ($exitCode -eq 2 -or [string]::IsNullOrWhiteSpace($text)) {
+    if ($exitCode -eq 2) {
         return [pscustomobject]@{
             Exists = $false
             Available = $true
@@ -211,6 +212,22 @@ if ($GitHubRelease) {
             if ($releaseState.Exists -and -not $AllowExistingGitHubRelease) {
                 Add-PublishStateError "GitHub release '$tag' already exists in $Repository."
             }
+            elseif ($releaseState.Exists) {
+                $draft = $releaseState.Output | ConvertFrom-Json
+                $head = Invoke-ReleaseGitValue -RepositoryPath (Get-ReleaseRepoRoot) -Arguments @('rev-parse', 'HEAD')
+                if (!$draft.isDraft -or $draft.isPrerelease -ne ($SDLChannel -eq 'Preview') -or
+                    $draft.targetCommitish -ne $head -or $draft.tagName -cne $tag -or $draft.assets.Count -ne $packages.Count) {
+                    throw 'Existing release does not match the candidate draft.'
+                }
+                foreach ($package in $packages) {
+                    $file = Get-ReleaseNuGetPackagePath -PackageDir $PackageDir -Package $package
+                    $assets = @($draft.assets | Where-Object name -CEQ (Split-Path $file -Leaf))
+                    if ($assets.Count -ne 1 -or $assets[0].digest -ne "sha256:$((Get-FileHash -LiteralPath $file).Hash)") {
+                        throw "Draft asset mismatch for $($package.Id)."
+                    }
+                }
+                $Resume.Draft = $true
+            }
             elseif (-not $releaseState.Available -and -not $releaseState.Exists) {
                 Add-PublishStateError "Could not prove GitHub release '$tag' is available in $Repository`: $($releaseState.Error)"
             }
@@ -225,7 +242,7 @@ if ($GitHubRelease) {
         }
 
         $tagState = Test-GitHubTagExists -Tag $tag -Repository $Repository
-        if ($tagState.Exists -and -not $AllowExistingGitHubRelease) {
+        if ($tagState.Exists) {
             Add-PublishStateError "GitHub tag '$tag' already exists in $Repository."
         }
         elseif (-not $tagState.Available -and -not $tagState.Exists) {
@@ -262,6 +279,18 @@ if ($NuGetPush) {
         }
         elseif ($nugetState.Exists -and -not $AllowExistingNuGetPackages) {
             Add-PublishStateError "NuGet package '$($package.Id)' version '$($package.PackageVersion)' already exists."
+        }
+        elseif ($nugetState.Exists) {
+            $file = Get-ReleaseNuGetPackagePath -PackageDir $PackageDir -Package $package
+            $download = Join-Path ([IO.Path]::GetTempPath()) "$([guid]::NewGuid()).nupkg"
+            try {
+                Invoke-WebRequest -Uri $nugetState.Uri -OutFile $download -ErrorAction Stop
+                Assert-PublishedPackage $file $download
+                $Resume.Packages += @($file)
+            }
+            finally {
+                [IO.File]::Delete($download)
+            }
         }
         elseif ($nugetState.StatusCode -ne 200 -and $nugetState.StatusCode -ne 404) {
             Add-PublishStateError "Unexpected NuGet package state for $($package.Id) $($package.PackageVersion): HTTP $($nugetState.StatusCode)."

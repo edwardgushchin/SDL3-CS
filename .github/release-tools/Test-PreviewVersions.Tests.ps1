@@ -58,6 +58,9 @@ function Test-PackageSet {
         New-Item -ItemType File -Path (Get-ReleaseNuGetPackagePath -PackageDir $dir -Package $row) -Force | Out-Null
     }
     Test-Selection
+    if ($Core -eq '3.5.2-preview.1' -and $Ttf -eq '3.2.2.17-preview.1') {
+        & "$PSScriptRoot/Test-PreviewPublication.Tests.ps1" -ManifestPath $path -PackageDir $dir
+    }
 }
 
 try {

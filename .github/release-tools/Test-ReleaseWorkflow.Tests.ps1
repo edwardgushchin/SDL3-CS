@@ -33,10 +33,47 @@ $resolvedWorkflow = [System.IO.Path]::GetFullPath($WorkflowPath)
 $workflowText = Get-Content -LiteralPath $resolvedWorkflow -Raw -Encoding UTF8
 $normalizedWorkflowText = $workflowText -replace "\r\n", "`n"
 $validationJob = [regex]::Match($normalizedWorkflowText, '(?ms)^  validate-mode:\n.*?(?=^  plan:\n)').Value
+$mode = [regex]::Match($validationJob, '(?m)^        run: \|\n(?<script>(?: {10}[^\n]*\n)+)').Groups['script'].Value
+if (!$mode.Contains('$env:SDLChannel')) {
+    throw 'Missing channel guard'
+}
+function Test-Mode {
+    param($Channel, $Revision, $Rids, $Managed, $Selective, $GitHub = 'false', $NuGet = 'false')
+    $env:SDLChannel = $Channel
+    $env:RELEASE_REVISION = $Revision
+    $env:NATIVE_RIDS = $Rids
+    $script = $mode.Replace('$' + '{{ inputs.managed_only }}', $Managed).Replace('$' + '{{ inputs.selective_native_repack }}', $Selective)
+    $script = $script.Replace('$' + '{{ inputs.selective_repack_mode }}', 'version-only')
+    $script = $script.Replace('$' + '{{ inputs.publish_github }}', $GitHub)
+    $script = $script.Replace('$' + '{{ inputs.publish_nuget }}', $NuGet)
+    & ([scriptblock]::Create($script))
+}
+$saved = $env:SDLChannel, $env:RELEASE_REVISION, $env:NATIVE_RIDS
+try {
+    Test-Mode Stable 0 win-x64 false false
+    Test-Mode Stable 1 '' true false
+    Test-Mode Stable 1 '' true true
+    Test-Mode Preview 0 '' false false
+    Test-Mode Preview 0 '' false false true true
+    Test-Mode Stable 0 '' false false true false
+    Assert-WorkflowValidationFails 'GitHub alone' { Test-Mode Preview 0 '' false false true false }
+    Assert-WorkflowValidationFails 'NuGet alone' { Test-Mode Preview 0 '' false false false true }
+    foreach ($revision in '1', '0x0', '0e0', '0a', '0.0', ' 0') {
+        Assert-WorkflowValidationFails "revision $revision" { Test-Mode Preview $revision '' false false }
+    }
+    Assert-WorkflowValidationFails 'unknown channel' { Test-Mode Preview1 0 '' false false }
+    Assert-WorkflowValidationFails 'partial Preview' { Test-Mode Preview 0 win-x64 false false }
+    Assert-WorkflowValidationFails 'managed Preview' { Test-Mode Preview 0 '' true false }
+    Assert-WorkflowValidationFails 'selective Preview' { Test-Mode Preview 0 '' true true }
+    Test-Mode Preview 0 '' false false
+}
+finally {
+    $env:SDLChannel, $env:RELEASE_REVISION, $env:NATIVE_RIDS = $saved
+}
 $candidateStep = [regex]::Match(
     $validationJob,
     '(?m)^      - name: Verify full release candidate\n' +
-    '        if: \$\{\{ !inputs\.managed_only && \(inputs\.publish_github \|\| inputs\.publish_nuget\) \}\}\n' +
+    '        if: \$\{\{ inputs\.sdl_channel == ''Preview'' \|\| \(!inputs\.managed_only && \(inputs\.publish_github \|\| inputs\.publish_nuget\)\) \}\}\n' +
     '        shell: pwsh\n        env:\n' +
     '          EXPECTED_SHA: \$\{\{ inputs\.expected_sha \}\}\n' +
     '        run: \|\n(?<script>(?: {10}[^\n]*\n)+)'

@@ -34,7 +34,7 @@ Run the test executable from its output directory so Windows finds codec DLLs.
 ./.github/release-tools/Test-PreviewVersions.Tests.ps1
 dotnet build SDL3-CS.Tests -c Release -p:GeneratePackageOnBuild=false
 ./.github/release-tools/Restore-ManagedReleaseTestRuntime.ps1 -UseTrackedPayload -NativePackageRevision 0
-./.github/release-tools/Test-ReleaseChannels.Tests.ps1 -BuildOnly
+./.github/release-tools/Test-ReleaseChannels.Tests.ps1
 ./.github/release-tools/Test-ManagedChannels.ps1
 ```
 
@@ -49,3 +49,37 @@ The Android project selects its local `SDL3Bridge.jar` for Stable and
 selected path without building an Android package. Supply a separately built
 and verified bridge for Preview packaging. The upstream AAR's `classes.jar`
 lacks the project metadata required by the bridge validator.
+
+## Check a full release
+
+The [workflow](../../../.github/workflows/release-native-packages.yml) defaults
+to Stable. For Preview select `sdl_channel=Preview` or set `$env:SDLChannel`
+to `Preview` before using `Invoke-GitHubReleaseWorkflow.ps1`. Clear the
+variable after the check. Use `main`, the verified 40-digit `expected_sha`
+(`-ExpectedSha`), revision zero and an empty RID filter. Leave both publication
+switches off for validation. Managed-only and selective repacks use Stable.
+
+The workflow exports `SDLChannel` to PowerShell and MSBuild. Reserve the
+deterministic bridge SHA-256 in the last Preview release entry as
+`androidBridgeJarSha256`. Assembly validates the generated JAR and includes
+it in the archive for the production check. Each bundle and receipt records
+the checkout SHA, channel, run ID, package versions and SHA-256 of the UTF-8
+manifest with LF endings. Apple and Android consumers check the assembly job's
+package digest. Production checks the archive before extraction and rechecks
+the package digest and receipts. The Wiki must match the channel, managed
+version and candidate commit.
+
+For an approved Preview publication enable both targets in the same run.
+After a failed NuGet push, rerun the failed job with the original artifacts.
+The publisher reuses a matching prerelease draft only after checking its target
+and every asset digest. It skips only verified packages. For a signed download
+it verifies the signature and compares every original entry, including the
+nuspec. An existing tag, incomplete draft or conflicting package stops the run.
+Investigate before retrying. Never replace a published version.
+
+Run the offline workflow and publication checks from the repository root.
+
+```powershell
+pwsh -NoProfile -File .github/release-tools/Test-ReleaseWorkflow.Tests.ps1
+pwsh -NoProfile -File .github/release-tools/Test-PreviewVersions.Tests.ps1
+```
