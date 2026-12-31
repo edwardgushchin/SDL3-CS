@@ -171,5 +171,8 @@ public static partial class SDL
         /// window should not be focusable
         /// </summary>
         NotFocusable = 0x0000000080000000,
+#if SDL_PREVIEW
+        MousePassthrough = 0x0000000000400000,
+#endif
     }
 }

@@ -42,6 +42,11 @@ public static partial class SDL
         /// <summary>
         /// Common event data
         /// </summary>
+#if SDL_PREVIEW
+        [FieldOffset(0)] public GamepadCapSenseEvent GCapSense;
+        [FieldOffset(0)] public NotificationEvent Notification;
+        [FieldOffset(0)] public HoldFingerEvent Hold;
+#endif
         [FieldOffset(0)] public CommonEvent Common;
         
         /// <summary>

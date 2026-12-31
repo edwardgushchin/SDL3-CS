@@ -35,7 +35,7 @@ public static partial class SDL
     /// or user to give the library a hint as to how they would like the library to
     /// work.</para>
     /// </summary>
-    public static class Hints
+    public static partial class Hints
     {
         /// <summary>
         /// <para>Specify the behavior of Alt+Tab while the keyboard is grabbed.</para>

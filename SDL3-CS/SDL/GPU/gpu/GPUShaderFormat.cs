@@ -64,6 +64,9 @@ public static partial class SDL
         /// <summary>
         /// Precompiled metallib shaders for Metal.
         /// </summary>
-        MetalLib = 1u << 5
+        MetalLib = 1u << 5,
+#if SDL_PREVIEW
+        WGSL = 1u << 6,
+#endif
     }
 }

@@ -35,6 +35,11 @@ internal static class MacroTests
         TestAssert.Equal(2u, SDL3.SDL.BytesPerPixel(SDL3.SDL.PixelFormat.YUY2), "SDL.BytesPerPixel must special-case YUY2.");
         TestAssert.Equal(2u, SDL3.SDL.BytesPerPixel(SDL3.SDL.PixelFormat.UYVY), "SDL.BytesPerPixel must special-case UYVY.");
         TestAssert.Equal(2u, SDL3.SDL.BytesPerPixel(SDL3.SDL.PixelFormat.YVYU), "SDL.BytesPerPixel must special-case YVYU.");
+#if SDL_PREVIEW
+        TestAssert.Equal(2u, SDL3.SDL.BytesPerPixel(SDL3.SDL.PixelFormat.I0FL), "16-bit 4:2:0");
+        TestAssert.Equal(2u, SDL3.SDL.BytesPerPixel(SDL3.SDL.PixelFormat.I4FL), "16-bit 4:4:4");
+        TestAssert.Equal(1u, SDL3.SDL.BytesPerPixel(SDL3.SDL.PixelFormat.I444), "8-bit 4:4:4");
+#endif
         TestAssert.Equal(2u, SDL3.SDL.BytesPerPixel(SDL3.SDL.PixelFormat.P010), "SDL.BytesPerPixel must special-case P010.");
         TestAssert.Equal(1u, SDL3.SDL.BytesPerPixel(SDL3.SDL.PixelFormat.YV12), "SDL.BytesPerPixel must default other FourCC formats to one byte.");
 

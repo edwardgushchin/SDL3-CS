@@ -140,7 +140,22 @@ public static partial class SDL
 	/// <since>This macro is available since SDL 3.2.0</since>
 	/// <seealso cref="BitsPerPixel"/>
 	[Macro]
-	public static uint BytesPerPixel(PixelFormat x) => IsPixelFormatFourCC(x) ? (((x == PixelFormat.YUY2) || (x == PixelFormat.UYVY) || (x == PixelFormat.YVYU) || (x == PixelFormat.P010)) ? 2u : 1u) : (((uint)x >> 0) & 0xFF);
+	public static uint BytesPerPixel(PixelFormat x)
+	{
+		if (!IsPixelFormatFourCC(x))
+		{
+			return (uint)x & 0xFF;
+		}
+
+		return x switch
+		{
+			PixelFormat.YUY2 or PixelFormat.UYVY or PixelFormat.YVYU or PixelFormat.P010 => 2u,
+#if SDL_PREVIEW
+			PixelFormat.I0FL or PixelFormat.I4FL => 2u,
+#endif
+			_ => 1u
+		};
+	}
 
 	
 	/// <summary>

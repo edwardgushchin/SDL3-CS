@@ -70,6 +70,10 @@ public static partial class SDL
         /// <summary>
         /// Buffer supports storage writes in the compute stage.
         /// </summary>
-        ComputeStorageWrite = 1u << 5
+        ComputeStorageWrite = 1u << 5,
+#if SDL_PREVIEW
+        GraphicsStorageWrite = 1u << 6,
+        Query = 1u << 7,
+#endif
     }
 }

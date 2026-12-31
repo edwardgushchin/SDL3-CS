@@ -54,6 +54,9 @@ public static partial class SDL
         /// <summary>
         /// The rendered content is scaled up by integer multiples to fit the output resolution
         /// </summary>
-        IntegerScale
+        IntegerScale,
+#if SDL_PREVIEW
+        Custom,
+#endif
     }
 }

@@ -54,5 +54,11 @@ public static partial class SDL
         /// The window underneath the finger, if any
         /// </summary>
         public UInt32 WindowID;
+#if SDL_PREVIEW
+        public float SpanX;
+        public float SpanY;
+        public float FocusX;
+        public float FocusY;
+#endif
     }
 }

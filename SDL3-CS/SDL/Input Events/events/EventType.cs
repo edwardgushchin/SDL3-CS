@@ -481,7 +481,13 @@ public static partial class SDL
         GamepadSteamHandleUpdated,
 
         GamepadFirst = GamepadAxisMotion,
+#if SDL_PREVIEW
+        GamepadCapSenseTouch = 0x65C,
+        GamepadCapSenseRelease,
+        GamepadLast = GamepadCapSenseRelease,
+#else
         GamepadLast = GamepadSteamHandleUpdated,
+#endif
 
         #endregion
 
@@ -511,6 +517,15 @@ public static partial class SDL
         PinchEnd,
         PinchFirst = PinchBegin,
         PinchLast = PinchEnd,
+#if SDL_PREVIEW
+        HoldBegin = 0x720,
+        HoldEnd,
+        HoldFirst = HoldBegin,
+        HoldLast = HoldEnd,
+        NotificationActionInvoked = 0x1500,
+        NotificationFirst = NotificationActionInvoked,
+        NotificationLast = NotificationActionInvoked,
+#endif
         #endregion
 
         #region Clipboard events

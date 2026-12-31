@@ -21,6 +21,34 @@ and notification fixture against those headers' version numbers. The API check
 rejects an empty Preview history. Building the wrapper locally requires no
 reservation and does not change the [release manifest](../../../.github/release-tools/release-manifest.json).
 
+## Call the SDL 3.5.2 API
+
+The [3.5.2 release notes](https://github.com/libsdl-org/SDL/releases/tag/preview-3.5.2)
+describe the additions. The [pinned headers](https://github.com/libsdl-org/SDL/tree/280c04af1645d52b49c59f16d0bf767f5c015a93/include/SDL3)
+define their signatures. Each header's new imports live in its `Preview.cs`
+under `SDL3-CS/SDL`. The matching file under `SDL3-CS.Tests/SDL` checks
+the entry point, calling convention and parameter types against the loaded
+Windows x64 DLL. The channel test runs these checks for all 75 new exports.
+
+Use `SDL.ShowNotification` from an unsafe context. Pass a null actions
+pointer and count zero for a notification without buttons. A missing title
+returns zero. Read `SDL.GetError()` for the reason. The action array uses
+128-byte elements. Keep its UTF-8 strings alive through the call.
+
+`SDL.EncodeURL` and `SDL.GetCachePath` return owned pointers. Check for
+zero, copy the UTF-8 text and call `SDL.Free` in a finally block. Thread and
+form factor names are borrowed. Pair `AlignedAllocZero` with `AlignedFree`.
+The wide integer conversions take native wchar_t buffers. Use two-byte
+characters on Windows and four-byte characters on Linux.
+
+Pass OpenXR session and swapchain handles as 64-bit values. Supply native
+create-info structures from your OpenXR binding. Release the format array
+with `SDL.Free`. Pass the swapchain image array back to
+`SDL.DestroyGPUXRSwapchain`. The tray menu and OpenHarmony permission
+callbacks use Cdecl with a final byte for the C boolean. Keep userdata valid
+until the last callback. For tray activation properties use a Cdecl function
+taking userdata, a tray pointer and a pointer to an SDL.FPoint.
+
 ## Verify the NuGet README
 
 Stable packs the [root package guide](../../../README-nuget.md). Preview packs
