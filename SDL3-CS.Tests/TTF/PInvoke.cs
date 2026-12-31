@@ -1637,18 +1637,21 @@ internal static class PInvokeTests
         nextPointer = (IntPtr)0x9027;
         using (NativeHookScope _ = NativeHookScope.Install("RenderGlyphBlendedNativeFunction", nameof(CaptureRenderGlyphUInt)))
         {
-            bool overflow = false;
-            try
+            IntPtr actual = IntPtr.Zero;
+            foreach (ulong codepoint in new ulong[] { (ulong)uint.MaxValue + 1, 0x1F642 })
             {
-                SDL3.TTF.RenderGlyphBlended((IntPtr)0x9028, (ulong)uint.MaxValue + 1, fg);
-            }
-            catch (OverflowException)
-            {
-                overflow = true;
-            }
+                bool overflow = false;
+                try
+                {
+                    actual = SDL3.TTF.RenderGlyphBlended((IntPtr)0x9028, codepoint, fg);
+                }
+                catch (OverflowException)
+                {
+                    overflow = true;
+                }
 
-            TestAssert.Equal(true, overflow, "An oversized code point must fail before the native call.");
-            IntPtr actual = SDL3.TTF.RenderGlyphBlended((IntPtr)0x9028, 0x1F642, fg);
+                TestAssert.Equal(codepoint > uint.MaxValue, overflow, "Only oversized code points must overflow.");
+            }
 
             TestAssert.Equal((IntPtr)0x9027, actual, "TTF.RenderGlyphBlended must return native surface.");
             TestAssert.Equal((IntPtr)0x9028, capturedFont, "TTF.RenderGlyphBlended must forward font.");
