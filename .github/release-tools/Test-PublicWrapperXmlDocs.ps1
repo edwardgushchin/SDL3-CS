@@ -1,8 +1,11 @@
 #requires -Version 7.0
 [CmdletBinding()]
 param(
-    [string] $SourceRoot = (Join-Path (Split-Path $PSScriptRoot -Parent) 'SDL3-CS')
+    [string] $SourceRoot = (Join-Path $PSScriptRoot '../../SDL3-CS'),
+    [ValidateSet('Stable', 'Preview')]
+    [string] $SDLChannel = 'Stable'
 )
+. "$PSScriptRoot/Get-ChannelSource.ps1"
 
 if (-not (Test-Path -LiteralPath $SourceRoot -PathType Container)) {
     throw "SourceRoot was not found: $SourceRoot"
@@ -131,9 +134,10 @@ function Test-HasXmlDocumentation {
     return $lineIndex -ge 0 -and $Lines[$lineIndex] -match '^\s*///'
 }
 
-Get-ChildItem -LiteralPath $resolvedSourceRoot -Recurse -Filter '*.cs' | ForEach-Object {
+Get-ChildItem -LiteralPath $resolvedSourceRoot -Recurse -Filter '*.cs' |
+    Where-Object FullName -NotMatch '[/\\](bin|obj)[/\\]' | ForEach-Object {
     $path = $_.FullName
-    $lines = @(Get-Content -LiteralPath $path)
+    $lines = (Get-ChannelSource $path $SDLChannel) -split '\r?\n'
 
     for ($i = 0; $i -lt $lines.Count; $i++) {
         if ($lines[$i] -notmatch '^\s*///') {

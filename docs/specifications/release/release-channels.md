@@ -93,6 +93,13 @@ adapt changed ones to the stable ABI. Repeat the three-build sequence, consumer
 checks and release gates with fresh Stable artifacts. Never relabel a preview
 package or infer availability from a version number alone.
 
+## Check the managed API boundary
+
+Follow the [managed build guide](../../documentation/release/managed-channels.md).
+CI runs the build probes with `-BuildOnly` and checks both Windows runtimes.
+Until the real binding lands, the compiled notification example belongs only
+to the test project.
+
 ## Run the first contract tests
 
 From the repository root with PowerShell 7.3+ and the repository SDK:
@@ -108,6 +115,6 @@ ordinary and explicit Stable builds pass, including the final default build.
 The publish check rejects the existing tag and matching bundles pass. Expect
 exit 1 for six unmet assertions: Preview selection, rejection of `Preview1` and
 `1e2`, and rejection of bundles differing by channel, candidate SHA or both.
-These probes stay outside mandatory CI until implemented. The consumer,
+The remaining bundle probes stay outside mandatory CI until implemented. The consumer,
 scheduler, promotion and publication scenarios above require separate integration
 checks.

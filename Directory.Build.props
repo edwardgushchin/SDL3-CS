@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'SDL3-CS' Or '$(MSBuildProjectName)' == 'SDL3-CS.Tests' Or '$(MSBuildProjectName)' == 'SDL3-CS.Android'">
+    <SDLChannel Condition="'$(SDLChannel)' == ''">Stable</SDLChannel>
+    <BaseOutputPath>bin/</BaseOutputPath>
+    <BaseOutputPath Condition="'$(SDLChannel)' == 'Preview'">bin/Preview/</BaseOutputPath>
+    <BaseIntermediateOutputPath Condition="'$(SDLChannel)' == 'Preview'">obj/Preview/</BaseIntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
+    <DefineConstants Condition="'$(SDLChannel)' == 'Preview'">$(DefineConstants);SDL_PREVIEW</DefineConstants>
+  </PropertyGroup>
+
+  <Target Name="ValidateSDLChannel" BeforeTargets="PrepareForBuild;GenerateNuspec;Pack"
+          Condition="'$(SDLChannel)' != '' And '$(SDLChannel)' != 'Stable' And '$(SDLChannel)' != 'Preview'">
+    <Error Text="SDLChannel must be Stable or Preview." />
+  </Target>
+</Project>

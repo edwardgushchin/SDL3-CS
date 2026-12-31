@@ -11,6 +11,27 @@ internal static class PInvokeTests
     private static IntPtr nextRevisionPointer;
     private static int capturedCallCount;
 
+    public static void GetVersion_MatchesChannel()
+    {
+#if SDL_PREVIEW
+        const int expected = 3005002;
+#else
+        const int expected = 3004022;
+#endif
+        var fixture = typeof(ChannelFixture);
+        bool preview = expected == 3005002;
+        TestAssert.Equal(preview, fixture.GetField("Notification") != null, "Unexpected channel constant.");
+        TestAssert.Equal(preview, fixture.GetMethod("ShowNotification") != null, "Unexpected channel method.");
+#if SDL_PREVIEW
+        TestAssert.Equal(1, ChannelFixture.ShowNotification(), "Preview fixture must be callable.");
+#endif
+        var wrapper = typeof(SDL3.SDL).Assembly.GetName().Version!;
+        TestAssert.Equal(expected, SDL3.SDL.VersionNum(wrapper.Major, wrapper.Minor, wrapper.Build),
+            "Wrapper assembly must match the selected SDL headers.");
+        TestAssert.Equal(expected, SDL3.SDL.GetVersion(), "Loaded SDL must match the selected channel.");
+        Console.WriteLine($"Wrapper and native SDL match {expected}.");
+    }
+
     public static void GetVersion_ReturnsNativeValue()
     {
         MethodInfo nativeMethod = GetNativeMethod("SDL_GetVersion");
