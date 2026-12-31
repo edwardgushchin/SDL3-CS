@@ -136,6 +136,7 @@ else {
 
 $receipt = [pscustomobject]@{
     SchemaVersion = 3
+    Identity = Get-ReleaseIdentity -ManifestPath $ManifestPath
     CreatedAtUtc = [DateTime]::UtcNow.ToString('o')
     Component = $componentInfo.id
     PackageId = $packageId

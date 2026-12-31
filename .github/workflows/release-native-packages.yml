@@ -3,6 +3,14 @@ name: Release native packages
 on:
   workflow_dispatch:
     inputs:
+      sdl_channel:
+        description: Select the release manifest and managed API.
+        type: choice
+        required: true
+        default: Stable
+        options:
+          - Stable
+          - Preview
       package_revision:
         description: Numeric SDL3-CS release revision; the manifest may remap occupied component package revisions.
         required: true
@@ -80,6 +88,8 @@ permissions:
   id-token: write
 
 env:
+  SDLChannel: ${{ inputs.sdl_channel }}
+  RELEASE_REVISION: ${{ inputs.package_revision }}
   DOTNET_NOLOGO: "1"
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
 
@@ -99,6 +109,18 @@ jobs:
           $managed = '${{ inputs.managed_only }}' -eq 'true'
           $normalPublish = '${{ inputs.publish_github }}' -eq 'true' -or '${{ inputs.publish_nuget }}' -eq 'true'
           $selectivePublish = '${{ inputs.publish_selective_nuget }}' -eq 'true'
+          if ($env:SDLChannel -cnotin @('Stable', 'Preview')) {
+            throw 'Select Stable or Preview.'
+          }
+          if ($env:RELEASE_REVISION -cnotmatch '\A[0-9]+\z' -or [long]$env:RELEASE_REVISION -gt [int]::MaxValue) {
+            throw 'Invalid package revision.'
+          }
+          if ($env:SDLChannel -eq 'Preview' -and ($managed -or $selective -or $env:NATIVE_RIDS -or $env:RELEASE_REVISION -cne '0')) {
+            throw 'Preview requires a full matrix and reserved revision zero.'
+          }
+          if ($env:SDLChannel -eq 'Preview' -and '${{ inputs.publish_github }}' -ne '${{ inputs.publish_nuget }}') {
+            throw 'Preview publication requires both GitHub and NuGet.'
+          }
           if ($selective -and -not $managed) {
             throw 'Selective native repack requires managed_only=true so the full native matrix stays disabled.'
           }
@@ -116,7 +138,7 @@ jobs:
           }
 
       - name: Verify full release candidate
-        if: ${{ !inputs.managed_only && (inputs.publish_github || inputs.publish_nuget) }}
+        if: ${{ inputs.sdl_channel == 'Preview' || (!inputs.managed_only && (inputs.publish_github || inputs.publish_nuget)) }}
         shell: pwsh
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
@@ -175,7 +197,8 @@ jobs:
           PUBLISH_SELECTIVE_NUGET: ${{ inputs.publish_selective_nuget }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $manifest = Get-Content -LiteralPath '.github/release-tools/release-manifest.json' -Raw | ConvertFrom-Json -Depth 64
+          . ./.github/release-tools/Release.Common.ps1
+          $manifest = Get-ReleaseManifest
           if (-not $manifest.toolchains.androidNdkVersion -or [string]$manifest.toolchains.androidNdkVersion -notmatch '^\d+\.\d+\.\d+$') {
             throw 'Release manifest must declare an exact stable toolchains.androidNdkVersion SDK revision.'
           }
@@ -453,6 +476,9 @@ jobs:
 
   assemble:
     name: Assemble NuGet packages
+    outputs:
+      state_hash: ${{ steps.seal.outputs.state_hash }}
+      package_hash: ${{ steps.seal.outputs.package_hash }}
     if: ${{ !inputs.managed_only }}
     needs:
       - plan
@@ -529,6 +555,11 @@ jobs:
             -JavaHome $env:JAVA_HOME `
             -VerifyDeterministic
           $trackedPath = 'SDL3-CS.NativePackages/SDL3-CS.Android/SDL3Bridge.jar'
+          if ($env:SDLChannel -eq 'Preview') {
+            $trackedPath = 'artifacts/Preview/Android/SDL3Bridge.jar'
+            New-Item -ItemType Directory -Path (Split-Path $trackedPath -Parent) -Force | Out-Null
+            Copy-Item -LiteralPath $candidatePath -Destination $trackedPath
+          }
           ./.github/release-tools/Test-AndroidBridgeJar.ps1 -JarPath $candidatePath -SourceRoot 'native-forks/SDL' -SkipPinnedJarHashValidation
           ./.github/release-tools/Test-AndroidBridgeJar.ps1 -JarPath $trackedPath -SourceRoot 'native-forks/SDL'
 
@@ -600,6 +631,9 @@ jobs:
             'artifacts/release/nuget',
             'artifacts/release/receipts'
           ) + $nativeLibRoots
+          if ($env:SDLChannel -eq 'Preview') {
+            $stateItems += 'artifacts/Preview/Android/SDL3Bridge.jar'
+          }
           foreach ($item in $stateItems) {
             if (-not (Test-Path -LiteralPath $item)) {
               throw "Release assembly state path is missing: $item"
@@ -613,12 +647,16 @@ jobs:
           Compress-Archive -Path (Join-Path $stateRoot '*') -DestinationPath $statePath -Force
 
       - name: Validate release assembly state
+        id: seal
         if: ${{ needs.plan.outputs.full_scope == 'true' }}
         shell: pwsh
         run: |
           ./.github/release-tools/Test-ReleaseAssemblyState.ps1 `
             -PackageRevision ([int]'${{ inputs.package_revision }}') `
             -StatePath 'artifacts/release/release-assembly-state.zip'
+          . ./.github/release-tools/Release.Common.ps1
+          "state_hash=$((Get-FileHash 'artifacts/release/release-assembly-state.zip').Hash)" >> $env:GITHUB_OUTPUT
+          "package_hash=$(Get-ReleasePackageHash 'artifacts/release/nuget')" >> $env:GITHUB_OUTPUT
 
       - name: Upload NuGet packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -711,6 +749,14 @@ jobs:
           name: nuget-packages
           path: artifacts/release/nuget
 
+      - name: Verify consumer packages
+        shell: pwsh
+        env:
+          RELEASE_PACKAGE_HASH: ${{ needs.assemble.outputs.package_hash }}
+        run: |
+          . ./.github/release-tools/Release.Common.ps1
+          Assert-ReleasePackageHash 'artifacts/release/nuget'
+
       - name: Build Apple consumer apps
         shell: pwsh
         run: |
@@ -802,6 +848,14 @@ jobs:
         with:
           name: nuget-packages
           path: artifacts/release/nuget
+
+      - name: Verify consumer packages
+        shell: pwsh
+        env:
+          RELEASE_PACKAGE_HASH: ${{ needs.assemble.outputs.package_hash }}
+        run: |
+          . ./.github/release-tools/Release.Common.ps1
+          Assert-ReleasePackageHash 'artifacts/release/nuget'
 
       - name: Build Android consumer apps
         shell: pwsh
@@ -979,6 +1033,9 @@ jobs:
     runs-on: windows-2025
     environment: production
     env:
+      RELEASE_PACKAGE_HASH: ${{ needs.assemble.outputs.package_hash }}
+      RELEASE_STATE_HASH: ${{ needs.assemble.outputs.state_hash }}
+      EXPECTED_SHA: ${{ inputs.expected_sha }}
       GH_TOKEN: ${{ github.token }}
 
     steps:
@@ -1003,6 +1060,13 @@ jobs:
         with:
           name: release-assembly-state
           path: artifacts/release/state
+
+      - name: Verify assembly before extraction
+        shell: pwsh
+        run: |
+          if ((Get-FileHash 'artifacts/release/state/release-assembly-state.zip').Hash -cne $env:RELEASE_STATE_HASH) {
+            throw 'Assembly archive mismatch.'
+          }
 
       - name: Import release assembly state
         shell: pwsh
@@ -1258,7 +1322,8 @@ jobs:
           REPACK_MODE: ${{ inputs.selective_repack_mode }}
         run: |
           $ids = @($env:PACKAGE_IDS -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-          $manifest = Get-Content -LiteralPath '.github/release-tools/release-manifest.json' -Raw | ConvertFrom-Json -Depth 64
+          . ./.github/release-tools/Release.Common.ps1
+          $manifest = Get-ReleaseManifest
           $rids = @($manifest.rids.rid)
           ./.github/release-tools/Test-NuGetPackageContents.ps1 `
             -PackageRevision ([int]$env:PACKAGE_REVISION) `

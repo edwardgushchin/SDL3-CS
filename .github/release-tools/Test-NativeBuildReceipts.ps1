@@ -53,6 +53,7 @@ foreach ($componentId in $Components) {
         }
 
         $receipt = Get-Content -LiteralPath $receiptPath -Raw -Encoding UTF8 | ConvertFrom-Json -Depth 32
+        Assert-ReleaseIdentity $receipt.Identity $ManifestPath
         $status = 'passed'
         $collectedPackagePaths = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
         $receiptArtifactPaths = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)

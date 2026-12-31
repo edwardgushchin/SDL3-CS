@@ -4,7 +4,7 @@ param(
     [string] $ManifestPath = (Join-Path $PSScriptRoot 'release-manifest.json'),
     [switch] $SkipSourceCheckoutValidation,
     [ValidateSet('Stable', 'Preview')]
-    [string] $SDLChannel = 'Stable'
+    [string] $SDLChannel = $(if ($env:SDLChannel) { $env:SDLChannel } else { 'Stable' })
 )
 
 . (Join-Path $PSScriptRoot 'Release.Common.ps1')

@@ -24,6 +24,10 @@ param(
 
 . (Join-Path $PSScriptRoot 'Release.Common.ps1')
 
+$preview = $env:SDLChannel -eq 'Preview'
+if ($preview -and $ManagedOnly) {
+    throw 'Preview requires a full native release.'
+}
 $manifest = Get-ReleaseManifest -ManifestPath $ManifestPath
 if ($PackageRevision -lt 0) {
     $PackageRevision = [int] $manifest.versioning.packageRevisionDefault
@@ -48,6 +52,18 @@ if ($ManagedOnly) {
 $wrapper = @($packages | Where-Object { $_.Id -eq 'SDL3-CS' })[0]
 $tag = "v$($wrapper.PackageVersion)"
 $releaseTarget = Invoke-ReleaseGitValue -RepositoryPath (Get-ReleaseRepoRoot) -Arguments @('rev-parse', 'HEAD')
+if (!$DryRun -and ($preview -or ($env:RELEASE_REVISION -and !$ManagedOnly))) {
+    if ($env:GITHUB_ACTIONS -cne 'true' -or $env:GITHUB_REF -cne 'refs/heads/main' -or
+        $env:EXPECTED_SHA -notmatch '\A[0-9a-f]{40}\z' -or $env:EXPECTED_SHA -ne $releaseTarget -or
+        $env:GITHUB_SHA -ne $releaseTarget -or $env:RELEASE_REVISION -ne [string]$PackageRevision -or
+        $SkipPublishStateValidation -or $SkipReadinessValidation -or $SkipExternalPublishStateCheck) {
+        throw 'Publication requires the verified main candidate and all release gates.'
+    }
+    if ($preview -and (!$GitHubRelease -or !$NuGetPush -or !$env:NUGET_API_KEY)) {
+        throw 'Preview requires GitHub and NuGet trusted publishing together.'
+    }
+    Assert-ReleasePackageHash $PackageDir
+}
 $releaseNotesDirPath = Resolve-ReleasePath $ReleaseNotesDir
 $releaseNotesPath = Join-Path $releaseNotesDirPath "$tag.md"
 if (-not (Test-Path -LiteralPath $releaseNotesPath -PathType Leaf)) {
@@ -86,14 +102,23 @@ if (-not $GitHubRelease -and -not $NuGetPush) {
 }
 
 if (-not $DryRun -or $ValidateReadinessInDryRun) {
+    $wiki = @{}
+    if ($preview) {
+        $wiki.Channel = 'Preview'
+    }
     & (Join-Path (Join-Path $PSScriptRoot '..') 'wiki-tools\Test-PublishedApiWiki.ps1') `
         -ExpectedManagedVersion $wrapper.PackageVersion `
-        -ExpectedSourceCommit $releaseTarget
+        -ExpectedSourceCommit $releaseTarget @wiki
 }
 else {
     Write-Host '[dry-run] published Wiki freshness validation skipped. Pass -ValidateReadinessInDryRun to validate the live Wiki.'
 }
 
+$resume = @{ Draft = $false; Packages = @() }
+if ($preview -and !$DryRun) {
+    $AllowExistingNuGetPackages = $true
+    $AllowExistingGitHubRelease = $true
+}
 if (-not $SkipPublishStateValidation -and $missingPackagePaths.Count -eq 0) {
     $skipExternalStateCheck = $SkipExternalPublishStateCheck -or ($DryRun -and -not $ValidateReadinessInDryRun)
     & (Join-Path $PSScriptRoot 'Test-ReleasePublishState.ps1') `
@@ -105,7 +130,7 @@ if (-not $SkipPublishStateValidation -and $missingPackagePaths.Count -eq 0) {
         -NuGetPush:$NuGetPush `
         -SkipExternalStateCheck:$skipExternalStateCheck `
         -AllowExistingGitHubRelease:$AllowExistingGitHubRelease `
-        -AllowExistingNuGetPackages:$AllowExistingNuGetPackages `
+        -AllowExistingNuGetPackages:$AllowExistingNuGetPackages -Resume $resume `
         -ManagedOnly:$ManagedOnly
 }
 elseif ($SkipPublishStateValidation) {
@@ -138,7 +163,7 @@ elseif ($DryRun -and -not $ValidateReadinessInDryRun) {
     Write-Host "[dry-run] readiness validation skipped. Pass -ValidateReadinessInDryRun to run strict publish readiness during dry-run."
 }
 
-if ($GitHubRelease) {
+if ($GitHubRelease -and !$resume.Draft) {
     $gh = Get-Command gh -ErrorAction SilentlyContinue
     if (-not $gh -and -not $DryRun) {
         throw "GitHub CLI 'gh' is required for -GitHubRelease."
@@ -153,6 +178,9 @@ if ($GitHubRelease) {
         $args += @('--notes', "SDL3-CS release $($wrapper.PackageVersion)")
     }
     $args += '--draft'
+    if ($preview) {
+        $args += @('--prerelease', '--latest=false')
+    }
     foreach ($pkg in $packagePaths) {
         $args += $pkg
     }
@@ -168,11 +196,13 @@ if ($NuGetPush) {
     $apiKey = if ($DryRun -and -not $env:NUGET_API_KEY) { '<NUGET_API_KEY>' } else { $env:NUGET_API_KEY }
 
     foreach ($pkg in $packagePaths) {
+        if ($pkg -in $resume.Packages) {
+            continue
+        }
         $args = @(
             'nuget', 'push', $pkg,
             '--api-key', $apiKey,
-            '--source', 'https://api.nuget.org/v3/index.json',
-            '--skip-duplicate'
+            '--source', 'https://api.nuget.org/v3/index.json'
         )
         Invoke-ReleaseCommand -FilePath 'dotnet' -Arguments $args -DryRun:$DryRun
     }
@@ -184,6 +214,9 @@ if ($GitHubRelease) {
     }
     else {
         $args = @('release', 'edit', $tag, '--repo', $Repository, '--draft=false')
+        if ($preview) {
+            $args += @('--prerelease', '--latest=false')
+        }
         Invoke-ReleaseCommand -FilePath 'gh' -Arguments $args -DryRun:$DryRun
     }
 }
