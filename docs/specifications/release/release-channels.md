@@ -133,6 +133,13 @@ Preview must use the full matrix on the verified main commit even for validation
 Publish both targets together. GitHub must mark the release as a prerelease
 and keep Latest unchanged. See the [release guide](../../documentation/release/managed-channels.md).
 
+### Android SDL_net version
+
+The Android smoke test must compare `SDL3.Net.Version()` with the SDL_net
+native version in the selected manifest. A mismatch must prevent
+`SDL3CS_RUNTIME_READY`. Package revisions and the SDL core version do not
+affect this comparison.
+
 ## Examples and Wiki
 
 Examples default to Stable and local wrapper projects. Explicit Preview uses
