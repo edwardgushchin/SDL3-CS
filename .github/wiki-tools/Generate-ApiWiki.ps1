@@ -11,7 +11,9 @@ param(
     [ValidatePattern('^[0-9a-fA-F]{40}$')]
     [string] $SourceCommit,
     [string] $GeneratedAtUtc,
-    [string] $ManagedVersion
+    [string] $ManagedVersion,
+    [ValidateSet('Stable', 'Preview')]
+    [string] $Channel = 'Stable'
 )
 
 Set-StrictMode -Version Latest
@@ -421,6 +423,12 @@ function Write-WikiFile {
         [Parameter(Mandatory)] [string] $Directory
     )
 
+    if ($prefix) {
+        $Name = $prefix + $Name
+        $Content = foreach ($line in $Content) {
+            $line.Replace('](API-', '](Preview-API-').Replace("]($HomePageName)", "](Preview-$HomePageName)")
+        }
+    }
     $lines = [System.Collections.Generic.List[string]]::new()
     if (-not [string]::IsNullOrWhiteSpace($script:WikiMetadataLine)) {
         $lines.Add($script:WikiMetadataLine)
@@ -451,15 +459,17 @@ function Get-WikiContentHash {
     return [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($manifestBytes)).ToLowerInvariant()
 }
 
+$prefix = if ($Channel -eq 'Preview') { 'Preview-' } else { '' }
+$release = if ($prefix) { 'SDL3-CS/bin/Preview/Release' } else { 'SDL3-CS/bin/Release' }
 $ProjectRoot = [System.IO.Path]::GetFullPath($ProjectRoot)
 if ([string]::IsNullOrWhiteSpace($AssemblyPath)) {
-    $AssemblyPath = Join-Path $ProjectRoot 'SDL3-CS\bin\Release\net8.0\SDL3-CS.dll'
+    $AssemblyPath = Join-Path $ProjectRoot "$release/net8.0/SDL3-CS.dll"
 }
 if ([string]::IsNullOrWhiteSpace($XmlDocPath)) {
-    $XmlDocPath = Join-Path $ProjectRoot 'SDL3-CS\bin\Release\SDL3-CS.xml'
+    $XmlDocPath = Join-Path $ProjectRoot "$release/SDL3-CS.xml"
 }
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
-    $OutputPath = Join-Path $ProjectRoot 'artifacts\wiki\SDL3-CS'
+    $OutputPath = Join-Path $ProjectRoot "artifacts/wiki/$($prefix)SDL3-CS"
 }
 
 $AssemblyPath = Resolve-RepoPath $AssemblyPath $ProjectRoot
@@ -473,21 +483,39 @@ if (-not (Test-Path -LiteralPath $XmlDocPath)) {
     throw "XML documentation not found: $XmlDocPath. Run: dotnet build .\SDL3-CS\SDL3-CS.csproj -c Release --no-restore"
 }
 
+$product = [Diagnostics.FileVersionInfo]::GetVersionInfo($AssemblyPath).ProductVersion.Split('+')[0]
+if ($Channel -eq 'Preview') {
+    if (!$ManagedVersion) {
+        $ManagedVersion = $product
+    }
+    if ($product -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+-preview\.[1-9][0-9]*\z' -or $ManagedVersion -cne $product) {
+        throw "Expected a Preview assembly matching the package version. Found $product for $ManagedVersion."
+    }
+}
+elseif ($product -match '-preview\.' -or $ManagedVersion -match '-preview\.') {
+    throw 'Preview assemblies and package versions require -Channel Preview.'
+}
+
 Assert-ChildPath -ParentPath $ProjectRoot -ChildPath $OutputPath
 
 if (Test-Path -LiteralPath $OutputPath) {
+    $otherIndex = if ($prefix) { 'API-Reference.md' } else { 'Preview-API-Reference.md' }
+    if (Test-Path -LiteralPath (Join-Path $OutputPath $otherIndex)) {
+        throw 'Use a separate output directory for each Wiki channel.'
+    }
     Get-ChildItem -LiteralPath $OutputPath -Force | Remove-Item -Recurse -Force
 } else {
     New-Item -ItemType Directory -Path $OutputPath -Force | Out-Null
 }
 
 $memberMap = Get-XmlMemberMap $XmlDocPath
-$assembly = [System.Reflection.Assembly]::LoadFrom($AssemblyPath)
+$context = [Runtime.Loader.AssemblyLoadContext]::new('Wiki', $true)
+$assembly = $context.LoadFromAssemblyPath($AssemblyPath)
 $assemblyVersion = $assembly.GetName().Version.ToString()
 if ([string]::IsNullOrWhiteSpace($ManagedVersion)) {
     $ManagedVersion = $assemblyVersion
 }
-if ($ManagedVersion -notmatch '^\d+\.\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$') {
+if (!$prefix -and $ManagedVersion -notmatch '^\d+\.\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$') {
     throw "ManagedVersion must be a four-part package version: $ManagedVersion"
 }
 if ([string]::IsNullOrWhiteSpace($SourceCommit)) {
@@ -758,6 +786,7 @@ foreach ($surfaceName in $surfaces.Keys) {
     Write-WikiFile -Name $surface.Page -Content $page -Directory $OutputPath
 }
 
+$context.Unload()
 $summary = [pscustomobject]@{
     OutputPath = $OutputPath
     Pages = @(Get-ChildItem -LiteralPath $OutputPath -Filter '*.md' | Select-Object -ExpandProperty Name)

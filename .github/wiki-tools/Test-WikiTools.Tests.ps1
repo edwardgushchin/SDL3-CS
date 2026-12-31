@@ -19,6 +19,12 @@ foreach ($dependency in @($generator, $validator, $publisher, $remoteValidator))
     }
 }
 
+if (!$AssemblyPath -and $env:SDLChannel -eq 'Preview') {
+    dotnet build "$ProjectRoot/SDL3-CS" -c Release -f net8.0 -p:SDLChannel=Stable -p:GeneratePackageOnBuild=false
+    if ($LASTEXITCODE) {
+        throw 'Stable build failed.'
+    }
+}
 if (-not $AssemblyPath) {
     $AssemblyPath = Join-Path $ProjectRoot 'SDL3-CS\bin\Release\net8.0\SDL3-CS.dll'
 }
@@ -160,6 +166,51 @@ try {
     if ($repeatedCommitCount -ne $commitCount) {
         throw 'Idempotent Wiki publication created an extra commit.'
     }
+
+    $preview = Join-Path $tempRoot 'preview'
+    $previewVersion = '3.5.2-preview.1'
+    dotnet build "$ProjectRoot/SDL3-CS" -c Release -f net8.0 -p:SDLChannel=Preview -p:GeneratePackageOnBuild=false
+    if ($LASTEXITCODE) {
+        throw 'Preview build failed.'
+    }
+    $build = "$ProjectRoot/SDL3-CS/bin/Preview/Release"
+    Assert-ActionFails -Description 'Stable binary labeled as Preview' -Action {
+        & $generator @generationParameters -Channel Preview -ManagedVersion $previewVersion -OutputPath $preview
+    }
+    $previewParameters = $generationParameters.Clone()
+    $previewParameters.AssemblyPath = "$build/net8.0/SDL3-CS.dll"
+    $previewParameters.XmlDocPath = "$build/SDL3-CS.xml"
+    $previewParameters.Channel = 'Preview'
+    $previewParameters.ManagedVersion = $previewVersion
+    & $generator @previewParameters -OutputPath $preview | Out-Null
+    Assert-ActionFails -Description 'shared candidate directory' -Action {
+        & $generator @previewParameters -OutputPath $candidateA
+    }
+    $previewValidation = Invoke-JsonScript -Path $validator -Parameters @{
+        WikiPath = $preview
+        Channel = 'Preview'
+        ExpectedManagedVersion = $previewVersion
+        RequireExactPages = $true
+    }
+    foreach ($prefix in '', 'Preview-') {
+        $root = if ($prefix) { $preview } else { $candidateA }
+        if (!(Select-String -SimpleMatch "($($prefix)API-SDL)" -Path "$root/$($prefix)API-Reference.md") -or
+            !(Select-String -SimpleMatch "($($prefix)API-Reference)" -Path "$root/$($prefix)API-SDL.md")) {
+            throw "Incorrect links for $root."
+        }
+    }
+    Assert-ActionFails -Description 'Preview candidate in Stable mode' -Action {
+        & $validator -WikiPath $preview *> $null
+    }
+    $previewPublish = $publishParameters.Clone()
+    $previewPublish.Channel = 'Preview'
+    $previewPublish.CandidatePath = $preview
+    $previewPublish.ExpectedManagedVersion = $previewVersion
+    $previewPublish.ExpectedContentHash = $previewValidation.ContentHash
+    Invoke-JsonScript -Path $publisher -Parameters $previewPublish | Out-Null
+    $previewPublish.Remove('CandidatePath')
+    $previewPublish.Remove('Push')
+    Invoke-JsonScript -Path $remoteValidator -Parameters $previewPublish | Out-Null
 
     $remoteValidation = Invoke-JsonScript -Path $remoteValidator -Parameters @{
         WikiRepositoryUrl = $bareRemote

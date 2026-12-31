@@ -13,7 +13,9 @@ param(
     [string] $CommitUserName = 'SDL3-CS Release Automation',
     [string] $CommitUserEmail = '41898282+github-actions[bot]@users.noreply.github.com',
     [switch] $Push,
-    [switch] $KeepWorkingCopy
+    [switch] $KeepWorkingCopy,
+    [ValidateSet('Stable', 'Preview')]
+    [string] $Channel = 'Stable'
 )
 
 Set-StrictMode -Version Latest
@@ -30,6 +32,7 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 }
 
 $validationParameters = @{
+    Channel = $Channel
     WikiPath = $CandidatePath
     RequireExactPages = $true
 }
@@ -39,17 +42,7 @@ if ($ExpectedGeneratedAtUtc) { $validationParameters.ExpectedGeneratedAtUtc = $E
 if ($ExpectedContentHash) { $validationParameters.ExpectedContentHash = $ExpectedContentHash }
 $candidateValidation = (& $validator @validationParameters | ConvertFrom-Json)
 
-$managedPages = @(
-    ('SDL3' + [char]0x2010 + 'CS-Wiki.md'),
-    '_Sidebar.md',
-    'API-Reference.md',
-    'API-SDL.md',
-    'API-Image.md',
-    'API-Mixer.md',
-    'API-TTF.md',
-    'API-Net.md',
-    'API-ShaderCross.md'
-)
+$managedPages = $candidateValidation.ManagedPages
 
 function Invoke-WikiGit {
     param(

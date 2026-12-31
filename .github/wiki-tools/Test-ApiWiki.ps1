@@ -9,7 +9,9 @@ param(
     [string] $ExpectedGeneratedAtUtc,
     [ValidatePattern('^[0-9a-fA-F]{64}$')]
     [string] $ExpectedContentHash,
-    [switch] $RequireExactPages
+    [switch] $RequireExactPages,
+    [ValidateSet('Stable', 'Preview')]
+    [string] $Channel = 'Stable'
 )
 
 Set-StrictMode -Version Latest
@@ -20,6 +22,7 @@ if (-not (Test-Path -LiteralPath $WikiPath)) {
     throw "WikiPath not found: $WikiPath"
 }
 
+$prefix = if ($Channel -eq 'Preview') { 'Preview-' } else { '' }
 $requiredPages = @(
     "$HomePageName.md",
     '_Sidebar.md',
@@ -30,7 +33,7 @@ $requiredPages = @(
     'API-TTF.md',
     'API-Net.md',
     'API-ShaderCross.md'
-)
+) | ForEach-Object { $prefix + $_ }
 
 $errors = [System.Collections.Generic.List[string]]::new()
 $metadataPattern = '(?m)^<!-- sdl3-cs-wiki managed-version="([^"]+)" source-commit="([0-9a-fA-F]{40})" generated-at="([^"]+)" -->\r?$'
@@ -81,6 +84,10 @@ foreach ($page in $requiredPages) {
         SourceCommit = $match.Groups[2].Value.ToLowerInvariant()
         GeneratedAtUtc = $match.Groups[3].Value
     }
+    $isPreview = $pageMetadata.ManagedVersion -cmatch '^[0-9]+\.[0-9]+\.[0-9]+-preview\.[1-9][0-9]*\z'
+    if ($isPreview -ne ($Channel -eq 'Preview')) {
+        $errors.Add("Managed version does not match $Channel on $page")
+    }
     $parsedTimestamp = [DateTimeOffset]::MinValue
     if (-not [DateTimeOffset]::TryParse($pageMetadata.GeneratedAtUtc, [ref] $parsedTimestamp)) {
         $errors.Add("Page has invalid generated-at timestamp: $page")
@@ -104,7 +111,7 @@ if ($RequireExactPages) {
     }
 }
 
-foreach ($page in $requiredPages | Where-Object { $_ -like 'API-*.md' -and $_ -ne 'API-Reference.md' }) {
+foreach ($page in $requiredPages | Where-Object { $_ -like "$($prefix)API-*.md" -and $_ -ne "$($prefix)API-Reference.md" }) {
     $path = Join-Path $WikiPath $page
     if (Test-Path -LiteralPath $path) {
         $content = Get-Content -LiteralPath $path -Raw
@@ -118,8 +125,12 @@ foreach ($page in $requiredPages | Where-Object { $_ -like 'API-*.md' -and $_ -n
 }
 
 $localLinks = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-foreach ($file in Get-ChildItem -LiteralPath $WikiPath -Filter '*.md') {
-    $content = Get-Content -LiteralPath $file.FullName -Raw
+foreach ($page in $requiredPages) {
+    $path = Join-Path $WikiPath $page
+    if (!(Test-Path -LiteralPath $path)) {
+        continue
+    }
+    $content = Get-Content -LiteralPath $path -Raw
     foreach ($match in [regex]::Matches($content, '\[[^\]]+\]\(([^)]+)\)')) {
         $target = $match.Groups[1].Value
         if ($target -match '^[a-z]+://' -or $target.StartsWith('#') -or $target.StartsWith('mailto:')) {
@@ -140,7 +151,7 @@ foreach ($file in Get-ChildItem -LiteralPath $WikiPath -Filter '*.md') {
 
 foreach ($targetPage in $localLinks) {
     $targetPath = Join-Path $WikiPath $targetPage
-    if (-not (Test-Path -LiteralPath $targetPath)) {
+    if ($targetPage -cnotin $requiredPages -or !(Test-Path -LiteralPath $targetPath)) {
         $errors.Add("Broken local wiki link: $targetPage")
     }
 }
@@ -174,6 +185,7 @@ if ($errors.Count -gt 0) {
 [pscustomobject]@{
     WikiPath = $WikiPath
     Pages = @(Get-ChildItem -LiteralPath $WikiPath -Filter '*.md').Count
+    ManagedPages = $requiredPages
     RequiredPages = $requiredPages.Count
     LocalLinks = $localLinks.Count
     ManagedVersion = if ($null -ne $metadata) { $metadata.ManagedVersion } else { $null }
