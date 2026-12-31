@@ -82,6 +82,12 @@ jobs:
             -Destination 'SDL3-CS.Tests/bin/Release/net8.0' `
             -UseTrackedPayload
 
+      - name: Verify Stable and Preview builds, API, XML and native ABI
+        shell: pwsh
+        run: |
+          ./.github/release-tools/Test-ReleaseChannels.Tests.ps1 -BuildOnly
+          ./.github/release-tools/Test-ManagedChannels.ps1
+
       - name: Run managed wrapper tests
         shell: pwsh
         run: dotnet run --project .\SDL3-CS.Tests\SDL3-CS.Tests.csproj -c Release --no-build --no-restore

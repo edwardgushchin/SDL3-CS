@@ -34,19 +34,25 @@
         <PackageLicenseFile>LICENSE</PackageLicenseFile>
     </PropertyGroup>
 
-    <PropertyGroup Condition="'$(Configuration)' == 'Prerelease'">
+    <PropertyGroup Condition="'$(Configuration)' == 'Prerelease' And '$(SDLChannel)' != 'Preview'">
         <VersionSuffix>preview.$([System.DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss'))</VersionSuffix>
         <Description>This is SDL3#, a C# wrapper for SDL — PREVIEW CI build (preview builds supported)</Description>
         <PackageReleaseNotes>Preview CI build at $([System.DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss')) UTC; Version $(VersionPrefix)-$(VersionSuffix)</PackageReleaseNotes>
     </PropertyGroup>
 
+    <PropertyGroup Condition="'$(SDLChannel)' == 'Preview'">
+        <VersionPrefix>3.5.2</VersionPrefix>
+        <VersionSuffix>preview.1</VersionSuffix>
+        <Description>This is SDL3#, a C# wrapper for SDL 3.5.2 Preview</Description>
+    </PropertyGroup>
+
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-      <DocumentationFile>bin\Release\SDL3-CS.xml</DocumentationFile>
+      <DocumentationFile>$(BaseOutputPath)Release/SDL3-CS.xml</DocumentationFile>
       <DebugType>embedded</DebugType>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
-        <DocumentationFile>bin\Debug\SDL3-CS.xml</DocumentationFile>
+        <DocumentationFile>$(BaseOutputPath)Debug/SDL3-CS.xml</DocumentationFile>
         <DebugType>embedded</DebugType>
     </PropertyGroup>
     
@@ -68,11 +74,11 @@
     </ItemGroup>
 
     <ItemGroup Condition="'$(Configuration)' == 'Release'">
-        <None Include="bin\Release\SDL3-CS.xml" Visible="false" Pack="true" PackagePath="\" />
+        <None Include="$(BaseOutputPath)Release/SDL3-CS.xml" Visible="false" Pack="true" PackagePath="\" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(Configuration)' == 'Debug'">
-        <None Include="bin\Debug\SDL3-CS.xml" Visible="false" Pack="true" PackagePath="\" />
+        <None Include="$(BaseOutputPath)Debug/SDL3-CS.xml" Visible="false" Pack="true" PackagePath="\" />
     </ItemGroup>
 
 </Project>

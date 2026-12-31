@@ -37,6 +37,36 @@ try {
     New-Item -ItemType Directory -Path (Join-Path $source 'obj') | Out-Null
     '/// <since>This function is available since SDL 9.0.0.</since>' | Set-Content -LiteralPath (Join-Path $source 'obj/Generated.cs')
     & $validator -SourceRoot $source -ManifestPath $manifest
+    @'
+#if SDL_PREVIEW
+/// <code>SDL_ShowNotification</code>
+/// <since>This function is available since SDL 3.6.0.</since>
+public static void ShowNotification() {}
+#else
+/// <since>This function is available since SDL 3.4.18.</since>
+public static void StableMethod() {}
+#endif
+'@ | Set-Content -LiteralPath $file
+    & $validator -SourceRoot $source -ManifestPath $manifest
+    & $validator -SourceRoot $source -ManifestPath $manifest -SDLChannel Preview
+    '/// <since>This function is available since SDL 3.6.0.</since>' | Add-Content -LiteralPath $file
+    Assert-Rejected 'Stable API boundary violation'
+    $docs = Join-Path $PSScriptRoot 'Test-PublicWrapperXmlDocs.ps1'
+    @'
+#if SDL_PREVIEW
+public static void ShowNotification() {}
+#endif
+'@ | Set-Content -LiteralPath $file
+    & $docs -SourceRoot $source
+    try {
+        & $docs -SourceRoot $source -SDLChannel Preview *> $null
+        throw 'Missing Preview documentation was accepted.'
+    }
+    catch {
+        if ($_.Exception.Message -notmatch 'without XML documentation') {
+            throw
+        }
+    }
     Write-Host 'Stable API boundary regression tests passed (all six components).'
 }
 finally {
