@@ -35,5 +35,14 @@ dotnet add package SDL3-CS.Windows.Net --version 3.2.0.1-preview.1
 dotnet add package SDL3-CS.Windows.Shadercross --version 3.0.0.17-preview.1
 ```
 
-See the [project Wiki](https://github.com/edwardgushchin/SDL3-CS/wiki)
+To require these exact versions on every restore, use brackets in your project file.
+
+```xml
+<ItemGroup>
+  <PackageReference Include="SDL3-CS" Version="[3.5.2-preview.1]" />
+  <PackageReference Include="SDL3-CS.Windows" Version="[3.5.2-preview.1]" />
+</ItemGroup>
+```
+
+See the [Preview API reference](https://github.com/edwardgushchin/SDL3-CS/wiki/Preview-API-Reference)
 and [release notes](https://github.com/edwardgushchin/SDL3-CS/releases/tag/v3.5.2-preview.1).
