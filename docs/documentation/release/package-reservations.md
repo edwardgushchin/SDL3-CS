@@ -17,19 +17,21 @@ The project version prefixes still describe Stable.
    Offline checks compare the reservation with this mapping. Verify the tag
    against upstream before adding it.
 2. In `preview.occupied`, list existing package identities outside the reservation
-   history as objects with `id` and `version`. Include all platforms. The highest
-   recorded Stable or occupied revision for that native version sets the floor
-   for a new add-on reservation. A conflict on any platform affects them all.
+   history as objects with `id` and `version`. Include all platforms. A revision
+   occupied on any platform is unavailable on all of them.
 3. Append an entry to `preview.releases`. Use `tag`, `sourceRef`, integer `number`
    and `revisions` keyed by add-on component ID. The last entry selects the set.
-   Start each tag at 1 and use the next revision above the floor and previous
-   reservations. Leave `PackageRevision` at zero. Retry the same entry after
+   Start each tag at 1. For each add-on, take the first free revision above
+   the highest recorded Stable revision and earlier reservations for that
+   native version. Leave `PackageRevision` at zero. Retry the same entry after
    failure. For a correction append the same tag, commit and revisions with
    the next number.
 
 For example, `preview-3.5.2` with number 1 and `SDL_ttf` revision 17 pairs
 `3.5.2-preview.1` with `3.2.2.17-preview.1`. The wrapper and SDL share the
-first version. Each TTF package uses the second.
+first version. Each TTF package uses the second. If revision 18 later appears
+in `occupied`, retries and corrections keep 17. The next SDL tag uses 19 if
+it is free.
 
 ## Run offline checks
 

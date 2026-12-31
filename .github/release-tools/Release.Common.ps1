@@ -249,6 +249,7 @@ function Set-ReleasePreview {
         throw 'Expected an array of occupied package identities.'
     }
     $occupied = @{}
+    $occupiedRevisions = @{}
     foreach ($item in $preview.occupied) {
         $row = $packages[$item.id]
         if (!$row -or $item.id -isnot [string] -or $item.version -isnot [string] -or
@@ -259,7 +260,7 @@ function Set-ReleasePreview {
         $occupied.Add("$($item.id)/$version", $true)
         $core = [version]($version.Split('-')[0])
         if ($core.ToString(3) -eq $row.NativeVersion) {
-            $highest[$row.VersionComponent] = [Math]::Max([long]$highest[$row.VersionComponent], [long]$core.Revision)
+            $occupiedRevisions["$($row.VersionComponent)/$($core.Revision)"] = $true
         }
     }
 
@@ -295,9 +296,15 @@ function Set-ReleasePreview {
             if ($id -eq 'SDL') {
                 continue
             }
-            $expected = $highest[$id] + 1
             if ($previous) {
                 $expected = $previous.revisions.$id
+            }
+            else {
+                # Replay reservations in order. Later occupied revisions do not move earlier ones.
+                $expected = $highest[$id] + 1
+                while ($occupiedRevisions.ContainsKey("$id/$expected")) {
+                    $expected++
+                }
             }
             $revision = $entry.revisions.PSObject.Properties[$id]
             if (!$revision -or $revision.Value -isnot [long] -or $revision.Value -ne $expected -or $expected -gt [int]::MaxValue) {

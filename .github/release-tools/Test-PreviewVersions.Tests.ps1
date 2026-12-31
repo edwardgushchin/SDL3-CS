@@ -117,11 +117,17 @@ try {
     Test-Selection 'revision'
     $entry.revisions.SDL_ttf = 18
     Test-PackageSet '3.5.2-preview.1' '3.2.2.18-preview.1'
+
+    # A different package appears after the first tag reserved revision 17.
+    $entry.revisions.SDL_ttf = 17
+    $data.preview.occupied[0].version = '03.2.2.018+build'
+    Test-Selection
+    Test-PackageSet '3.5.2-preview.1' '3.2.2.17-preview.1'
     $fix = $entry.Clone()
     $data.preview.releases += $fix
     Test-Selection 'number'
     $fix.number = 2
-    Test-PackageSet '3.5.2-preview.2' '3.2.2.18-preview.2'
+    Test-PackageSet '3.5.2-preview.2' '3.2.2.17-preview.2'
     $next = @{
         tag = 'preview-3.5.4'
         sourceRef = 'c' * 40
@@ -134,7 +140,28 @@ try {
     foreach ($key in @($next.revisions.Keys)) {
         $next.revisions[$key]++
     }
+    Test-Selection 'SDL_ttf revision 19'
+    $data.preview.occupied += @{
+        id = Get-ReleaseNativePackageId -Component $ttf -Platform $data.nativePackagePlatforms[0]
+        version = '3.2.2.19-preview.1'
+    }
+    $next.revisions.SDL_ttf = 20
+    Test-PackageSet '3.5.4-preview.1' '3.2.2.20-preview.1'
+    $data.preview.occupied = @($data.preview.occupied[0])
+    $next.revisions.SDL_ttf = 19
     Test-PackageSet '3.5.4-preview.1' '3.2.2.19-preview.1'
+    $data.preview.occupied += @{
+        id = Get-ReleaseNativePackageId -Component $ttf -Platform $data.nativePackagePlatforms[0]
+        version = '3.2.2.20-preview.1'
+    }
+    Test-PackageSet '3.5.4-preview.1' '3.2.2.19-preview.1'
+    $lateFix = $entry.Clone()
+    $lateFix.number = 3
+    $lateFix.revisions = $next.revisions.Clone()
+    $data.preview.releases += $lateFix
+    Test-Selection 'revision'
+    $lateFix.revisions = $entry.revisions.Clone()
+    Test-PackageSet '3.5.2-preview.3' '3.2.2.17-preview.3'
     $stable = Get-ReleaseManifest -ManifestPath $path
     $explicit = Get-ReleaseManifest -ManifestPath $path -SDLChannel Stable
     if ($stable.components[0].sourceTag -ne 'release-3.4.22' -or
