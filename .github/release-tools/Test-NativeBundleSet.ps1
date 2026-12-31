@@ -80,6 +80,7 @@ foreach ($path in $BundlePath) {
 
     try {
         $bundleManifest = Read-NativeBundleManifest -Path $resolvedPath
+        Assert-ReleaseIdentity $bundleManifest.Identity $ManifestPath
         if ($bundleManifest.SchemaVersion -ne 1) {
             $errors.Add("Unsupported bundle schema version in '$resolvedPath': $($bundleManifest.SchemaVersion)")
             continue
