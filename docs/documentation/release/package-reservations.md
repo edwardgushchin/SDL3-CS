@@ -2,15 +2,21 @@
 
 [Release channels](../../specifications/release/release-channels.md) defines the release policy.
 The [manifest](../../../.github/release-tools/release-manifest.json) defaults to Stable.
-The three validators accept `-SDLChannel Preview` with an audited manifest supplied
-through `-ManifestPath`. The checked-in Preview history starts empty. An explicit
-Preview request fails until the first reservation exists.
+Pass `-SDLChannel Preview` to select the latest reservation in the manifest.
+Use `-ManifestPath` to check a different file. An empty history rejects Preview.
+
+The first reservation uses [milestone 14](https://github.com/edwardgushchin/SDL3-CS/milestone/14).
+The wrapper and core packages use `3.5.2-preview.1`. The add-on versions are
+`3.4.10.12-preview.1` (Image), `3.2.6.1-preview.1` (Mixer), `3.2.2.17-preview.1`
+(TTF), `3.2.0.1-preview.1` (Net) and `3.0.0.17-preview.1` (ShaderCross).
 
 ## Record a reservation
 
 Keep the Stable components, dependencies, toolchains and package projects at the
 top level. Preview inherits those inputs, including the exact add-on commits.
 It replaces the SDL version, tag, commit and CMake revision argument in memory.
+For SDL_net, Preview reads `preview.netRepository` to fetch the same commit
+from `edwardgushchin/SDL_net`. Stable still uses `libsdl-org/SDL_net`.
 The project version prefixes still describe Stable.
 
 1. In `preview.pins`, map each verified SDL tag to its full upstream commit.

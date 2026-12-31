@@ -322,6 +322,11 @@ function Set-ReleasePreview {
         $byTag[$entry.tag] = $entry
     }
 
+    $net = Get-ReleaseComponent -Manifest $Manifest -Component SDL_net
+    if ($preview.netRepository -isnot [string] -or $preview.netRepository -cne 'https://github.com/edwardgushchin/SDL_net') {
+        throw 'Expected the SDL_net fork for Preview.'
+    }
+    $net.repository = $preview.netRepository
     $Manifest | Add-Member -NotePropertyName stableSdlVersion -NotePropertyValue $SDL.nativeVersion
     $SDL.nativeVersion = $native
     $SDL.sourceTag = $entry.tag

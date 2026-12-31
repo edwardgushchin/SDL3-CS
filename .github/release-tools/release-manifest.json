@@ -1,9 +1,25 @@
 {
   "schemaVersion": 1,
   "preview": {
-    "pins": {},
+    "netRepository": "https://github.com/edwardgushchin/SDL_net",
+    "pins": {
+      "preview-3.5.2": "280c04af1645d52b49c59f16d0bf767f5c015a93"
+    },
     "occupied": [],
-    "releases": []
+    "releases": [
+      {
+        "tag": "preview-3.5.2",
+        "sourceRef": "280c04af1645d52b49c59f16d0bf767f5c015a93",
+        "number": 1,
+        "revisions": {
+          "SDL_image": 12,
+          "SDL_mixer": 1,
+          "SDL_ttf": 17,
+          "SDL_net": 1,
+          "SDL_shadercross": 17
+        }
+      }
+    ]
   },
   "sourceRoot": "native-forks",
   "artifactsRoot": "artifacts/release",

@@ -62,6 +62,25 @@ function Test-PackageSet {
 
 try {
     $data = Get-Content "$PSScriptRoot/release-manifest.json" -Raw | ConvertFrom-Json
+    $upstream = 'https://github.com/libsdl-org/SDL_net'
+    foreach ($channel in 'Preview', 'Stable') {
+        $selected = Get-ReleaseManifest -SDLChannel $channel -ValidatePins
+        $net = Get-ReleaseComponent -Manifest $selected -Component SDL_net
+        $expected = if ($channel -eq 'Preview') {
+            'https://github.com/edwardgushchin/SDL_net'
+        } else {
+            $upstream
+        }
+        if ($net.repository -cne $expected -or $net.upstreamRepository -cne $upstream -or
+            $net.sourceTag -cne 'release-3.2.0' -or $net.sourceRef -cne '1a84a2a6b9663572f77e2eb5348d42845bac0053') {
+            throw "Incorrect SDL_net source for $channel"
+        }
+    }
+    $fork = $data.preview.netRepository
+    $data.preview.netRepository = $upstream
+    Test-Selection 'SDL_net fork'
+    $data.preview.netRepository = $fork
+    $data.preview.releases = @()
     Test-Selection 'No Preview release'
     $entry = @{
         tag = 'preview-3.5.2'
