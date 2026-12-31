@@ -14,6 +14,13 @@ dotnet build SDL3-CS/SDL3-CS.csproj -c Release -p:SDLChannel=Preview
 dotnet build SDL3-CS/SDL3-CS.csproj -c Release
 ```
 
+The [reservation tests](../../../.github/release-tools/Test-PreviewVersions.Tests.ps1)
+compare the Preview build version with the wrapper package selected by
+`Get-ReleaseManifest` from the first test reservation. They check the wrapper
+and notification fixture against those headers' version numbers. The API check
+rejects an empty Preview history. Building the wrapper locally requires no
+reservation and does not change the [release manifest](../../../.github/release-tools/release-manifest.json).
+
 ## Check both runtimes on Windows x64
 
 Use PowerShell 7.3+, the repository SDK and the .NET 8 runtime.
@@ -24,6 +31,7 @@ use the tracked add-ons. The Stable runtime comes from the tracked packages.
 Run the test executable from its output directory so Windows finds codec DLLs.
 
 ```powershell
+./.github/release-tools/Test-PreviewVersions.Tests.ps1
 dotnet build SDL3-CS.Tests -c Release -p:GeneratePackageOnBuild=false
 ./.github/release-tools/Restore-ManagedReleaseTestRuntime.ps1 -UseTrackedPayload -NativePackageRevision 0
 ./.github/release-tools/Test-ReleaseChannels.Tests.ps1 -BuildOnly

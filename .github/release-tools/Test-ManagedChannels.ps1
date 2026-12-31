@@ -61,7 +61,6 @@ finally {
 Test-BridgeSelection Preview $bridge
 Test-ChannelOutput $preview $true
 & "$preview/SDL3-CS.Tests.exe"
-& "$PSScriptRoot/Test-StableApiSurface.ps1" -SDLChannel Preview
 & "$PSScriptRoot/Test-PublicWrapperXmlDocs.ps1" -SDLChannel Preview
 dotnet build SDL3-CS.Tests -c Release -p:GeneratePackageOnBuild=false
 Test-ChannelOutput $stable $false

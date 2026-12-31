@@ -78,6 +78,19 @@ try {
     $data.preview.pins = @{ 'preview-3.5.2' = 'a' * 40 }
     $data.preview.releases = @($entry)
     Test-PackageSet '3.5.2-preview.1' '3.2.2.17-preview.1'
+    $resolved = Get-ReleaseManifest -ManifestPath $path -SDLChannel Preview
+    $wrapper = Get-ReleasePackageVersions -Manifest $resolved -PackageRevision 0 |
+        Where-Object Id -eq 'SDL3-CS'
+    $project = Join-Path $PSScriptRoot '../../SDL3-CS/SDL3-CS.csproj'
+    $version = dotnet msbuild $project -p:SDLChannel=Preview -p:Configuration=Release -getProperty:PackageVersion
+    if ($LASTEXITCODE -ne 0 -or $version -cne $wrapper.PackageVersion) {
+        throw "Preview build version '$version' differs from the reservation '$($wrapper.PackageVersion)'."
+    }
+    $surface = Join-Path $PSScriptRoot 'Test-StableApiSurface.ps1'
+    & $surface -ManifestPath $path -SDLChannel Preview
+    $example = New-Item -ItemType Directory -Path (Join-Path $dir 'example')
+    Copy-Item "$PSScriptRoot/../../SDL3-CS.Tests/ChannelFixture.cs" $example
+    & $surface -ManifestPath $path -SDLChannel Preview -SourceRoot $example
     Test-Selection
     $data.preview.occupied = @(@{
         id = 'sdl3-cs'

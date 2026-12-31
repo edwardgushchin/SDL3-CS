@@ -48,7 +48,15 @@ public static void StableMethod() {}
 #endif
 '@ | Set-Content -LiteralPath $file
     & $validator -SourceRoot $source -ManifestPath $manifest
-    & $validator -SourceRoot $source -ManifestPath $manifest -SDLChannel Preview
+    try {
+        & $validator -SourceRoot $source -SDLChannel Preview *> $null
+        throw 'Preview without a reservation was accepted.'
+    }
+    catch {
+        if ($_.Exception.Message -notmatch 'No Preview release') {
+            throw
+        }
+    }
     '/// <since>This function is available since SDL 3.6.0.</since>' | Add-Content -LiteralPath $file
     Assert-Rejected 'Stable API boundary violation'
     $docs = Join-Path $PSScriptRoot 'Test-PublicWrapperXmlDocs.ps1'

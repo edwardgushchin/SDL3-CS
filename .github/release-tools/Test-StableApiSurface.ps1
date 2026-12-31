@@ -11,10 +11,15 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$manifest = Get-Content -LiteralPath $ManifestPath -Raw | ConvertFrom-Json
+. "$PSScriptRoot/Release.Common.ps1"
+$manifest = Get-ReleaseManifest -ManifestPath $ManifestPath -SDLChannel $SDLChannel
 $versions = @{}
 foreach ($component in $manifest.components) {
     $versions[$component.id] = [version] $component.nativeVersion
+}
+if ($SDLChannel -eq 'Preview') {
+    # Upstream documents Preview additions with the next stable version.
+    $nextStable = [version]::new($versions.SDL.Major, $versions.SDL.Minor + 1, 0)
 }
 if (-not (Test-Path -LiteralPath $SourceRoot -PathType Container)) {
     throw "Wrapper source root not found: $SourceRoot"
@@ -32,8 +37,7 @@ $failures = @(
                 if (-not $versions.ContainsKey($component)) {
                     throw "Unknown since component $component in $($file.FullName)."
                 }
-                # Preview headers document new SDL APIs with the next stable version.
-                if ($SDLChannel -eq 'Preview' -and $component -eq 'SDL' -and $required -eq [version]'3.6.0') {
+                if ($SDLChannel -eq 'Preview' -and $component -eq 'SDL' -and $required -eq $nextStable) {
                     continue
                 }
                 if ($required -gt $versions[$component]) {
