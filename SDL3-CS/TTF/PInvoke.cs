@@ -741,8 +741,8 @@ public static partial class TTF
 
     [ExcludeFromCodeCoverage]
     [LibraryImport(FontLibrary, EntryPoint = "TTF_GetFontWeight"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    private static partial int TTF_GetFontWeight(in IntPtr font);
-    private delegate int GetFontWeightNativeDelegate(in IntPtr font);
+    private static partial int TTF_GetFontWeight(IntPtr font);
+    private delegate int GetFontWeightNativeDelegate(IntPtr font);
     private static GetFontWeightNativeDelegate GetFontWeightNativeFunction = TTF_GetFontWeight;
 
     /// <code>extern SDL_DECLSPEC int SDLCALL TTF_GetFontWeight(const TTF_Font *font);</code>
@@ -756,7 +756,7 @@ public static partial class TTF
     /// <since>This function is available since SDL_ttf 3.2.2.</since>
     public static int GetFontWeight(in IntPtr font)
     {
-        return GetFontWeightNativeFunction(in font);
+        return GetFontWeightNativeFunction(font);
     }
 
 
@@ -1128,9 +1128,7 @@ public static partial class TTF
 
     [ExcludeFromCodeCoverage]
     [LibraryImport(FontLibrary, EntryPoint = "TTF_TagToString"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    private static partial void TTF_TagToString(uint tag, [MarshalAs(UnmanagedType.LPUTF8Str)] out string @string, UIntPtr size);
-    private delegate void TagToStringNativeDelegate(uint tag, out string @string, UIntPtr size);
-    private static TagToStringNativeDelegate TagToStringNativeFunction = TTF_TagToString;
+    private static partial void TTF_TagToString(uint tag, IntPtr buffer, UIntPtr size);
 
     /// <code>extern SDL_DECLSPEC void SDLCALL TTF_TagToString(Uint32 tag, char *string, size_t size);</code>
     /// <summary>
@@ -1144,9 +1142,12 @@ public static partial class TTF
     /// <threadsafety>It is safe to call this function from any thread.</threadsafety>
     /// <since>This function is available since SDL_ttf 3.0.0.</since>
     /// <seealso cref="StringToTag"/>
-    public static void TagToString(uint tag, [MarshalAs(UnmanagedType.LPUTF8Str)] out string @string, UIntPtr size)
+    public static unsafe void TagToString(uint tag, out string @string, UIntPtr size)
     {
-        TagToStringNativeFunction(tag, out @string, size);
+        // SDL_ttf only writes a terminator when size exceeds four.
+        byte* buffer = stackalloc byte[5] { 0, 0, 0, 0, 0 };
+        TTF_TagToString(tag, (IntPtr)buffer, nuint.Min(size, 5));
+        @string = Marshal.PtrToStringUTF8((IntPtr)buffer)!;
     }
 
 
@@ -1606,8 +1607,8 @@ public static partial class TTF
     [ExcludeFromCodeCoverage]
     [LibraryImport(FontLibrary, EntryPoint = "TTF_MeasureString"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     [return: MarshalAs(UnmanagedType.I1)]
-    private static partial bool TTF_MeasureString(IntPtr font, [MarshalAs(UnmanagedType.LPUTF8Str)] string text, UIntPtr length, int maxWidth, out int measuredWidth, out ulong measuredLength);
-    private delegate bool MeasureStringNativeDelegate(IntPtr font, string text, UIntPtr length, int maxWidth, out int measuredWidth, out ulong measuredLength);
+    private static partial bool TTF_MeasureString(IntPtr font, [MarshalAs(UnmanagedType.LPUTF8Str)] string text, UIntPtr length, int maxWidth, out int measuredWidth, out UIntPtr measuredLength);
+    private delegate bool MeasureStringNativeDelegate(IntPtr font, string text, UIntPtr length, int maxWidth, out int measuredWidth, out UIntPtr measuredLength);
     private static MeasureStringNativeDelegate MeasureStringNativeFunction = TTF_MeasureString;
 
     /// <code>extern SDL_DECLSPEC bool SDLCALL TTF_MeasureString(TTF_Font *font, const char *text, size_t length, int max_width, int *measured_width, size_t *measured_length);</code>
@@ -1634,7 +1635,9 @@ public static partial class TTF
     /// <since>This function is available since SDL_ttf 3.0.0.</since>
     public static bool MeasureString(IntPtr font, [MarshalAs(UnmanagedType.LPUTF8Str)] string text, UIntPtr length, int maxWidth, out int measuredWidth, out ulong measuredLength)
     {
-        return MeasureStringNativeFunction(font, text, length, maxWidth, out measuredWidth, out measuredLength);
+        bool result = MeasureStringNativeFunction(font, text, length, maxWidth, out measuredWidth, out UIntPtr bytes);
+        measuredLength = bytes;
+        return result;
     }
 
     #region RenderTextSolid
@@ -2139,8 +2142,8 @@ public static partial class TTF
 
     [ExcludeFromCodeCoverage]
     [LibraryImport(FontLibrary, EntryPoint = "TTF_RenderGlyph_Blended"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    private static partial IntPtr TTF_RenderGlyphBlended(IntPtr font, ulong ch, SDL.Color fg);
-    private delegate IntPtr RenderGlyphBlendedNativeDelegate(IntPtr font, ulong ch, SDL.Color fg);
+    private static partial IntPtr TTF_RenderGlyphBlended(IntPtr font, uint ch, SDL.Color fg);
+    private delegate IntPtr RenderGlyphBlendedNativeDelegate(IntPtr font, uint ch, SDL.Color fg);
     private static RenderGlyphBlendedNativeDelegate RenderGlyphBlendedNativeFunction = TTF_RenderGlyphBlended;
 
     /// <code>extern SDL_DECLSPEC SDL_Surface * SDLCALL TTF_RenderGlyph_Blended(TTF_Font *font, Uint32 ch, SDL_Color fg);</code>
@@ -2164,9 +2167,10 @@ public static partial class TTF
     /// <seealso cref="RenderGlyphLCD"/>
     /// <seealso cref="RenderGlyphShaded"/>
     /// <seealso cref="RenderGlyphSolid"/>
+    /// <exception cref="OverflowException"><paramref name="ch"/> exceeds <see cref="uint.MaxValue"/>.</exception>
     public static IntPtr RenderGlyphBlended(IntPtr font, ulong ch, SDL.Color fg)
     {
-        return RenderGlyphBlendedNativeFunction(font, ch, fg);
+        return RenderGlyphBlendedNativeFunction(font, checked((uint)ch), fg);
     }
 
 
