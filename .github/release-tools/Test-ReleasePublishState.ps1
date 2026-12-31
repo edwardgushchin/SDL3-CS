@@ -10,7 +10,9 @@ param(
     [switch] $SkipExternalStateCheck,
     [switch] $AllowExistingGitHubRelease,
     [switch] $AllowExistingNuGetPackages,
-    [switch] $ManagedOnly
+    [switch] $ManagedOnly,
+    [ValidateSet('Stable', 'Preview')]
+    [string] $SDLChannel = 'Stable'
 )
 
 . (Join-Path $PSScriptRoot 'Release.Common.ps1')
@@ -140,7 +142,7 @@ function Test-NuGetPackageExists {
     }
 }
 
-$manifest = Get-ReleaseManifest -ManifestPath $ManifestPath
+$manifest = Get-ReleaseManifest -ManifestPath $ManifestPath -SDLChannel $SDLChannel -ValidatePins
 if ($PackageRevision -lt 0) {
     $PackageRevision = [int] $manifest.versioning.packageRevisionDefault
 }
@@ -149,7 +151,7 @@ if (-not $PackageDir) {
 }
 $PackageDir = Resolve-ReleasePath $PackageDir
 
-& (Join-Path $PSScriptRoot 'Test-PackageVersioning.ps1') -PackageRevision $PackageRevision -ManifestPath $ManifestPath
+& (Join-Path $PSScriptRoot 'Test-PackageVersioning.ps1') -PackageRevision $PackageRevision -ManifestPath $ManifestPath -SDLChannel $SDLChannel
 
 $errors = New-Object System.Collections.Generic.List[string]
 $rows = New-Object System.Collections.Generic.List[object]

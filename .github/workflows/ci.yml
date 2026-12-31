@@ -43,6 +43,10 @@ jobs:
         shell: pwsh
         run: ./.github/release-tools/Test-TargetFrameworks.Tests.ps1
 
+      - name: Check Stable and Preview package reservations
+        shell: pwsh
+        run: ./.github/release-tools/Test-PreviewVersions.Tests.ps1
+
       - name: Restore managed projects
         shell: pwsh
         run: |

@@ -150,7 +150,10 @@ function Remove-ReleaseGeneratedDirectory {
 
 function Get-ReleaseManifest {
     param(
-        [string] $ManifestPath = (Join-Path $PSScriptRoot 'release-manifest.json')
+        [string] $ManifestPath = (Join-Path $PSScriptRoot 'release-manifest.json'),
+        [ValidateSet('Stable', 'Preview')]
+        [string] $SDLChannel = 'Stable',
+        [switch] $ValidatePins
     )
 
     $resolved = Resolve-ReleasePath $ManifestPath
@@ -158,7 +161,175 @@ function Get-ReleaseManifest {
         throw "Release manifest not found: $resolved"
     }
 
-    return Get-Content -LiteralPath $resolved -Raw -Encoding UTF8 | ConvertFrom-Json -Depth 64
+    $manifest = Get-Content -LiteralPath $resolved -Raw -Encoding UTF8 | ConvertFrom-Json -Depth 64
+    if ($manifest.PSObject.Properties['stableSdlVersion']) {
+        throw 'stableSdlVersion is reserved for the resolved Preview manifest.'
+    }
+    if (!$ValidatePins -and $SDLChannel -eq 'Stable') {
+        return $manifest
+    }
+
+    $requiredComponentBaselines = [ordered]@{
+        SDL = @{
+            sourceRef = '4efb4a0d95e8187a77f2574d197e6843e483c5bf'
+            nativeVersion = '3.4.22'
+        }
+        SDL_image = @{
+            sourceRef = '9c8724d8d375b5576571ab1da7dd4ae384406308'
+            nativeVersion = '3.4.10'
+        }
+        SDL_mixer = @{
+            sourceRef = '53390b72d605efddbd7385e6fcfcef592e9d82c0'
+            nativeVersion = '3.2.6'
+        }
+        SDL_ttf = @{
+            sourceRef = 'a1ce3670aec736ecbf0936c43f2f0cc53aa61e5b'
+            nativeVersion = '3.2.2'
+        }
+        SDL_net = @{
+            sourceRef = '1a84a2a6b9663572f77e2eb5348d42845bac0053'
+            nativeVersion = '3.2.0'
+        }
+        SDL_shadercross = @{
+            sourceRef = '45ffcfb83004651755c816c196666d0d7456ee63'
+            nativeVersion = '3.0.0'
+        }
+    }
+    if ($manifest.components.Count -ne $requiredComponentBaselines.Count) {
+        throw 'Unexpected set of native components.'
+    }
+    foreach ($required in $requiredComponentBaselines.GetEnumerator()) {
+        $component = Get-ReleaseComponent -Manifest $manifest -Component $required.Key
+        if ($component.sourceRef -isnot [string] -or $component.sourceRef -ne $required.Value.sourceRef -or
+            $component.nativeVersion -cne $required.Value.nativeVersion) {
+            throw "Invalid Stable SHA or version for $($required.Key)."
+        }
+        if ($component.PSObject.Properties['sourceTag'] -and $component.sourceTag -cne "release-$($component.nativeVersion)") {
+            throw "Invalid Stable tag for $($required.Key)."
+        }
+    }
+    $sdl = Get-ReleaseComponent -Manifest $manifest -Component SDL
+    if ($sdl.sourceTag -cne "release-$($sdl.nativeVersion)") {
+        throw 'Invalid Stable SDL tag.'
+    }
+    if ($SDLChannel -eq 'Preview') {
+        Set-ReleasePreview -Manifest $manifest -SDL $sdl
+    }
+    return $manifest
+}
+
+function Set-ReleasePreview {
+    param($Manifest, $SDL)
+
+    $preview = $Manifest.preview
+    if ($preview.releases -isnot [array] -or !$preview.releases.Count) {
+        throw 'No Preview release reserved.'
+    }
+
+    # Start above all recorded Stable revisions for this native version.
+    $highest = @{}
+    $packages = @{}
+    foreach ($override in $Manifest.versioning.componentPackageRevisionOverrides.PSObject.Properties) {
+        foreach ($item in $override.Value.PSObject.Properties) {
+            if ($item.Value -isnot [long] -or $item.Value -lt 0 -or $item.Value -gt [int]::MaxValue) {
+                throw "Invalid Stable revision for $($item.Name)."
+            }
+            $highest[$item.Name] = [Math]::Max([long]$highest[$item.Name], $item.Value)
+        }
+    }
+
+    foreach ($row in Get-ReleasePackageVersions -Manifest $Manifest -PackageRevision 0) {
+        $packages.Add($row.Id, $row)
+        if (!$highest.ContainsKey($row.VersionComponent)) {
+            $highest[$row.VersionComponent] = $row.PackageRevision
+        }
+    }
+
+    if ($preview.occupied -isnot [array]) {
+        throw 'Expected an array of occupied package identities.'
+    }
+    $occupied = @{}
+    $occupiedRevisions = @{}
+    foreach ($item in $preview.occupied) {
+        $row = $packages[$item.id]
+        if (!$row -or $item.id -isnot [string] -or $item.version -isnot [string] -or
+            $item.version -cnotmatch '\A[0-9]+(?:\.[0-9]+){2,3}(?:-[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?\z') {
+            throw 'Invalid occupied package identity.'
+        }
+        $version = Get-ReleaseNormalizedNuGetVersion -PackageVersion $item.version
+        $occupied.Add("$($item.id)/$version", $true)
+        $core = [version]($version.Split('-')[0])
+        if ($core.ToString(3) -eq $row.NativeVersion) {
+            $occupiedRevisions["$($row.VersionComponent)/$($core.Revision)"] = $true
+        }
+    }
+
+    $byTag = @{}
+    foreach ($entry in $preview.releases) {
+        if ($entry.tag -isnot [string] -or $entry.tag -cnotmatch '\Apreview-(3\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))\z' -or
+            [version]$Matches[1] -lt [version]'3.5.2') {
+            throw 'Invalid Preview SDL tag.'
+        }
+        $native = $Matches[1]
+        $pin = $preview.pins.PSObject.Properties[$entry.tag]
+        if (!$pin -or $pin.Name -cne $entry.tag -or $pin.Value -isnot [string] -or
+            $entry.sourceRef -isnot [string] -or $entry.sourceRef -notmatch '\A[0-9a-f]{40}\z' -or
+            $entry.sourceRef -eq ('0' * 40) -or $entry.sourceRef -ne $pin.Value) {
+            throw "Invalid SHA for $($entry.tag)."
+        }
+        $previous = $byTag[$entry.tag]
+        $number = 1
+        if ($previous) {
+            $number = $previous.number + 1
+        }
+        if ($entry.number -isnot [long] -or $entry.number -ne $number) {
+            throw "Expected Preview number $number for $($entry.tag)."
+        }
+        if (@($entry.PSObject.Properties.Name).Count -ne 4) {
+            throw 'Unexpected Preview fields. Use one revision per component.'
+        }
+        if (@($entry.revisions.PSObject.Properties).Count -ne $Manifest.components.Count - 1) {
+            throw 'Expected one revision per add-on.'
+        }
+        foreach ($component in $Manifest.components) {
+            $id = $component.id
+            if ($id -eq 'SDL') {
+                continue
+            }
+            if ($previous) {
+                $expected = $previous.revisions.$id
+            }
+            else {
+                # Replay reservations in order. Later occupied revisions do not move earlier ones.
+                $expected = $highest[$id] + 1
+                while ($occupiedRevisions.ContainsKey("$id/$expected")) {
+                    $expected++
+                }
+            }
+            $revision = $entry.revisions.PSObject.Properties[$id]
+            if (!$revision -or $revision.Value -isnot [long] -or $revision.Value -ne $expected -or $expected -gt [int]::MaxValue) {
+                throw "Expected $id revision $expected for $($entry.tag)."
+            }
+            if (!$previous) {
+                $highest[$id] = $expected
+            }
+        }
+        foreach ($row in $packages.Values) {
+            if ($row.VersionComponent -eq 'SDL' -and $occupied.ContainsKey("$($row.Id)/$native-preview.$number")) {
+                throw "Occupied Preview version for $($row.Id)."
+            }
+        }
+        $byTag[$entry.tag] = $entry
+    }
+
+    $Manifest | Add-Member -NotePropertyName stableSdlVersion -NotePropertyValue $SDL.nativeVersion
+    $SDL.nativeVersion = $native
+    $SDL.sourceTag = $entry.tag
+    $SDL.sourceRef = $entry.sourceRef
+    if (@($SDL.cmakeArgs -match '^-DSDL_REVISION=').Count -ne 1) {
+        throw 'Expected a single SDL revision argument.'
+    }
+    $SDL.cmakeArgs = @($SDL.cmakeArgs -replace '^-DSDL_REVISION=.*$', "-DSDL_REVISION=SDL-$native-$($entry.tag)")
 }
 
 function Get-ReleaseComponent {
@@ -310,6 +481,13 @@ function Get-ReleaseNormalizedNuGetVersion {
     }
 
     $parts = @($version.Split('.'))
+    for ($i = 0; $i -lt $parts.Count; $i++) {
+        if ($parts[$i] -notmatch '\A[0-9]+\z') {
+            throw "Invalid NuGet version: $PackageVersion"
+        }
+        $parts[$i] = ([int]$parts[$i]).ToString()
+    }
+    $version = $parts -join '.'
     if ($parts.Count -eq 4 -and $parts[3] -eq '0') {
         $version = "$($parts[0]).$($parts[1]).$($parts[2])"
     }
@@ -562,6 +740,21 @@ function Get-ReleasePackageVersions {
         }
     }
 
+    if ($Manifest.PSObject.Properties['stableSdlVersion']) {
+        if ($PackageRevision -ne 0) {
+            throw 'Preview uses reserved revisions. PackageRevision must be zero.'
+        }
+        $entry = $Manifest.preview.releases[-1]
+        foreach ($row in $rows) {
+            $row.PackageRevision = 0
+            $row.PackageVersion = $row.NativeVersion
+            if ($row.VersionComponent -ne 'SDL') {
+                $row.PackageRevision = $entry.revisions.($row.VersionComponent)
+                $row.PackageVersion += ".$($row.PackageRevision)"
+            }
+            $row.PackageVersion += "-preview.$($entry.number)"
+        }
+    }
     return $rows
 }
 
