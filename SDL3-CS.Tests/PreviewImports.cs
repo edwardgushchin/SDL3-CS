@@ -112,7 +112,7 @@ internal static unsafe partial class PreviewImports
             TestAssert.Equal(IntPtr.Zero, Api.LoadJPG("missing-preview.jpg"), "Missing JPEG");
             TestAssert.Equal(Api.Props.JoystickContainerIDString, Api.Props.GamepadContainerIDString, "Gamepad container");
             TestAssert.Equal(Api.Props.JoystickSystemGuideButtonBoolean, Api.Props.GamepadSystemGuideButtonBoolean, "Guide button");
-            TestAssert.Equal(0u, Api.ShowNotification(null, "test", IntPtr.Zero, null, 0), "Missing title");
+            TestAssert.Equal(0u, Api.ShowNotification(null!, "test", IntPtr.Zero, null, 0), "Missing title");
             TestAssert.Equal(0u, Api.ShowNotificationWithProperties(0), "Missing notification properties");
             TestAssert.Equal(true, Api.TryLockJoysticks(), "Joystick lock");
             Api.UnlockJoysticks();
@@ -180,9 +180,17 @@ internal static unsafe partial class PreviewImports
         var surface = Api.CreateSurface(32, 32, format);
         try
         {
+            var alternate = Api.CreateSurface(16, 24, format);
             var renderer = Api.CreateSoftwareRenderer(surface);
             try
             {
+                TestAssert.Equal(true, Api.SetSoftwareRendererSurface(renderer, alternate), "Switch surface");
+                TestAssert.Equal(true, Api.GetRenderOutputSize(renderer, out var w, out var h), "Read alternate size");
+                TestAssert.Equal((16, 24), (w, h), "Alternate surface dimensions");
+                TestAssert.Equal(true, Api.SetSoftwareRendererSurface(renderer, surface), "Restore surface");
+                TestAssert.Equal(true, Api.GetRenderOutputSize(renderer, out w, out h), "Read restored size");
+                TestAssert.Equal((32, 32), (w, h), "Original surface dimensions");
+
                 float initial;
                 float current;
                 TestAssert.Equal(true, Api.GetRenderHDRHeadroom(renderer, &initial), "Read default HDR");
@@ -217,6 +225,7 @@ internal static unsafe partial class PreviewImports
             finally
             {
                 Api.DestroyRenderer(renderer);
+                Api.DestroySurface(alternate);
             }
         }
         finally

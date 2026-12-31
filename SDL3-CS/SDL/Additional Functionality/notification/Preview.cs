@@ -92,7 +92,7 @@ public static partial class SDL
     [LibraryImport(SDLLibrary, EntryPoint = "SDL_ShowNotification", StringMarshalling = StringMarshalling.Utf8)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static unsafe partial uint ShowNotification(
-        string? title,
+        string title,
         string? message,
         IntPtr image,
         NotificationAction* actions,

@@ -28,6 +28,8 @@ load it during that interval. Both Stable builds must expose the same API.
 
 ### SDL 3.5.2 bindings
 
+`ShowNotification` requires a non-null title and accepts a null message.
+
 Preview replaces `JoystickThread` with `JoystickAsync` and omits
 `JoystickRawinput`, `JoystickRawinputCorrelateXInput`, `JoystickWGI` and
 `OpenVRLibrary`. Stable retains all five legacy hints.

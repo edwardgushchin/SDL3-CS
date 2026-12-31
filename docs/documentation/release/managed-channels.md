@@ -30,7 +30,8 @@ under `SDL3-CS/SDL`. The matching file under `SDL3-CS.Tests/SDL` checks
 the entry point, calling convention and parameter types against the loaded
 Windows x64 DLL. The channel test runs these checks for all 75 new exports.
 
-Use `SDL.ShowNotification` from an unsafe context. Pass a null actions
+Call `SDL.ShowNotification` from an unsafe context with a non-null title.
+The message can be null. Pass a null actions
 pointer and count zero for a notification without buttons. A missing title
 returns zero. Read `SDL.GetError()` for the reason. The action array uses
 128-byte elements. Keep its UTF-8 strings alive through the call.
