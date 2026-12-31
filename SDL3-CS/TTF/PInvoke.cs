@@ -753,8 +753,8 @@ public static partial class TTF
     /// <returns>the font's current weight.</returns>
     /// <threadsafety>This function should be called on the thread that created the
     /// font.</threadsafety>
-    /// <since>This function is available since SDL_ttf 3.4.0.</since>
-    /// <remarks>SDL_ttf 3.2.2 already exports this function and lists it in CHANGES.txt.</remarks>
+    /// <since>This function is available since SDL_ttf 3.2.2.</since>
+    /// <remarks>The header lists SDL_ttf 3.4.0, but SDL_ttf 3.2.2 exports this function and lists it in CHANGES.txt.</remarks>
     public static int GetFontWeight(in IntPtr font)
     {
         return GetFontWeightNativeFunction(font);
