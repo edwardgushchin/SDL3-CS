@@ -50,3 +50,8 @@ It does not verify binary contents or upstream availability.
 ```powershell
 pwsh -NoProfile -File .github/release-tools/Test-PreviewVersions.Tests.ps1
 ```
+
+The Android consumer generates its runtime check from `SDL_net.nativeVersion`
+in the selected manifest. For example, `3.2.0` becomes `3002000` using
+`major * 1000000 + minor * 1000 + patch`. The activity reports
+`SDL3CS_RUNTIME_FAILED` if the loaded library returns another value.
