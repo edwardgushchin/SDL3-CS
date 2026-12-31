@@ -1,0 +1,103 @@
+# Build the managed wrapper by channel
+
+The [channel specification](../../specifications/release/release-channels.md)
+defines the public API boundary. Run these commands from the repository root.
+Stable uses the existing output paths. Only Preview defines `SDL_PREVIEW`
+in the wrapper and tests and places outputs under `bin/Preview` and
+`obj/Preview`, including generated XML. The Prerelease configuration alone
+keeps the Stable API. An unknown channel fails with
+`SDLChannel must be Stable or Preview.`
+
+```powershell
+dotnet build SDL3-CS/SDL3-CS.csproj -c Release
+dotnet build SDL3-CS/SDL3-CS.csproj -c Release -p:SDLChannel=Preview
+dotnet build SDL3-CS/SDL3-CS.csproj -c Release
+```
+
+The [reservation tests](../../../.github/release-tools/Test-PreviewVersions.Tests.ps1)
+compare the Preview build version with the wrapper package selected by
+`Get-ReleaseManifest` from the first test reservation. They check the wrapper
+and notification fixture against those headers' version numbers. The API check
+rejects an empty Preview history. Building the wrapper locally requires no
+reservation and does not change the [release manifest](../../../.github/release-tools/release-manifest.json).
+
+## Verify the NuGet README
+
+Stable packs the [root package guide](../../../README-nuget.md). Preview packs
+[its own guide](../../../SDL3-CS/Preview/README-nuget.md) under the same
+`README-nuget.md` entry. When changing a reservation, update the heading,
+family versions, installation commands and release link together.
+
+The reservation tests run `Pack-NuGet.ps1 -ManagedOnly` for Stable, Preview
+and the default channel in one checkout. Each pack runs the package content
+validator. The tests also read the archived guide and compare its versions
+with the resolved manifest. These local checks never publish a package.
+
+## Check both runtimes on Windows x64
+
+Use PowerShell 7.3+, the repository SDK and the .NET 8 runtime.
+The [managed channel test](../../../.github/release-tools/Test-ManagedChannels.ps1)
+downloads the official SDL 3.5.2 Windows archive, verifies its SHA-256 and
+extracts the core DLL only into the Preview test directory. Both channels
+use the tracked add-ons. The Stable runtime comes from the tracked packages.
+Run the test executable from its output directory so Windows finds codec DLLs.
+
+```powershell
+./.github/release-tools/Test-PreviewVersions.Tests.ps1
+dotnet build SDL3-CS.Tests -c Release -p:GeneratePackageOnBuild=false
+./.github/release-tools/Restore-ManagedReleaseTestRuntime.ps1 -UseTrackedPayload -NativePackageRevision 0
+./.github/release-tools/Test-ReleaseChannels.Tests.ps1
+./.github/release-tools/Test-ManagedChannels.ps1
+```
+
+The test compares the loaded SDL version with the wrapper version, checks
+a conditional method and constant in the test assembly, and reads the generated
+XML for the original SDL 3.6.0 availability text. The fixture exports no API
+from SDL3-CS. The final Stable build must preserve the hashes of the wrapper,
+its XML, the native core and the tracked Android bridge.
+
+The Android project selects its local `SDL3Bridge.jar` for Stable and
+`artifacts/Preview/Android/SDL3Bridge.jar` for Preview. MSBuild checks the
+selected path without building an Android package. Supply a separately built
+and verified bridge for Preview packaging. The upstream AAR's `classes.jar`
+lacks the project metadata required by the bridge validator.
+
+## Check a full release
+
+The [workflow](../../../.github/workflows/release-native-packages.yml) defaults
+to Stable. For Preview select `sdl_channel=Preview` or set `$env:SDLChannel`
+to `Preview` before using `Invoke-GitHubReleaseWorkflow.ps1`. Clear the
+variable after the check. Use `main`, the verified 40-digit `expected_sha`
+(`-ExpectedSha`), revision zero and an empty RID filter. Leave both publication
+switches off for validation. Managed-only and selective repacks use Stable.
+
+The workflow exports `SDLChannel` to PowerShell and MSBuild. Reserve the
+deterministic bridge SHA-256 in the last Preview release entry as
+`androidBridgeJarSha256`. Assembly validates the generated JAR and includes
+it in the archive for the production check. Each bundle and receipt records
+the checkout SHA, channel, run ID, package versions and SHA-256 of the UTF-8
+manifest with LF endings. Apple and Android consumers check the assembly job's
+package digest. Production checks the archive before extraction and rechecks
+the package digest and receipts. The Wiki must match the channel, managed
+version and candidate commit.
+
+For an approved Preview publication enable both targets in the same run.
+After a failed NuGet push, rerun the failed job with the original artifacts.
+The publisher reuses a matching prerelease draft only after checking its target
+and every asset digest. It skips only verified packages. For a signed download
+it verifies the signature and compares every original entry, including the
+nuspec. An existing tag, incomplete draft or conflicting package stops the run.
+Investigate before retrying. Never replace a published version.
+
+For a Stable selective repack, compare the resolved source and target package
+versions. Release revisions can map to different component revisions. The
+libwebp check evaluates the shared MSBuild items for all six Image projects
+and verifies the license text in the selected repacks.
+
+Run the offline workflow and publication checks from the repository root.
+
+```powershell
+pwsh -NoProfile -File .github/release-tools/Test-ReleaseWorkflow.Tests.ps1
+pwsh -NoProfile -File .github/release-tools/Test-NativePackageRepack.Tests.ps1
+pwsh -NoProfile -File .github/release-tools/Test-PreviewVersions.Tests.ps1
+```

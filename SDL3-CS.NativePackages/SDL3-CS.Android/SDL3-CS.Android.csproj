@@ -42,7 +42,10 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <AndroidLibrary Include="SDL3Bridge.jar" />
+        <!-- Discard the SDK glob before selecting exactly one bridge. -->
+        <AndroidLibrary Remove="SDL3Bridge.jar" />
+        <AndroidLibrary Include="SDL3Bridge.jar" Condition="'$(SDLChannel)' == 'Stable'" />
+        <AndroidLibrary Include="../../artifacts/Preview/Android/SDL3Bridge.jar" Condition="'$(SDLChannel)' == 'Preview'" />
         <TransformFile Include="Transforms\Metadata.xml" />
     </ItemGroup>
 

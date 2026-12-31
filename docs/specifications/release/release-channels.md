@@ -45,6 +45,11 @@ platform revisions and dependencies that resolve outside that set. Test consumer
 and examples against the resolved versions, including a negative case with a
 Stable wrapper and Preview native package and the reverse.
 
+The managed NuGet package must identify its channel's wrapper and native
+package versions in `README-nuget.md`. Preview installation commands must
+select those prereleases explicitly. Packing Stable again without cleaning
+must restore the Stable guide.
+
 ## Schedule and retry
 
 The daily T-0002 scan discovers every published official `libsdl-org/SDL`
@@ -93,6 +98,13 @@ adapt changed ones to the stable ABI. Repeat the three-build sequence, consumer
 checks and release gates with fresh Stable artifacts. Never relabel a preview
 package or infer availability from a version number alone.
 
+## Check the managed API boundary
+
+Follow the [managed build guide](../../documentation/release/managed-channels.md).
+CI runs the channel and bundle probes and checks both Windows runtimes.
+Until the real binding lands, the compiled notification example belongs only
+to the test project.
+
 ## Run the first contract tests
 
 From the repository root with PowerShell 7.3+ and the repository SDK:
@@ -101,13 +113,11 @@ From the repository root with PowerShell 7.3+ and the repository SDK:
 pwsh -NoProfile -File .github/release-tools/Test-ReleaseChannels.Tests.ps1
 ```
 
-The [opt-in tests](../../../.github/release-tools/Test-ReleaseChannels.Tests.ps1)
-build net10.0, simulate an existing wrapper tag offline and pass synthetic bundle
-metadata to the bundle validator. On baseline `e6977221fa90fd25126486326a8f9a8f331016f7`,
-ordinary and explicit Stable builds pass, including the final default build.
-The publish check rejects the existing tag and matching bundles pass. Expect
-exit 1 for six unmet assertions: Preview selection, rejection of `Preview1` and
-`1e2`, and rejection of bundles differing by channel, candidate SHA or both.
-These probes stay outside mandatory CI until implemented. The consumer,
-scheduler, promotion and publication scenarios above require separate integration
-checks.
+The [channel tests](../../../.github/release-tools/Test-ReleaseChannels.Tests.ps1)
+build net10.0, reject an existing wrapper tag offline and check bundle identities.
+The [publication tests](../../../.github/release-tools/Test-PreviewPublication.Tests.ps1)
+run with the reservation fixtures. They must reject a different channel, SHA,
+manifest digest, package set or run, including after archive extraction.
+Preview must use the full matrix on the verified main commit even for validation.
+Publish both targets together. GitHub must mark the release as a prerelease
+and keep Latest unchanged. See the [release guide](../../documentation/release/managed-channels.md).

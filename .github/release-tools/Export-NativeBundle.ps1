@@ -156,6 +156,7 @@ try {
 
     $bundleManifest = [pscustomobject]@{
         SchemaVersion = 1
+        Identity = Get-ReleaseIdentity -ManifestPath $ManifestPath
         CreatedAtUtc = [DateTime]::UtcNow.ToString('o')
         RepositoryRoot = $repoRoot
         Components = $Components

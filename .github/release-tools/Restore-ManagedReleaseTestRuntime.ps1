@@ -7,6 +7,7 @@ param(
     [string] $Destination = 'SDL3-CS.Tests/bin/Release/net8.0',
     [string] $PackageCacheDir = 'artifacts/release/managed-test-runtime',
     [switch] $UseTrackedPayload,
+    [switch] $PreviewAddOnsOnly,
     [switch] $DryRun
 )
 
@@ -39,6 +40,16 @@ $packages = @(Get-ReleasePackageVersions -Manifest $manifest -PackageRevision $N
 $expectedComponentCount = @($manifest.components).Count
 if ($packages.Count -ne $expectedComponentCount) {
     throw "Expected $expectedComponentCount native package(s) for $Rid, got $($packages.Count)."
+}
+
+if ($PreviewAddOnsOnly) {
+    if (!$UseTrackedPayload -or $Rid -ne 'win-x64' -or $Destination -ne 'SDL3-CS.Tests/bin/Preview/Release/net8.0') {
+        throw 'Preview add-ons require the isolated Windows test destination and tracked payload.'
+    }
+    $packages = @($packages | Where-Object Id -ne 'SDL3-CS.Windows')
+    if ($packages.Count -ne $expectedComponentCount - 1) {
+        throw 'Expected exactly one Windows SDL core package.'
+    }
 }
 
 $destinationPath = Resolve-ReleasePath $Destination

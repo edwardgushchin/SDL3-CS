@@ -1,6 +1,7 @@
 #requires -Version 7.3
-# Opt-in contract probes. See docs/specifications/release/release-channels.md.
+param([switch] $BuildOnly)
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/Release.Common.ps1"
 $failed = @()
 $project = Join-Path $PSScriptRoot '../../SDL3-CS/SDL3-CS.csproj'
 
@@ -69,12 +70,13 @@ function New-TestBundle {
     }
     $metadata = @{
         SchemaVersion = 1
-        Channel = $Channel
-        CandidateSha = $Sha
+        Identity = Get-ReleaseIdentity
         Components = @('SDL')
         Rids = @($Rid)
         Files = $files
     }
+    $metadata.Identity.Channel = $Channel
+    $metadata.Identity.CandidateSha = $Sha
     $dir = New-Item -ItemType Directory -Path (Join-Path $temp "$Rid-$Channel-$Sha")
     $metadata | ConvertTo-Json -Depth 5 | Set-Content "$dir/bundle-manifest.json"
     [IO.Compression.ZipFile]::CreateFromDirectory($dir.FullName, "$dir.zip")
@@ -94,11 +96,18 @@ try {
             $failed += "build '$channel' expected $expected"
         }
     }
+    if ($BuildOnly) {
+        if ($failed.Count) {
+            throw "Channel selection failed: $($failed -join ', ')"
+        }
+        Write-Host 'Channel selection passed.'
+        return
+    }
     if (!(Test-RepeatedTag)) {
         $failed += 'existing tag'
     }
 
-    $sha = 'a' * 40
+    $sha = (Get-ReleaseIdentity).CandidateSha
     $first = New-TestBundle win-x64 Stable $sha
     foreach ($case in 'match', 'channel', 'sha', 'both') {
         $channel = 'Stable'

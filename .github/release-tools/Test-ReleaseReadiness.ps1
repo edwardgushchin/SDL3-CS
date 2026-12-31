@@ -52,7 +52,8 @@ $results = New-Object System.Collections.Generic.List[object]
 
 Invoke-ReadinessStep -Name 'Stable wrapper API boundary' -Script {
     & (Join-Path $PSScriptRoot 'Test-StableApiSurface.Tests.ps1')
-    & (Join-Path $PSScriptRoot 'Test-StableApiSurface.ps1') -ManifestPath $ManifestPath
+    $channel = if ($env:SDLChannel) { $env:SDLChannel } else { 'Stable' }
+    & (Join-Path $PSScriptRoot 'Test-StableApiSurface.ps1') -ManifestPath $ManifestPath -SDLChannel $channel
 }
 
 Invoke-ReadinessStep -Name 'Release manifest' -Script {

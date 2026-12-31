@@ -36,6 +36,70 @@ function Test-Selection {
     }
 }
 
+function Test-ManagedPackages {
+    $previous = $env:SDLChannel
+    try {
+        foreach ($channel in 'Stable', 'Preview', $null) {
+            $env:SDLChannel = $channel
+            $output = Join-Path $dir 'managed'
+            & "$PSScriptRoot/Pack-NuGet.ps1" -ManifestPath $path -OutputDir $output -ManagedOnly
+
+            $selected = Get-ReleaseManifest -ManifestPath $path
+            $rows = Get-ReleasePackageVersions -Manifest $selected -PackageRevision 0
+            $wrapper = $rows | Where-Object Id -eq 'SDL3-CS'
+            $package = Get-ReleaseNuGetPackagePath -PackageDir $output -Package $wrapper
+            $zip = [IO.Compression.ZipFile]::OpenRead($package)
+            try {
+                $nuspec = [xml]::new()
+                $stream = $zip.GetEntry('SDL3-CS.nuspec').Open()
+                try {
+                    $nuspec.Load($stream)
+                }
+                finally {
+                    $stream.Dispose()
+                }
+                if ($nuspec.package.metadata.readme -cne 'README-nuget.md') {
+                    throw "NuGet points to the wrong README in $package"
+                }
+                $reader = [IO.StreamReader]::new($zip.GetEntry('README-nuget.md').Open())
+                try {
+                    $text = $reader.ReadToEnd()
+                }
+                finally {
+                    $reader.Dispose()
+                }
+            }
+            finally {
+                $zip.Dispose()
+            }
+            if ($channel -eq 'Preview' -and !$text.Contains("/releases/tag/v$($wrapper.PackageVersion)")) {
+                throw "Wrong release link in $package"
+            }
+            foreach ($row in $rows) {
+                $family = $row.Id
+                if ($row.Kind -eq 'native') {
+                    $family = $row.Id.Replace(".$($row.NativePackagePlatform)", '.<Platform>')
+                }
+                $line = '| `{0}` | `{1}` |' -f $family, $row.PackageVersion
+                if (!$text.Contains($line)) {
+                    throw "Missing package version in $package for $line"
+                }
+                if ($channel -eq 'Preview' -and $row.Id -match '^SDL3-CS(\.Windows(\..+)?)?$' -and
+                    !$text.Contains("dotnet add package $($row.Id) --version $($row.PackageVersion)")) {
+                    throw "Missing Preview installation command for $($row.Id)"
+                }
+            }
+            if (($channel -eq 'Preview' -and $text.Contains('3.4.22.0')) -or
+                ($channel -ne 'Preview' -and $text.Contains('-preview.'))) {
+                throw "Found the other channel in $package"
+            }
+        }
+    }
+    finally {
+        $env:SDLChannel = $previous
+    }
+}
+
 function Test-PackageSet {
     param([string] $Core, [string] $Ttf)
 
@@ -58,6 +122,9 @@ function Test-PackageSet {
         New-Item -ItemType File -Path (Get-ReleaseNuGetPackagePath -PackageDir $dir -Package $row) -Force | Out-Null
     }
     Test-Selection
+    if ($Core -eq '3.5.2-preview.1' -and $Ttf -eq '3.2.2.17-preview.1') {
+        & "$PSScriptRoot/Test-PreviewPublication.Tests.ps1" -ManifestPath $path -PackageDir $dir
+    }
 }
 
 try {
@@ -96,7 +163,22 @@ try {
     }
     $data.preview.pins = @{ 'preview-3.5.2' = 'a' * 40 }
     $data.preview.releases = @($entry)
+    $data | ConvertTo-Json -Depth 64 | Set-Content $path
+    Test-ManagedPackages
     Test-PackageSet '3.5.2-preview.1' '3.2.2.17-preview.1'
+    $resolved = Get-ReleaseManifest -ManifestPath $path -SDLChannel Preview
+    $wrapper = Get-ReleasePackageVersions -Manifest $resolved -PackageRevision 0 |
+        Where-Object Id -eq 'SDL3-CS'
+    $project = Join-Path $PSScriptRoot '../../SDL3-CS/SDL3-CS.csproj'
+    $version = dotnet msbuild $project -p:SDLChannel=Preview -p:Configuration=Release -getProperty:PackageVersion
+    if ($LASTEXITCODE -ne 0 -or $version -cne $wrapper.PackageVersion) {
+        throw "Preview build version '$version' differs from the reservation '$($wrapper.PackageVersion)'."
+    }
+    $surface = Join-Path $PSScriptRoot 'Test-StableApiSurface.ps1'
+    & $surface -ManifestPath $path -SDLChannel Preview
+    $example = New-Item -ItemType Directory -Path (Join-Path $dir 'example')
+    Copy-Item "$PSScriptRoot/../../SDL3-CS.Tests/ChannelFixture.cs" $example
+    & $surface -ManifestPath $path -SDLChannel Preview -SourceRoot $example
     Test-Selection
     $data.preview.occupied = @(@{
         id = 'sdl3-cs'
