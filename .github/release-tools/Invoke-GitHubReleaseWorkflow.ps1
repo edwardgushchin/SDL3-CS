@@ -18,7 +18,11 @@ param(
 
 . (Join-Path $PSScriptRoot 'Release.Common.ps1')
 
-if (($PublishGitHub -or $PublishNuGet) -or $PSBoundParameters.ContainsKey('ExpectedSha')) {
+$channel = if ($env:SDLChannel) { $env:SDLChannel } else { 'Stable' }
+if ($channel -eq 'Preview' -and ($PublishGitHub.IsPresent -xor $PublishNuGet.IsPresent)) {
+    throw 'Preview publication requires both GitHub and NuGet.'
+}
+if ($channel -eq 'Preview' -or ($PublishGitHub -or $PublishNuGet) -or $PSBoundParameters.ContainsKey('ExpectedSha')) {
     if ($ExpectedSha -notmatch '\A[0-9a-fA-F]{40}\z') {
         throw 'Provide -ExpectedSha with the full verified main commit SHA (40 hexadecimal characters).'
     }
@@ -96,7 +100,7 @@ $currentBranch = Invoke-RepoGit -Arguments @('rev-parse', '--abbrev-ref', 'HEAD'
 if (-not $Branch) {
     $Branch = $currentBranch
 }
-if (($PublishGitHub -or $PublishNuGet) -and $Branch -cne 'main') {
+if (($channel -eq 'Preview' -or $PublishGitHub -or $PublishNuGet) -and $Branch -cne 'main') {
     throw 'Full native publication requires -Branch main.'
 }
 
@@ -159,6 +163,7 @@ if (-not $SkipRemoteStateCheck) {
 $args = @(
     'workflow', 'run', $workflowId,
     '--ref', $Branch,
+    '-f', "sdl_channel=$channel",
     '-f', "package_revision=$PackageRevision",
     '-f', "build_parallel_level=$BuildParallelLevel",
     '-f', "require_upstream_current=$($RequireUpstreamCurrent.IsPresent.ToString().ToLowerInvariant())",

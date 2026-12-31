@@ -130,6 +130,10 @@ if (-not $stateIsZip -and -not $stateIsDirectory) {
     throw "Release assembly state path was not found: $stateFile"
 }
 
+if ($stateIsDirectory -and $env:RELEASE_REVISION) {
+    Assert-ReleasePackageHash (Join-Path $stateFile 'artifacts/release/nuget')
+}
+
 $errors = New-Object System.Collections.Generic.List[string]
 $rows = New-Object System.Collections.Generic.List[object]
 $entries = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
@@ -252,6 +256,7 @@ try {
 
             $receiptArtifactEntries = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
             if ($receipt) {
+                Assert-ReleaseIdentity $receipt.Identity $ManifestPath
                 if (-not $receipt.PSObject.Properties.Name.Contains('SchemaVersion') -or [int] $receipt.SchemaVersion -lt 2) {
                     Add-StateError "Release assembly state receipt has unsupported schema for $componentId/$rid`: $receiptEntry"
                     $status = 'failed'

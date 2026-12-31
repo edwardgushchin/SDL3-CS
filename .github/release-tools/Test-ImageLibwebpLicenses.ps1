@@ -11,14 +11,11 @@ $licensePath = Join-Path $repoRoot $licenseRelativePath
 $projectRelativePaths = @(
     'SDL3-CS.NativePackages/SDL3-CS.Android.Image/SDL3-CS.Android.Image.csproj',
     'SDL3-CS.NativePackages/SDL3-CS.Linux.Image/SDL3-CS.Linux.Image.csproj',
-    'SDL3-CS.NativePackages/SDL3-CS.Windows.Image/SDL3-CS.Windows.Image.csproj'
-)
-$excludedProjectRelativePaths = @(
+    'SDL3-CS.NativePackages/SDL3-CS.Windows.Image/SDL3-CS.Windows.Image.csproj',
     'SDL3-CS.NativePackages/SDL3-CS.iOS.Image/SDL3-CS.iOS.Image.csproj',
     'SDL3-CS.NativePackages/SDL3-CS.MacOS.Image/SDL3-CS.MacOS.Image.csproj',
     'SDL3-CS.NativePackages/SDL3-CS.tvOS.Image/SDL3-CS.tvOS.Image.csproj'
 )
-$expectedInclude = '../ThirdPartyLicenses/libwebp/COPYING'
 $expectedPackagePath = 'licenses/libwebp'
 $expectedPackageEntry = 'licenses/libwebp/COPYING'
 $errors = New-Object System.Collections.Generic.List[string]
@@ -40,23 +37,17 @@ foreach ($relativeProjectPath in $projectRelativePaths) {
         continue
     }
 
-    $projectText = Get-Content -LiteralPath $projectPath -Raw -Encoding UTF8
-    $expectedItem = '<None Include="{0}" Pack="true" PackagePath="{1}" />' -f $expectedInclude, $expectedPackagePath
-    if (-not $projectText.Contains($expectedItem, [System.StringComparison]::Ordinal)) {
+    # Image projects import the license from NativePackageRidItems.targets.
+    $items = dotnet msbuild $projectPath -p:Configuration=Release -getItem:None
+    if ($LASTEXITCODE -ne 0) {
+        throw "Cannot evaluate package items for $relativeProjectPath."
+    }
+    $licenses = @(($items | ConvertFrom-Json).Items.None | Where-Object {
+        $_.FullPath -eq $licensePath -and $_.Pack -eq 'true' -and
+        $_.PackagePath.Replace('\', '/') -ceq $expectedPackagePath
+    })
+    if ($licenses.Count -ne 1) {
         $errors.Add("$relativeProjectPath must pack libwebp license as $expectedPackageEntry")
-    }
-}
-
-foreach ($relativeProjectPath in $excludedProjectRelativePaths) {
-    $projectPath = Join-Path $repoRoot $relativeProjectPath
-    if (-not (Test-Path -LiteralPath $projectPath -PathType Leaf)) {
-        $errors.Add("Missing excluded Image package project: $relativeProjectPath")
-        continue
-    }
-
-    $projectText = Get-Content -LiteralPath $projectPath -Raw -Encoding UTF8
-    if ($projectText.Contains($expectedInclude, [System.StringComparison]::Ordinal)) {
-        $errors.Add("$relativeProjectPath must not pack libwebp license while WebP is disabled")
     }
 }
 
