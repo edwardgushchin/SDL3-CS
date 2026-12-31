@@ -7,7 +7,10 @@ param(
     [string] $Scope = 'All',
     [ValidateSet('Debug', 'Release', 'Prerelease')]
     [string] $Configuration = 'Release',
-    [switch] $ValidateOnly
+    [switch] $ValidateOnly,
+    [ValidateSet('Stable', 'Preview')]
+    [string] $SDLChannel = 'Stable',
+    [switch] $UsePackages
 )
 
 function Get-NormalizedFullPath {
@@ -58,10 +61,35 @@ function Invoke-ExampleBuild {
     & dotnet build $ProjectPath `
         --configuration $BuildConfiguration `
         --nologo `
-        /p:GeneratePackageOnBuild=false
+        /p:GeneratePackageOnBuild=false `
+        /p:SDLChannel=$SDLChannel `
+        /p:SDL3CSExampleUseLocalWrapper=$(-not $UsePackages)
 
     if ($LASTEXITCODE -ne 0) {
         throw "Example project build failed with exit code $LASTEXITCODE`: $ProjectPath"
+    }
+    if ($UsePackages) {
+        $path = Join-Path (Split-Path $ProjectPath) 'obj/project.assets.json'
+        $assets = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -AsHashtable
+        $required = @('SDL3-CS')
+        if (Test-AndroidProject $ProjectPath) {
+            $required += 'SDL3-CS.Android'
+        }
+        foreach ($framework in $assets.project.frameworks.Values) {
+            foreach ($id in $required) {
+                if (!$framework.dependencies.Contains($id)) {
+                    throw "Missing direct package $id in $path"
+                }
+            }
+            foreach ($id in $framework.dependencies.Keys -like 'SDL3-CS*') {
+                $range = $framework.dependencies[$id].version
+                if ($range -notmatch '^\[([^,]+), \1\]$' -or
+                    $assets.libraries["$id/$($Matches[1])"].type -ne 'package' -or
+                    ($range -match '-preview\.') -ne ($SDLChannel -eq 'Preview')) {
+                    throw "Expected an exact $SDLChannel package for $id in $path, got $range"
+                }
+            }
+        }
     }
 }
 

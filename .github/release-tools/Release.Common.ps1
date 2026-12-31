@@ -148,11 +148,113 @@ function Remove-ReleaseGeneratedDirectory {
     }
 }
 
+function Assert-PublishedPackage {
+    param([string] $Original, [string] $Download)
+    if ((Get-FileHash -LiteralPath $Original).Hash -eq (Get-FileHash -LiteralPath $Download).Hash) {
+        return
+    }
+    # NuGet.org signs the archive. Only the verified signature may differ.
+    $remote = [IO.Compression.ZipFile]::OpenRead($Download)
+    try {
+        if (!$remote.GetEntry('.signature.p7s')) {
+            throw 'Published package hash mismatch.'
+        }
+        Invoke-ReleaseCommand -FilePath 'dotnet' -Arguments @('nuget', 'verify', $Download, '--all')
+        $local = [IO.Compression.ZipFile]::OpenRead($Original)
+        try {
+            if ($remote.Entries.Count -ne $local.Entries.Count + 1) {
+                throw 'Published package entry count mismatch.'
+            }
+            foreach ($entry in $local.Entries) {
+                $other = $remote.GetEntry($entry.FullName)
+                if (!$other -or $entry.Length -ne $other.Length) {
+                    throw "Published package entry mismatch for $($entry.FullName)."
+                }
+                $stream = $entry.Open()
+                try {
+                    $hash = (Get-FileHash -InputStream $stream).Hash
+                }
+                finally {
+                    $stream.Dispose()
+                }
+                $stream = $other.Open()
+                try {
+                    if ($hash -ne (Get-FileHash -InputStream $stream).Hash) {
+                        throw "Published package hash mismatch for $($entry.FullName)."
+                    }
+                }
+                finally {
+                    $stream.Dispose()
+                }
+            }
+        }
+        finally {
+            $local.Dispose()
+        }
+    }
+    finally {
+        $remote.Dispose()
+    }
+}
+
+function Get-ReleasePackageHash {
+    param([string] $PackageDir)
+    $files = @(Get-ChildItem -LiteralPath $PackageDir -Filter '*.nupkg' -File | Sort-Object Name)
+    if (!$files.Count) {
+        throw 'Empty release package set.'
+    }
+    $rows = foreach ($file in $files) {
+        "$($file.Name)=$((Get-FileHash -LiteralPath $file.FullName).Hash)"
+    }
+    $bytes = [Text.Encoding]::UTF8.GetBytes($rows -join ',')
+    return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes))
+}
+
+function Assert-ReleasePackageHash {
+    param([string] $PackageDir)
+    if ((Get-ReleasePackageHash $PackageDir) -cne $env:RELEASE_PACKAGE_HASH) {
+        throw 'Assembly package hash mismatch.'
+    }
+}
+
+function Get-ReleaseIdentity {
+    param([string] $ManifestPath = (Join-Path $PSScriptRoot 'release-manifest.json'))
+
+    $manifest = Get-ReleaseManifest -ManifestPath $ManifestPath
+    $revision = if ($env:RELEASE_REVISION) { [int]$env:RELEASE_REVISION } else { $manifest.versioning.packageRevisionDefault }
+    $packages = Get-ReleasePackageVersions -Manifest $manifest -PackageRevision $revision
+    $head = Invoke-ReleaseGitValue -RepositoryPath (Get-ReleaseRepoRoot) -Arguments @('rev-parse', 'HEAD')
+    if ($env:RELEASE_REVISION -and ($env:GITHUB_SHA -ne $head -or $env:GITHUB_RUN_ID -notmatch '\A[1-9][0-9]*\z')) {
+        throw 'Release checkout or run ID does not match the workflow.'
+    }
+    # Windows and Unix checkouts may use different line endings.
+    $content = (Get-Content -LiteralPath (Resolve-ReleasePath $ManifestPath) -Raw -Encoding utf8).Replace("`r`n", "`n")
+    $bytes = [Text.Encoding]::UTF8.GetBytes($content)
+    [pscustomobject]@{
+        Channel = if ($manifest.PSObject.Properties['stableSdlVersion']) { 'Preview' } else { 'Stable' }
+        CandidateSha = $head
+        RunId = if ($env:RELEASE_REVISION) { $env:GITHUB_RUN_ID } else { 'local' }
+        ManifestSha256 = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes))
+        Packages = ($packages | Sort-Object Id | ForEach-Object { "$($_.Id)=$($_.PackageVersion)" }) -join ','
+    }
+}
+
+function Assert-ReleaseIdentity {
+    param($Identity, [string] $ManifestPath)
+    $expected = Get-ReleaseIdentity -ManifestPath $ManifestPath
+    foreach ($field in $expected.PSObject.Properties.Name) {
+        if (!$Identity -or !$Identity.PSObject.Properties[$field] -or
+            $Identity.$field -isnot [string] -or $Identity.$field -cne $expected.$field) {
+            throw "Release identity mismatch for $field (channel, candidate SHA, manifest, run or packages)."
+        }
+    }
+}
+
 function Get-ReleaseManifest {
     param(
         [string] $ManifestPath = (Join-Path $PSScriptRoot 'release-manifest.json'),
         [ValidateSet('Stable', 'Preview')]
-        [string] $SDLChannel = 'Stable',
+        [string] $SDLChannel = $(if ($env:SDLChannel) { $env:SDLChannel } else { 'Stable' }),
         [switch] $ValidatePins
     )
 
@@ -322,6 +424,11 @@ function Set-ReleasePreview {
         $byTag[$entry.tag] = $entry
     }
 
+    $net = Get-ReleaseComponent -Manifest $Manifest -Component SDL_net
+    if ($preview.netRepository -isnot [string] -or $preview.netRepository -cne 'https://github.com/edwardgushchin/SDL_net') {
+        throw 'Expected the SDL_net fork for Preview.'
+    }
+    $net.repository = $preview.netRepository
     $Manifest | Add-Member -NotePropertyName stableSdlVersion -NotePropertyValue $SDL.nativeVersion
     $SDL.nativeVersion = $native
     $SDL.sourceTag = $entry.tag
@@ -1274,6 +1381,9 @@ function Invoke-ReleaseCommand {
     )
 
     $rendered = "$FilePath $($Arguments -join ' ')"
+    if ($env:NUGET_API_KEY) {
+        $rendered = $rendered.Replace($env:NUGET_API_KEY, '<NUGET_API_KEY>')
+    }
     if ($DryRun) {
         Write-Host "[dry-run] $rendered"
         return

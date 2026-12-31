@@ -87,7 +87,7 @@ if (-not $Components -or $Components.Count -eq 0) {
 }
 
 $appleRids = @($manifest.rids | Where-Object { $_.os -in @('ios', 'tvos') } | ForEach-Object { $_.rid })
-$nativePackages = @(Get-ReleasePackageVersions -Manifest $manifest -PackageRevision 1 | Where-Object {
+$nativePackages = @(Get-ReleasePackageVersions -Manifest $manifest -PackageRevision 0 | Where-Object {
     $_.Kind -eq 'native' -and $Components -contains $_.VersionComponent
 })
 $errors = New-Object System.Collections.Generic.List[string]

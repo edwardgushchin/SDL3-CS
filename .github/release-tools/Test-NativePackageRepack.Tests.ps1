@@ -163,18 +163,38 @@ $previousDir = Join-Path $tempRoot 'previous'
 $targetDir = Join-Path $tempRoot 'target'
 $versionOnlyDir = Join-Path $tempRoot 'version-only'
 New-Item -ItemType Directory -Force -Path $previousDir, $targetDir, $versionOnlyDir | Out-Null
-$previousPackage = Join-Path $previousDir 'SDL3-CS.Windows.Image.3.4.4.7.nupkg'
-$targetPackage = Join-Path $targetDir 'SDL3-CS.Windows.Image.3.4.4.8.nupkg'
-$versionOnlyPackage = Join-Path $versionOnlyDir 'SDL3-CS.Windows.Image.3.4.4.8.nupkg'
+$previousPackage = Join-Path $previousDir 'SDL3-CS.Windows.Image.3.4.10.8.nupkg'
+$targetPackage = Join-Path $targetDir 'SDL3-CS.Windows.Image.3.4.10.9.nupkg'
+$versionOnlyPackage = Join-Path $versionOnlyDir 'SDL3-CS.Windows.Image.3.4.10.9.nupkg'
 $crlfLicensePackage = Join-Path $targetDir 'crlf-license-fixture.nupkg'
 
 try {
     $unchangedBytes = [byte[]](1, 2, 3, 4, 5)
-    New-PackageFixture -Path $previousPackage -Version '3.4.4.7' -NativeBytes $unchangedBytes
+    New-PackageFixture -Path $previousPackage -Version '3.4.10.8' -NativeBytes $unchangedBytes
+
+    # Release revisions 6 and 7 map to Image revisions 8 and 9.
+    $downgrade = @{
+        PackageRevision = 8
+        PreviousPackageRevision = 7
+        PackageIds = 'SDL3-CS.Windows.Image'
+        OutputDir = $targetDir
+        PreviousPackageDir = $previousDir
+        RepositoryCommit = 'a' * 40
+        SkipSourceSignatureValidation = $true
+    }
+    try {
+        & $builder @downgrade
+        throw 'Accepted a lower Image package version.'
+    }
+    catch {
+        if ($_.Exception.Message -notlike 'Target package version must be newer*') {
+            throw
+        }
+    }
 
     & $builder `
-        -PackageRevision 8 `
-        -PreviousPackageRevision 7 `
+        -PackageRevision 7 `
+        -PreviousPackageRevision 6 `
         -PackageIds 'SDL3-CS.Windows.Image' `
         -OutputDir $targetDir `
         -PreviousPackageDir $previousDir `
@@ -182,8 +202,8 @@ try {
         -SkipSourceSignatureValidation
 
     & $validator `
-        -PackageRevision 8 `
-        -PreviousPackageRevision 7 `
+        -PackageRevision 7 `
+        -PreviousPackageRevision 6 `
         -PackageIds 'SDL3-CS.Windows.Image' `
         -PackageDir $targetDir `
         -PreviousPackageDir $previousDir `
@@ -201,12 +221,12 @@ try {
     finally {
         $archive.Dispose()
     }
-    Assert-TextContains -Text (Get-ZipEntryText -PackagePath $targetPackage -EntryName 'SDL3-CS.Windows.Image.nuspec') -Expected '<version>3.4.4.8</version>' -Description 'nuspec target version'
-    Assert-TextContains -Text (Get-ZipEntryText -PackagePath $targetPackage -EntryName 'package/services/metadata/core-properties/test.psmdcp') -Expected '<version>3.4.4.8</version>' -Description 'core properties target version'
+    Assert-TextContains -Text (Get-ZipEntryText -PackagePath $targetPackage -EntryName 'SDL3-CS.Windows.Image.nuspec') -Expected '<version>3.4.10.9</version>' -Description 'nuspec target version'
+    Assert-TextContains -Text (Get-ZipEntryText -PackagePath $targetPackage -EntryName 'package/services/metadata/core-properties/test.psmdcp') -Expected '<version>3.4.10.9</version>' -Description 'core properties target version'
 
     & $builder `
-        -PackageRevision 8 `
-        -PreviousPackageRevision 7 `
+        -PackageRevision 7 `
+        -PreviousPackageRevision 6 `
         -PackageIds 'SDL3-CS.Windows.Image' `
         -OutputDir $versionOnlyDir `
         -PreviousPackageDir $previousDir `
@@ -215,8 +235,8 @@ try {
         -SkipSourceSignatureValidation
 
     & $validator `
-        -PackageRevision 8 `
-        -PreviousPackageRevision 7 `
+        -PackageRevision 7 `
+        -PreviousPackageRevision 6 `
         -PackageIds 'SDL3-CS.Windows.Image' `
         -PackageDir $versionOnlyDir `
         -PreviousPackageDir $previousDir `
@@ -235,14 +255,14 @@ try {
     finally {
         $versionOnlyArchive.Dispose()
     }
-    Assert-TextContains -Text (Get-ZipEntryText -PackagePath $versionOnlyPackage -EntryName 'SDL3-CS.Windows.Image.nuspec') -Expected '<version>3.4.4.8</version>' -Description 'version-only nuspec target version'
-    Assert-TextContains -Text (Get-ZipEntryText -PackagePath $versionOnlyPackage -EntryName 'package/services/metadata/core-properties/test.psmdcp') -Expected '<version>3.4.4.8</version>' -Description 'version-only core properties target version'
+    Assert-TextContains -Text (Get-ZipEntryText -PackagePath $versionOnlyPackage -EntryName 'SDL3-CS.Windows.Image.nuspec') -Expected '<version>3.4.10.9</version>' -Description 'version-only nuspec target version'
+    Assert-TextContains -Text (Get-ZipEntryText -PackagePath $versionOnlyPackage -EntryName 'package/services/metadata/core-properties/test.psmdcp') -Expected '<version>3.4.10.9</version>' -Description 'version-only core properties target version'
 
     $sourceLicenseText = Get-Content -LiteralPath (Join-Path $repoRoot 'SDL3-CS.NativePackages/ThirdPartyLicenses/libwebp/COPYING') -Raw -Encoding UTF8
     $crlfLicenseBytes = [System.Text.Encoding]::UTF8.GetBytes(($sourceLicenseText -replace "`r?`n", "`r`n"))
     New-PackageFixture `
         -Path $crlfLicensePackage `
-        -Version '3.4.4.8' `
+        -Version '3.4.10.9' `
         -NativeBytes $unchangedBytes `
         -IncludeLibwebpLicense `
         -LicenseBytes $crlfLicenseBytes
@@ -250,8 +270,8 @@ try {
 
     Assert-ActionFails -Description 'unsafe additional package path' -Action {
         & $builder `
-            -PackageRevision 8 `
-            -PreviousPackageRevision 7 `
+            -PackageRevision 7 `
+            -PreviousPackageRevision 6 `
             -PackageIds 'SDL3-CS.Windows.Image' `
             -OutputDir $targetDir `
             -PreviousPackageDir $previousDir `
@@ -260,11 +280,11 @@ try {
             -SkipSourceSignatureValidation *> $null
     }
 
-    New-PackageFixture -Path $targetPackage -Version '3.4.4.8' -NativeBytes ([byte[]](9, 2, 3, 4, 5)) -IncludeLibwebpLicense
+    New-PackageFixture -Path $targetPackage -Version '3.4.10.9' -NativeBytes ([byte[]](9, 2, 3, 4, 5)) -IncludeLibwebpLicense
     Assert-ActionFails -Description 'changed native binary' -Action {
         & $validator `
-            -PackageRevision 8 `
-            -PreviousPackageRevision 7 `
+            -PackageRevision 7 `
+            -PreviousPackageRevision 6 `
             -PackageIds 'SDL3-CS.Windows.Image' `
             -PackageDir $targetDir `
             -PreviousPackageDir $previousDir `
@@ -274,8 +294,8 @@ try {
     foreach ($invalidId in @('SDL3-CS', 'SDL3-CS.Does.Not.Exist')) {
         Assert-ActionFails -Description "invalid package id $invalidId" -Action {
             & $validator `
-                -PackageRevision 8 `
-                -PreviousPackageRevision 7 `
+                -PackageRevision 7 `
+                -PreviousPackageRevision 6 `
                 -PackageIds $invalidId `
                 -PackageDir $targetDir `
                 -PreviousPackageDir $previousDir `

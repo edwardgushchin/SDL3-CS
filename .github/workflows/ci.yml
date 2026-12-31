@@ -89,7 +89,7 @@ jobs:
       - name: Verify Stable and Preview builds, API, XML and native ABI
         shell: pwsh
         run: |
-          ./.github/release-tools/Test-ReleaseChannels.Tests.ps1 -BuildOnly
+          ./.github/release-tools/Test-ReleaseChannels.Tests.ps1
           ./.github/release-tools/Test-ManagedChannels.ps1
 
       - name: Run managed wrapper tests
