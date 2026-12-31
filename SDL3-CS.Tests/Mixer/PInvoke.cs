@@ -298,38 +298,56 @@ internal static class PInvokeTests
     {
         MethodInfo? method = typeof(SDL3.Mixer).GetMethod(nameof(SDL3.Mixer.LoadRawAudioIO), BindingFlags.Public | BindingFlags.Static, [typeof(IntPtr), typeof(IntPtr), typeof(IntPtr).MakeByRefType(), typeof(bool)]);
         TestAssert.NotNull(method, "Mixer.LoadRawAudioIO(IntPtr, IntPtr, in IntPtr, bool) method must be public static.");
-        AssertMixerLibraryImport(method!, "MIX_LoadRawAudio_IO");
         AssertByRefIntPtrParameter(method!, "spec");
-        AssertBooleanParameterMarshal(method!, "closeio");
+        MethodInfo native = GetRawAudioImport("MIX_LoadRawAudio_IO");
+        AssertMixerLibraryImport(native, "MIX_LoadRawAudio_IO");
+        AssertBooleanParameterMarshal(native, "closeio");
 
         IntPtr spec = IntPtr.Zero;
         IntPtr audio = SDL3.Mixer.LoadRawAudioIO(IntPtr.Zero, IntPtr.Zero, in spec, closeio: false);
         TestAssert.Equal(IntPtr.Zero, audio, "Mixer.LoadRawAudioIO(IntPtr, IntPtr, in IntPtr, bool) must fail safely for null inputs.");
+
+        using MixerScope mixer = MixerScope.CreateMemoryMixer();
+        using AudioSpecScope format = AudioSpecScope.Create();
+        using ConstMemIOStreamScope stream = ConstMemIOStreamScope.Create(new byte[800]);
+        AssertRawAudio(SDL3.Mixer.LoadRawAudioIO(mixer.Handle, stream.Handle, format.Handle, closeio: false));
     }
 
     public static void LoadRawAudio_ReturnsNullForNullData()
     {
         MethodInfo? method = typeof(SDL3.Mixer).GetMethod(nameof(SDL3.Mixer.LoadRawAudio), BindingFlags.Public | BindingFlags.Static, [typeof(IntPtr), typeof(IntPtr), typeof(UIntPtr), typeof(IntPtr).MakeByRefType()]);
         TestAssert.NotNull(method, "Mixer.LoadRawAudio(IntPtr, IntPtr, UIntPtr, in IntPtr) method must be public static.");
-        AssertMixerLibraryImport(method!, "MIX_LoadRawAudio");
         AssertByRefIntPtrParameter(method!, "spec");
+        MethodInfo native = GetRawAudioImport("MIX_LoadRawAudio");
+        AssertMixerLibraryImport(native, "MIX_LoadRawAudio");
 
         IntPtr spec = IntPtr.Zero;
         IntPtr audio = SDL3.Mixer.LoadRawAudio(IntPtr.Zero, IntPtr.Zero, UIntPtr.Zero, in spec);
         TestAssert.Equal(IntPtr.Zero, audio, "Mixer.LoadRawAudio(IntPtr, IntPtr, UIntPtr, in IntPtr) must fail safely for null data.");
+
+        using MixerScope mixer = MixerScope.CreateMemoryMixer();
+        using AudioSpecScope format = AudioSpecScope.Create();
+        using PinnedBytesScope data = PinnedBytesScope.Create(new byte[800]);
+        AssertRawAudio(SDL3.Mixer.LoadRawAudio(mixer.Handle, data.Handle, (UIntPtr)data.Length, format.Handle));
     }
 
     public static void LoadRawAudioNoCopy_ReturnsNullForNullData()
     {
         MethodInfo? method = typeof(SDL3.Mixer).GetMethod(nameof(SDL3.Mixer.LoadRawAudioNoCopy), BindingFlags.Public | BindingFlags.Static, [typeof(IntPtr), typeof(IntPtr), typeof(UIntPtr), typeof(IntPtr).MakeByRefType(), typeof(bool)]);
         TestAssert.NotNull(method, "Mixer.LoadRawAudioNoCopy(IntPtr, IntPtr, UIntPtr, in IntPtr, bool) method must be public static.");
-        AssertMixerLibraryImport(method!, "MIX_LoadRawAudioNoCopy");
         AssertByRefIntPtrParameter(method!, "spec");
-        AssertBooleanParameterMarshal(method!, "freeWhenDone");
+        MethodInfo native = GetRawAudioImport("MIX_LoadRawAudioNoCopy");
+        AssertMixerLibraryImport(native, "MIX_LoadRawAudioNoCopy");
+        AssertBooleanParameterMarshal(native, "freeWhenDone");
 
         IntPtr spec = IntPtr.Zero;
         IntPtr audio = SDL3.Mixer.LoadRawAudioNoCopy(IntPtr.Zero, IntPtr.Zero, UIntPtr.Zero, in spec, freeWhenDone: false);
         TestAssert.Equal(IntPtr.Zero, audio, "Mixer.LoadRawAudioNoCopy(IntPtr, IntPtr, UIntPtr, in IntPtr, bool) must fail safely for null data.");
+
+        using MixerScope mixer = MixerScope.CreateMemoryMixer();
+        using AudioSpecScope format = AudioSpecScope.Create();
+        using PinnedBytesScope data = PinnedBytesScope.Create(new byte[800]);
+        AssertRawAudio(SDL3.Mixer.LoadRawAudioNoCopy(mixer.Handle, data.Handle, (UIntPtr)data.Length, format.Handle, freeWhenDone: false));
     }
 
     public static void CreateSineWaveAudio_ReturnsAudioForMemoryMixer()
@@ -509,13 +527,22 @@ internal static class PInvokeTests
     {
         MethodInfo? method = typeof(SDL3.Mixer).GetMethod(nameof(SDL3.Mixer.SetTrackRawIOStream), BindingFlags.Public | BindingFlags.Static, [typeof(IntPtr), typeof(IntPtr), typeof(IntPtr).MakeByRefType(), typeof(bool)]);
         TestAssert.NotNull(method, "Mixer.SetTrackRawIOStream(IntPtr, IntPtr, in IntPtr, bool) method must be public static.");
-        AssertMixerBoolReturnMethodMetadata(method!, "MIX_SetTrackRawIOStream");
         AssertByRefIntPtrParameter(method!, "spec");
-        AssertBooleanParameterMarshal(method!, "closeio");
+        MethodInfo native = GetRawAudioImport("MIX_SetTrackRawIOStream");
+        AssertMixerBoolReturnMethodMetadata(native, "MIX_SetTrackRawIOStream");
+        AssertBooleanParameterMarshal(native, "closeio");
 
         IntPtr spec = IntPtr.Zero;
         bool result = SDL3.Mixer.SetTrackRawIOStream(IntPtr.Zero, IntPtr.Zero, in spec, closeio: false);
         TestAssert.Equal(false, result, "Mixer.SetTrackRawIOStream(IntPtr, IntPtr, in IntPtr, bool) must fail safely for null inputs.");
+
+        using MixerScope mixer = MixerScope.CreateMemoryMixer();
+        using AudioSpecScope format = AudioSpecScope.Create();
+        using ConstMemIOStreamScope stream = ConstMemIOStreamScope.Create(new byte[800]);
+        using TrackScope track = TrackScope.Create(mixer);
+        TestAssert.True(SDL3.Mixer.SetTrackRawIOStream(track.Handle, stream.Handle, format.Handle, closeio: false),
+            "A valid PCM stream must attach to the track.");
+        TestAssert.True(SDL3.Mixer.PlayTrack(track.Handle, 0), "The raw track must start.");
     }
 
     public static void TagTrack_AddsUtf8Tag()
@@ -1584,6 +1611,38 @@ internal static class PInvokeTests
         MarshalAsAttribute? marshalAs = parameter.GetCustomAttribute<MarshalAsAttribute>();
         TestAssert.NotNull(marshalAs, $"Mixer.{method.Name} parameter {parameterName} must keep MarshalAs metadata.");
         TestAssert.Equal(UnmanagedType.LPUTF8Str, marshalAs!.Value, $"Mixer.{method.Name} parameter {parameterName} must use UTF-8 string marshalling.");
+    }
+
+    private static MethodInfo GetRawAudioImport(string name)
+    {
+        MethodInfo? method = typeof(SDL3.Mixer).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic);
+        TestAssert.NotNull(method, $"Missing private import {name}.");
+        UnmanagedCallConvAttribute? convention = method!.GetCustomAttribute<UnmanagedCallConvAttribute>();
+        TestAssert.NotNull(convention, $"{name} must declare its calling convention.");
+        TestAssert.True(convention!.CallConvs!.Contains(typeof(System.Runtime.CompilerServices.CallConvCdecl)),
+            $"{name} must use Cdecl.");
+        ParameterInfo spec = method!.GetParameters().Single(parameter => parameter.Name == "spec");
+        TestAssert.Equal(typeof(IntPtr), spec.ParameterType, $"{name} must pass the audio spec pointer by value.");
+        return method;
+    }
+
+    private static void AssertRawAudio(IntPtr audio)
+    {
+        TestAssert.True(audio != IntPtr.Zero, "The raw PCM buffer must load.");
+        try
+        {
+            using AudioSpecScope format = AudioSpecScope.CreateZeroed();
+            TestAssert.True(SDL3.Mixer.GetAudioFormat(audio, format.Handle), "The PCM format must be available.");
+            SDL3.SDL.AudioSpec value = format.Read();
+            TestAssert.Equal(SDL3.SDL.AudioFormat.AudioF32LE, value.Format, "Expected float PCM.");
+            TestAssert.Equal(2, value.Channels, "Expected stereo PCM.");
+            TestAssert.Equal(48_000, value.Freq, "Expected a 48 kHz sample rate.");
+            TestAssert.Equal(100L, SDL3.Mixer.GetAudioDuration(audio), "800 bytes of stereo float PCM must yield 100 frames.");
+        }
+        finally
+        {
+            SDL3.Mixer.DestroyAudio(audio);
+        }
     }
 
     private static void AssertByRefIntPtrParameter(MethodInfo method, string parameterName)

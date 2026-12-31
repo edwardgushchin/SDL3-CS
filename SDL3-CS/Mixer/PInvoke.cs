@@ -498,6 +498,9 @@ public partial class Mixer
     public static partial IntPtr LoadAudioNoCopy(IntPtr mixer, IntPtr data, nuint datalen, [MarshalAs(UnmanagedType.I1)] bool freeWhenDone);
 
 
+    [LibraryImport(MixerLibrary, EntryPoint = "MIX_LoadRawAudio_IO"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    private static partial IntPtr MIX_LoadRawAudio_IO(IntPtr mixer, IntPtr io, IntPtr spec, [MarshalAs(UnmanagedType.I1)] bool closeio);
+
     /// <code>extern SDL_DECLSPEC MIX_Audio * SDLCALL MIX_LoadRawAudio_IO(MIX_Mixer *mixer, SDL_IOStream *io, const SDL_AudioSpec *spec, bool closeio);</code>
     /// <summary>
     /// Load raw PCM data from an SDL_IOStream.
@@ -525,9 +528,12 @@ public partial class Mixer
     /// <seealso cref="LoadRawAudio"/>
     /// <seealso cref="LoadRawAudioNoCopy"/>
     /// <seealso cref="LoadAudioIO"/>
-    [LibraryImport(MixerLibrary, EntryPoint = "MIX_LoadRawAudio_IO"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial IntPtr LoadRawAudioIO(IntPtr mixer, IntPtr io, in IntPtr spec, [MarshalAs(UnmanagedType.I1)] bool closeio);
+    public static IntPtr LoadRawAudioIO(IntPtr mixer, IntPtr io, in IntPtr spec, bool closeio) =>
+        MIX_LoadRawAudio_IO(mixer, io, spec, closeio);
 
+
+    [LibraryImport(MixerLibrary, EntryPoint = "MIX_LoadRawAudio"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    private static partial IntPtr MIX_LoadRawAudio(IntPtr mixer, IntPtr data, UIntPtr datalen, IntPtr spec);
 
     /// <code>extern SDL_DECLSPEC MIX_Audio * SDLCALL MIX_LoadRawAudio(MIX_Mixer *mixer, const void *data, size_t datalen, const SDL_AudioSpec *spec);</code>
     /// <summary>
@@ -557,9 +563,12 @@ public partial class Mixer
     /// <seealso cref="LoadRawAudioIO"/>
     /// <seealso cref="LoadRawAudioNoCopy"/>
     /// <seealso cref="LoadAudioIO"/>
-    [LibraryImport(MixerLibrary, EntryPoint = "MIX_LoadRawAudio"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial IntPtr LoadRawAudio(IntPtr mixer, IntPtr data, UIntPtr datalen, in IntPtr spec);
+    public static IntPtr LoadRawAudio(IntPtr mixer, IntPtr data, UIntPtr datalen, in IntPtr spec) =>
+        MIX_LoadRawAudio(mixer, data, datalen, spec);
 
+
+    [LibraryImport(MixerLibrary, EntryPoint = "MIX_LoadRawAudioNoCopy"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    private static partial IntPtr MIX_LoadRawAudioNoCopy(IntPtr mixer, IntPtr data, UIntPtr datalen, IntPtr spec, [MarshalAs(UnmanagedType.I1)] bool freeWhenDone);
 
     /// <code>extern SDL_DECLSPEC MIX_Audio * SDLCALL MIX_LoadRawAudioNoCopy(MIX_Mixer *mixer, const void *data, size_t datalen, const SDL_AudioSpec *spec, bool free_when_done);</code>
     /// <summary>
@@ -594,8 +603,8 @@ public partial class Mixer
     /// <seealso cref="LoadRawAudio"/>
     /// <seealso cref="LoadRawAudioIO"/>
     /// <seealso cref="LoadAudioIO"/>
-    [LibraryImport(MixerLibrary, EntryPoint = "MIX_LoadRawAudioNoCopy"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial IntPtr LoadRawAudioNoCopy(IntPtr mixer, IntPtr data, UIntPtr datalen, in IntPtr spec, [MarshalAs(UnmanagedType.I1)] bool freeWhenDone);
+    public static IntPtr LoadRawAudioNoCopy(IntPtr mixer, IntPtr data, UIntPtr datalen, in IntPtr spec, bool freeWhenDone) =>
+        MIX_LoadRawAudioNoCopy(mixer, data, datalen, spec, freeWhenDone);
 
 
     /// <code>extern SDL_DECLSPEC MIX_Audio * SDLCALL MIX_CreateSineWaveAudio(MIX_Mixer *mixer, int hz, float amplitude, Sint64 ms);</code>
@@ -930,6 +939,10 @@ public partial class Mixer
     public static partial bool SetTrackIOStream(IntPtr track, IntPtr io, [MarshalAs(UnmanagedType.I1)] bool closeio);
 
 
+    [LibraryImport(MixerLibrary, EntryPoint = "MIX_SetTrackRawIOStream"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    [return: MarshalAs(UnmanagedType.I1)]
+    private static partial bool MIX_SetTrackRawIOStream(IntPtr track, IntPtr io, IntPtr spec, [MarshalAs(UnmanagedType.I1)] bool closeio);
+
     /// <code>extern SDL_DECLSPEC bool SDLCALL MIX_SetTrackRawIOStream(MIX_Track *track, SDL_IOStream *io, const SDL_AudioSpec *spec, bool closeio);</code>
     /// <summary>
     /// Set a MIX_Track's input to an SDL_IOStream providing raw PCM data.
@@ -967,9 +980,8 @@ public partial class Mixer
     /// <since>This function is available since SDL_mixer 3.0.0.</since>
     /// <seealso cref="SetTrackAudioStream"/>
     /// <seealso cref="SetTrackIOStream"/>
-    [LibraryImport(MixerLibrary, EntryPoint = "MIX_SetTrackRawIOStream"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    [return: MarshalAs(UnmanagedType.I1)]
-    public static partial bool SetTrackRawIOStream(IntPtr track, IntPtr io, in IntPtr spec, [MarshalAs(UnmanagedType.I1)] bool closeio);
+    public static bool SetTrackRawIOStream(IntPtr track, IntPtr io, in IntPtr spec, bool closeio) =>
+        MIX_SetTrackRawIOStream(track, io, spec, closeio);
 
 
     /// <code>extern SDL_DECLSPEC bool SDLCALL MIX_TagTrack(MIX_Track *track, const char *tag);</code>
