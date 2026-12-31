@@ -77,9 +77,15 @@ it verifies the signature and compares every original entry, including the
 nuspec. An existing tag, incomplete draft or conflicting package stops the run.
 Investigate before retrying. Never replace a published version.
 
+For a Stable selective repack, compare the resolved source and target package
+versions. Release revisions can map to different component revisions. The
+libwebp check evaluates the shared MSBuild items for all six Image projects
+and verifies the license text in the selected repacks.
+
 Run the offline workflow and publication checks from the repository root.
 
 ```powershell
 pwsh -NoProfile -File .github/release-tools/Test-ReleaseWorkflow.Tests.ps1
+pwsh -NoProfile -File .github/release-tools/Test-NativePackageRepack.Tests.ps1
 pwsh -NoProfile -File .github/release-tools/Test-PreviewVersions.Tests.ps1
 ```
