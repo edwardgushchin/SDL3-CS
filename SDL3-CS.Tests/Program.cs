@@ -1,5 +1,11 @@
 using SDL3;
 
+if (args.SequenceEqual(["--channel-only"]))
+{
+    SDL3.Tests.SDL.Basics.Version.PInvokeTests.GetVersion_MatchesChannel();
+    return;
+}
+
 if (args.SequenceEqual(["--net-only"]))
 {
     SDL3.Tests.Networking.PInvokeTests.Run();

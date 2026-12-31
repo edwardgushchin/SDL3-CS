@@ -1,5 +1,5 @@
 #requires -Version 7.3
-# Opt-in contract probes. See docs/specifications/release/release-channels.md.
+param([switch] $BuildOnly)
 $ErrorActionPreference = 'Stop'
 $failed = @()
 $project = Join-Path $PSScriptRoot '../../SDL3-CS/SDL3-CS.csproj'
@@ -93,6 +93,13 @@ try {
         if (!(Test-ChannelBuild $channel $expected)) {
             $failed += "build '$channel' expected $expected"
         }
+    }
+    if ($BuildOnly) {
+        if ($failed.Count) {
+            throw "Channel selection failed: $($failed -join ', ')"
+        }
+        Write-Host 'Channel selection passed.'
+        return
     }
     if (!(Test-RepeatedTag)) {
         $failed += 'existing tag'
