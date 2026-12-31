@@ -45,6 +45,11 @@ platform revisions and dependencies that resolve outside that set. Test consumer
 and examples against the resolved versions, including a negative case with a
 Stable wrapper and Preview native package and the reverse.
 
+The managed NuGet package must identify its channel's wrapper and native
+package versions in `README-nuget.md`. Preview installation commands must
+select those prereleases explicitly. Packing Stable again without cleaning
+must restore the Stable guide.
+
 ## Schedule and retry
 
 The daily T-0002 scan discovers every published official `libsdl-org/SDL`

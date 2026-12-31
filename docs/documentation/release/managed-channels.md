@@ -21,6 +21,18 @@ and notification fixture against those headers' version numbers. The API check
 rejects an empty Preview history. Building the wrapper locally requires no
 reservation and does not change the [release manifest](../../../.github/release-tools/release-manifest.json).
 
+## Verify the NuGet README
+
+Stable packs the [root package guide](../../../README-nuget.md). Preview packs
+[its own guide](../../../SDL3-CS/Preview/README-nuget.md) under the same
+`README-nuget.md` entry. When changing a reservation, update the heading,
+family versions, installation commands and release link together.
+
+The reservation tests run `Pack-NuGet.ps1 -ManagedOnly` for Stable, Preview
+and the default channel in one checkout. Each pack runs the package content
+validator. The tests also read the archived guide and compare its versions
+with the resolved manifest. These local checks never publish a package.
+
 ## Check both runtimes on Windows x64
 
 Use PowerShell 7.3+, the repository SDK and the .NET 8 runtime.
