@@ -118,3 +118,10 @@ exit 1 for six unmet assertions: Preview selection, rejection of `Preview1` and
 The remaining bundle probes stay outside mandatory CI until implemented. The consumer,
 scheduler, promotion and publication scenarios above require separate integration
 checks.
+
+### Android SDL_net version
+
+The Android smoke test must compare `SDL3.Net.Version()` with the SDL_net
+native version in the selected manifest. A mismatch must prevent
+`SDL3CS_RUNTIME_READY`. Package revisions and the SDL core version do not
+affect this comparison.

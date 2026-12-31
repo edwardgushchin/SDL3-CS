@@ -204,9 +204,38 @@ foreach ($androidRid in $androidRids) {
 }
 
 $workflowText = Get-Content -LiteralPath $workflowPath -Raw -Encoding UTF8
+& {
+    $ErrorActionPreference = 'Stop'
+    . $consumerPath -DryRun -Rids android-x64 *> $null
+    $net = Get-ReleaseComponent -Manifest $manifest -Component SDL_net
+    $original = $net.nativeVersion
+    $activity = Get-AndroidConsumerMainActivity -ApplicationId sample -Manifest $manifest
+    Assert-TextContains -Text $activity -Expected 'netVersion != 3002000)' -Description 'SDL_net 3.2.0 baseline'
+    $net.nativeVersion = '3.12.34'
+    $changed = Get-AndroidConsumerMainActivity -ApplicationId sample -Manifest $manifest
+    Assert-TextContains -Text $changed -Expected 'netVersion != 3012034)' -Description 'selected SDL_net version'
+    foreach ($invalid in '3.2a.0', '3.1e2.0', '3.1000.1', '3.2.0.1') {
+        $net.nativeVersion = $invalid
+        try {
+            Get-AndroidConsumerMainActivity -ApplicationId sample -Manifest $manifest
+            throw "Accepted invalid SDL_net version '$invalid'."
+        }
+        catch {
+            if ($_.Exception.Message -notlike 'Invalid SDL_net native version*') {
+                throw
+            }
+        }
+    }
+    $net.nativeVersion = $original
+    $restored = Get-AndroidConsumerMainActivity -ApplicationId sample -Manifest $manifest
+    if ($restored -cne $activity) {
+        throw 'Restoring SDL_net must restore the original activity.'
+    }
+}
+
 $consumerText = Get-Content -LiteralPath $consumerPath -Raw -Encoding UTF8
 Assert-TextContains -Text $consumerText -Expected 'Name = "$ApplicationId.MainActivity",' -Description 'fully qualified Android runtime activity name'
-Assert-TextContains -Text $consumerText -Expected 'Get-AndroidConsumerMainActivity -ApplicationId $applicationId' -Description 'RID-specific Android application ID handoff'
+Assert-TextContains -Text $consumerText -Expected 'Get-AndroidConsumerMainActivity -ApplicationId $applicationId -Manifest $manifest' -Description 'RID-specific Android application ID handoff'
 Assert-TextContains -Text $consumerText -Expected '<AndroidBundleConfigurationFile>BundleConfig.json</AndroidBundleConfigurationFile>' -Description 'custom Android App Bundle configuration handoff'
 Assert-TextContains -Text $consumerText -Expected '"alignment": "PAGE_ALIGNMENT_16K"' -Description 'Android App Bundle 16 KB page alignment request'
 Assert-TextContains -Text $consumerText -Expected '"enabled": true' -Description 'uncompressed Android native library bundle policy'

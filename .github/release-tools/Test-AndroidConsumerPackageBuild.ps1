@@ -151,8 +151,17 @@ function ConvertTo-XmlPackageReference {
 function Get-AndroidConsumerMainActivity {
     param(
         [Parameter(Mandatory)]
-        [string] $ApplicationId
+        [string] $ApplicationId,
+
+        [Parameter(Mandatory)]
+        [object] $Manifest
     )
+
+    $version = (Get-ReleaseComponent -Manifest $Manifest -Component SDL_net).nativeVersion
+    if ($version -isnot [string] -or $version -cnotmatch '\A([1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\z') {
+        throw "Invalid SDL_net native version '$version'."
+    }
+    $expectedNetVersion = [int]$Matches[1] * 1000000 + [int]$Matches[2] * 1000 + [int]$Matches[3]
 
     return @"
 using Android.App;
@@ -208,7 +217,7 @@ public sealed class MainActivity : SDLActivity
             var ttfVersion = SDL3.TTF.Version();
             var netVersion = SDL3.Net.Version();
             _ = SDL3.ShaderCross.GetSPIRVShaderFormats();
-            if (sdlVersion <= 0 || imageVersion <= 0 || mixerVersion <= 0 || ttfVersion <= 0 || netVersion != 3002000)
+            if (sdlVersion <= 0 || imageVersion <= 0 || mixerVersion <= 0 || ttfVersion <= 0 || netVersion != $expectedNetVersion)
             {
                 Android.Util.Log.Error("SDL3CSConsumer", "SDL3CS_RUNTIME_FAILED: a native component returned an invalid version");
                 return;
@@ -674,7 +683,7 @@ $packageReferences
 
     New-Item -ItemType Directory -Force -Path $projectRoot | Out-Null
     Set-Content -LiteralPath $projectPath -Value $projectXml -Encoding UTF8
-    Set-Content -LiteralPath (Join-Path $projectRoot 'MainActivity.cs') -Value (Get-AndroidConsumerMainActivity -ApplicationId $applicationId) -Encoding UTF8
+    Set-Content -LiteralPath (Join-Path $projectRoot 'MainActivity.cs') -Value (Get-AndroidConsumerMainActivity -ApplicationId $applicationId -Manifest $manifest) -Encoding UTF8
     Set-Content -LiteralPath (Join-Path $projectRoot 'AndroidManifest.xml') -Value (Get-AndroidConsumerManifest -TargetSdkVersion $androidTargetSdkVersion) -Encoding UTF8
     Set-Content -LiteralPath (Join-Path $projectRoot 'BundleConfig.json') -Value (Get-AndroidConsumerBundleConfiguration) -Encoding UTF8
 
