@@ -6,6 +6,13 @@ namespace SDL3;
 
 public static partial class SDL
 {
+    /// <summary>Reports tray menu visibility changes. Keep the delegate alive while SDL can call it.</summary>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void TrayMenuOpenCallback(
+        IntPtr userdata,
+        IntPtr menu,
+        [MarshalAs(UnmanagedType.I1)] bool open);
+
     public static partial class Props
     {
         public const string TrayCreateIconPointer = "SDL.tray.create.icon";
@@ -119,9 +126,9 @@ public static partial class SDL
     [LibraryImport(SDLLibrary, EntryPoint = "SDL_SetTrayMenuOpenCallback")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static unsafe partial bool SetTrayMenuOpenCallback(
+    public static partial bool SetTrayMenuOpenCallback(
         IntPtr menu,
-        delegate* unmanaged[Cdecl]<IntPtr, IntPtr, byte, void> callback,
+        TrayMenuOpenCallback? callback,
         IntPtr userdata);
 
     /// <code>extern SDL_DECLSPEC bool SDLCALL SDL_SetTrayVisible(SDL_Tray *tray, bool visible);</code>

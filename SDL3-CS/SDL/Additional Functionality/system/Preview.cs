@@ -6,6 +6,13 @@ namespace SDL3;
 
 public static partial class SDL
 {
+    /// <summary>Reports an OpenHarmony permission decision. Keep the delegate alive while SDL can call it.</summary>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void RequestOpenHarmonyPermissionCallback(
+        IntPtr userdata,
+        IntPtr permission,
+        [MarshalAs(UnmanagedType.I1)] bool granted);
+
     public static partial class Props
     {
         public const string GlobalSystemUbuntuTouchAppidString = "SDL.system.ubuntu_touch.appid";
@@ -165,9 +172,9 @@ public static partial class SDL
     [LibraryImport(SDLLibrary, EntryPoint = "SDL_RequestOpenHarmonyPermission", StringMarshalling = StringMarshalling.Utf8)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static unsafe partial bool RequestOpenHarmonyPermission(
+    public static partial bool RequestOpenHarmonyPermission(
         string permission,
-        delegate* unmanaged[Cdecl]<IntPtr, IntPtr, byte, void> cb,
+        RequestOpenHarmonyPermissionCallback cb,
         IntPtr userdata);
 }
 #endif

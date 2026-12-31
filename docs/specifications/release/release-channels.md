@@ -34,6 +34,7 @@ Use Cdecl, one-byte C booleans, UTF-8 for narrow strings and native
 `wchar_t` buffers for wide conversions. OpenXR handles occupy 64 bits.
 Keep native pointer lifetimes and release rules. A notification action
 occupies 128 bytes. Its label and identifier are caller-owned UTF-8 pointers.
+Use named Cdecl delegates so the Wiki can resolve the XML signatures.
 Keep callbacks alive until SDL has finished using them.
 
 ## Resolve one package set

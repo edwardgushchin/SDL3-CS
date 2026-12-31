@@ -45,8 +45,8 @@ Pass OpenXR session and swapchain handles as 64-bit values. Supply native
 create-info structures from your OpenXR binding. Release the format array
 with `SDL.Free`. Pass the swapchain image array back to
 `SDL.DestroyGPUXRSwapchain`. The tray menu and OpenHarmony permission
-callbacks use Cdecl with a final byte for the C boolean. Keep userdata valid
-until the last callback. For tray activation properties use a Cdecl function
+callbacks use Cdecl with a one-byte boolean. Keep the delegate and userdata
+alive until the last callback. For tray activation properties use a Cdecl function
 taking userdata, a tray pointer and a pointer to an SDL.FPoint.
 
 ## Verify the NuGet README
