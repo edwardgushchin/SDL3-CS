@@ -32,7 +32,7 @@ internal static class PInvokeTests
     private static int nextWidth;
     private static int nextHeight;
     private static int nextMeasuredWidth;
-    private static ulong nextMeasuredLength;
+    private static UIntPtr nextMeasuredLength;
     private static byte nextByteR;
     private static byte nextByteG;
     private static byte nextByteB;
@@ -41,7 +41,6 @@ internal static class PInvokeTests
     private static float nextFloatG;
     private static float nextFloatB;
     private static float nextFloatA;
-    private static string nextString = "";
     private static int nextCount;
     private static SDL3.TTF.SubString nextSubString;
     private static IntPtr capturedFont;
@@ -60,7 +59,6 @@ internal static class PInvokeTests
     private static uint capturedProps;
     private static uint capturedUIntValue;
     private static uint capturedPreviousUIntValue;
-    private static ulong capturedULongValue;
     private static UIntPtr capturedSize;
     private static UIntPtr capturedLength;
     private static int capturedIntValue;
@@ -100,6 +98,8 @@ internal static class PInvokeTests
     public static void RunAll()
     {
         GPUAtlasDrawSequenceTests.RunAll();
+        TagToString_WritesIntoCallerBuffer();
+        FontImports_MatchNativeWidths();
         NativeEntryPoints_KeepExpectedLibraryImportMetadata();
         PropertyConstants_MatchSdlTtf322Header();
         VersionAndInitFunctions_ForwardOutputsAndReturnNativeValues();
@@ -115,6 +115,42 @@ internal static class PInvokeTests
         TextObjectStateFunctions_ForwardInputsOutputsAndReturnNativeValues();
         TextContentAndSubstringFunctions_ForwardInputsOutputsAndReturnNativeValues();
         ShutdownFunctions_ForwardInputsAndReturnNativeValues();
+    }
+
+    public static void TagToString_WritesIntoCallerBuffer()
+    {
+        MethodInfo method = GetNativeMethod("TTF_TagToString");
+        AssertNativeImport(method, "TTF_TagToString");
+        AssertParameterTypes(method, typeof(uint), typeof(IntPtr), typeof(UIntPtr));
+        TestAssert.Equal(typeof(void), method.ReturnType, "TTF_TagToString must return void.");
+
+        foreach ((nuint size, string expected) in new (nuint, string)[]
+        {
+            (0, ""), (1, "C"), (2, "Cy"), (3, "Cyr"), (4, "Cyrl"), (5, "Cyrl"), (nuint.MaxValue, "Cyrl")
+        })
+        {
+            SDL3.TTF.TagToString(0x4379726Cu, out string value, size);
+            TestAssert.Equal(expected, value, $"TTF.TagToString must respect byte limit {size}.");
+        }
+
+        SDL3.TTF.TagToString(0x41004243u, out string terminated, 4);
+        TestAssert.Equal("A", terminated, "TTF.TagToString must stop at the first NUL.");
+    }
+
+    public static void FontImports_MatchNativeWidths()
+    {
+        MethodInfo getFontWeight = GetNativeMethod("TTF_GetFontWeight");
+        AssertNativeImport(getFontWeight, "TTF_GetFontWeight");
+        AssertParameterTypes(getFontWeight, typeof(IntPtr));
+
+        MethodInfo measureString = GetNativeMethod("TTF_MeasureString");
+        AssertNativeBoolImport(measureString, "TTF_MeasureString");
+        AssertParameterTypes(measureString, typeof(IntPtr), typeof(string), typeof(UIntPtr), typeof(int), typeof(int).MakeByRefType(), typeof(UIntPtr).MakeByRefType());
+        AssertParameterMarshal(measureString, 1, UnmanagedType.LPUTF8Str);
+        AssertOutParameter(measureString, 4);
+        AssertOutParameter(measureString, 5);
+
+        AssertRenderGlyphUIntImport("TTF_RenderGlyphBlended", "TTF_RenderGlyph_Blended");
     }
 
     public static void NativeEntryPoints_KeepExpectedLibraryImportMetadata()
@@ -232,10 +268,6 @@ internal static class PInvokeTests
         AssertNativeBoolImport(getFontSdf, "TTF_GetFontSDF");
         AssertParameterTypes(getFontSdf, typeof(IntPtr));
 
-        MethodInfo getFontWeight = GetNativeMethod("TTF_GetFontWeight");
-        AssertNativeImport(getFontWeight, "TTF_GetFontWeight");
-        AssertParameterTypes(getFontWeight, typeof(IntPtr).MakeByRefType());
-
         MethodInfo setFontWrapAlignment = GetNativeMethod("TTF_SetFontWrapAlignment");
         AssertNativeImport(setFontWrapAlignment, "TTF_SetFontWrapAlignment");
         AssertParameterTypes(setFontWrapAlignment, typeof(IntPtr), typeof(SDL3.TTF.HorizontalAlignment));
@@ -282,12 +314,6 @@ internal static class PInvokeTests
         AssertNativeImport(stringToTag, "TTF_StringToTag");
         AssertParameterTypes(stringToTag, typeof(string));
         AssertParameterMarshal(stringToTag, 0, UnmanagedType.LPUTF8Str);
-
-        MethodInfo tagToString = GetNativeMethod("TTF_TagToString");
-        AssertNativeImport(tagToString, "TTF_TagToString");
-        AssertParameterTypes(tagToString, typeof(uint), typeof(string).MakeByRefType(), typeof(UIntPtr));
-        AssertOutParameter(tagToString, 1);
-        AssertParameterMarshal(tagToString, 1, UnmanagedType.LPUTF8Str);
 
         MethodInfo setFontScript = GetNativeMethod("TTF_SetFontScript");
         AssertNativeBoolImport(setFontScript, "TTF_SetFontScript");
@@ -376,13 +402,6 @@ internal static class PInvokeTests
         AssertOutParameter(getStringSizeWrapped, 4);
         AssertOutParameter(getStringSizeWrapped, 5);
 
-        MethodInfo measureString = GetNativeMethod("TTF_MeasureString");
-        AssertNativeBoolImport(measureString, "TTF_MeasureString");
-        AssertParameterTypes(measureString, typeof(IntPtr), typeof(string), typeof(UIntPtr), typeof(int), typeof(int).MakeByRefType(), typeof(ulong).MakeByRefType());
-        AssertParameterMarshal(measureString, 1, UnmanagedType.LPUTF8Str);
-        AssertOutParameter(measureString, 4);
-        AssertOutParameter(measureString, 5);
-
         AssertRenderTextStringImport("TTF_RenderTextSolidString", "TTF_RenderText_Solid");
         AssertRenderTextPointerImport("TTF_RenderTextSolidPointer", "TTF_RenderText_Solid");
         AssertRenderTextBytePointerImport("TTF_RenderTextSolidBytePointer", "TTF_RenderText_Solid");
@@ -395,7 +414,6 @@ internal static class PInvokeTests
         AssertRenderTextPointerImport("TTF_RenderTextBlendedPointer", "TTF_RenderText_Blended");
         AssertRenderTextBytePointerImport("TTF_RenderTextBlendedBytePointer", "TTF_RenderText_Blended");
         AssertRenderTextWrappedImport("TTF_RenderTextBlendedWrapped", "TTF_RenderText_Blended_Wrapped");
-        AssertRenderGlyphULongImport("TTF_RenderGlyphBlended", "TTF_RenderGlyph_Blended");
         AssertRenderTextStringWithBackgroundImport("TTF_RenderTextLCD", "TTF_RenderText_LCD");
         AssertRenderTextWrappedWithBackgroundImport("TTF_RenderTextLCDWrapped", "TTF_RenderText_LCD_Wrapped");
         AssertRenderGlyphUIntWithBackgroundImport("TTF_RenderGlyphLCD", "TTF_RenderGlyph_LCD");
@@ -962,7 +980,7 @@ internal static class PInvokeTests
     {
         ResetCaptureState();
         nextInt = 700;
-        using (NativeHookScope _ = NativeHookScope.Install("GetFontWeightNativeFunction", nameof(CaptureFontInReturnInt)))
+        using (NativeHookScope _ = NativeHookScope.Install("GetFontWeightNativeFunction", nameof(CaptureFontReturnInt)))
         {
             IntPtr font = (IntPtr)0x5001;
             int actual = SDL3.TTF.GetFontWeight(in font);
@@ -1093,18 +1111,6 @@ internal static class PInvokeTests
             TestAssert.Equal(0x4C61746Eu, actual, "TTF.StringToTag must return native tag.");
             TestAssert.Equal("Latn", capturedString, "TTF.StringToTag must forward string.");
             TestAssert.Equal(1, capturedCallCount, "TTF.StringToTag must call native hook once.");
-        }
-
-        ResetCaptureState();
-        nextString = "Cyrl";
-        using (NativeHookScope _ = NativeHookScope.Install("TagToStringNativeFunction", nameof(CaptureTagToString)))
-        {
-            SDL3.TTF.TagToString(0x4379726Cu, out string value, (UIntPtr)5);
-
-            TestAssert.Equal("Cyrl", value, "TTF.TagToString must return native string.");
-            TestAssert.Equal(0x4379726Cu, capturedUIntValue, "TTF.TagToString must forward tag.");
-            TestAssert.Equal((UIntPtr)5, capturedSize, "TTF.TagToString must forward buffer size.");
-            TestAssert.Equal(1, capturedCallCount, "TTF.TagToString must call native hook once.");
         }
 
         ResetCaptureState();
@@ -1629,13 +1635,27 @@ internal static class PInvokeTests
 
         ResetCaptureState();
         nextPointer = (IntPtr)0x9027;
-        using (NativeHookScope _ = NativeHookScope.Install("RenderGlyphBlendedNativeFunction", nameof(CaptureRenderGlyphULong)))
+        using (NativeHookScope _ = NativeHookScope.Install("RenderGlyphBlendedNativeFunction", nameof(CaptureRenderGlyphUInt)))
         {
-            IntPtr actual = SDL3.TTF.RenderGlyphBlended((IntPtr)0x9028, 0x1F642, fg);
+            IntPtr actual = IntPtr.Zero;
+            foreach (ulong codepoint in new ulong[] { (ulong)uint.MaxValue + 1, 0x1F642 })
+            {
+                bool overflow = false;
+                try
+                {
+                    actual = SDL3.TTF.RenderGlyphBlended((IntPtr)0x9028, codepoint, fg);
+                }
+                catch (OverflowException)
+                {
+                    overflow = true;
+                }
+
+                TestAssert.Equal(codepoint > uint.MaxValue, overflow, "Only oversized code points must overflow.");
+            }
 
             TestAssert.Equal((IntPtr)0x9027, actual, "TTF.RenderGlyphBlended must return native surface.");
             TestAssert.Equal((IntPtr)0x9028, capturedFont, "TTF.RenderGlyphBlended must forward font.");
-            TestAssert.Equal(0x1F642ul, capturedULongValue, "TTF.RenderGlyphBlended must forward codepoint.");
+            TestAssert.Equal(0x1F642u, capturedUIntValue, "TTF.RenderGlyphBlended must forward codepoint.");
             TestAssert.Equal(fg, capturedForeground, "TTF.RenderGlyphBlended must forward foreground color.");
             TestAssert.Equal(1, capturedCallCount, "TTF.RenderGlyphBlended must call native hook once.");
         }
@@ -2499,13 +2519,6 @@ internal static class PInvokeTests
         return nextBool;
     }
 
-    private static int CaptureFontInReturnInt(in IntPtr font)
-    {
-        capturedFont = font;
-        capturedCallCount++;
-        return nextInt;
-    }
-
     private static void CaptureFontHorizontalAlignmentVoid(IntPtr font, SDL3.TTF.HorizontalAlignment align)
     {
         capturedFont = font;
@@ -2554,14 +2567,6 @@ internal static class PInvokeTests
         capturedString = value;
         capturedCallCount++;
         return nextUInt;
-    }
-
-    private static void CaptureTagToString(uint tag, out string value, UIntPtr size)
-    {
-        capturedUIntValue = tag;
-        capturedSize = size;
-        value = nextString;
-        capturedCallCount++;
     }
 
     private static bool CaptureFontUIntReturnBool(IntPtr font, uint value)
@@ -2676,7 +2681,7 @@ internal static class PInvokeTests
         return nextBool;
     }
 
-    private static bool CaptureMeasureString(IntPtr font, string text, UIntPtr length, int maxWidth, out int measuredWidth, out ulong measuredLength)
+    private static bool CaptureMeasureString(IntPtr font, string text, UIntPtr length, int maxWidth, out int measuredWidth, out UIntPtr measuredLength)
     {
         capturedFont = font;
         capturedString = text;
@@ -2770,15 +2775,6 @@ internal static class PInvokeTests
         capturedUIntValue = ch;
         capturedForeground = fg;
         capturedBackground = bg;
-        capturedCallCount++;
-        return nextPointer;
-    }
-
-    private static IntPtr CaptureRenderGlyphULong(IntPtr font, ulong ch, SDL3.SDL.Color fg)
-    {
-        capturedFont = font;
-        capturedULongValue = ch;
-        capturedForeground = fg;
         capturedCallCount++;
         return nextPointer;
     }
@@ -3158,7 +3154,6 @@ internal static class PInvokeTests
         nextFloatG = 0;
         nextFloatB = 0;
         nextFloatA = 0;
-        nextString = "";
         nextCount = 0;
         nextSubString = default;
         capturedFont = IntPtr.Zero;
@@ -3177,7 +3172,6 @@ internal static class PInvokeTests
         capturedProps = 0;
         capturedUIntValue = 0;
         capturedPreviousUIntValue = 0;
-        capturedULongValue = 0;
         capturedSize = UIntPtr.Zero;
         capturedLength = UIntPtr.Zero;
         capturedIntValue = 0;
@@ -3406,13 +3400,6 @@ internal static class PInvokeTests
         MethodInfo method = GetNativeMethod(methodName);
         AssertNativeImport(method, entryPoint);
         AssertParameterTypes(method, typeof(IntPtr), typeof(uint), typeof(SDL3.SDL.Color));
-    }
-
-    private static void AssertRenderGlyphULongImport(string methodName, string entryPoint)
-    {
-        MethodInfo method = GetNativeMethod(methodName);
-        AssertNativeImport(method, entryPoint);
-        AssertParameterTypes(method, typeof(IntPtr), typeof(ulong), typeof(SDL3.SDL.Color));
     }
 
     private static void AssertRenderTextStringWithBackgroundImport(string methodName, string entryPoint)
