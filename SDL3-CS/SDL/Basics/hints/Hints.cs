@@ -35,7 +35,7 @@ public static partial class SDL
     /// or user to give the library a hint as to how they would like the library to
     /// work.</para>
     /// </summary>
-    public static class Hints
+    public static partial class Hints
     {
         /// <summary>
         /// <para>Specify the behavior of Alt+Tab while the keyboard is grabbed.</para>
@@ -1903,6 +1903,7 @@ public static partial class SDL
         /// <since>This hint is available since SDL 3.2.0</since>
         public const string JoystickMFI = "SDL_JOYSTICK_MFI";
         
+#if !SDL_PREVIEW
         /// <summary>
         /// <para>A variable controlling whether the RAWINPUT joystick drivers should be used
         /// for better handling XInput-capable devices.</para>
@@ -1930,6 +1931,7 @@ public static partial class SDL
         /// <remarks>This hint should be set before a gamepad is opened.</remarks>
         /// <since>This hint is available since SDL 3.2.0</since>
         public const string JoystickRawinputCorrelateXInput = "SDL_JOYSTICK_RAWINPUT_CORRELATE_XINPUT";
+#endif
         
         /// <summary>
         /// <para>A variable controlling whether the ROG Chakram mice should show up as
@@ -1944,6 +1946,7 @@ public static partial class SDL
         /// <since>This hint is available since SDL 3.2.0</since>
         public const string JoystickROGChakram = "SDL_JOYSTICK_ROG_CHAKRAM";
         
+#if !SDL_PREVIEW
         /// <summary>
         /// <para>A variable controlling whether a separate thread should be used for
         /// handling joystick detection and raw input messages on Windows.</para>
@@ -1956,6 +1959,7 @@ public static partial class SDL
         /// <remarks>This hint should be set before SDL is initialized.</remarks>
         /// <since>This hint is available since SDL 3.2.0</since>
         public const string JoystickThread = "SDL_JOYSTICK_THREAD";
+#endif
         
         /// <summary>
         /// <para>A variable containing a list of throttle style controllers.</para>
@@ -1984,6 +1988,7 @@ public static partial class SDL
         /// <since>This hint is available since SDL 3.2.0</since>
         public const string JoystickThrottleDevicesExcluded = "SDL_JOYSTICK_THROTTLE_DEVICES_EXCLUDED";
         
+#if !SDL_PREVIEW
         /// <summary>
         /// <para>A variable controlling whether Windows.Gaming.Input should be used for
         /// controller handling.</para>
@@ -1996,6 +2001,7 @@ public static partial class SDL
         /// <remarks>This hint should be set before SDL is initialized.</remarks>
         /// <since>This hint is available since SDL 3.2.0</since>
         public const string JoystickWGI = "SDL_JOYSTICK_WGI";
+#endif
         
         /// <summary>
         /// <para>A variable containing a list of wheel style controllers.</para>
@@ -2577,6 +2583,7 @@ public static partial class SDL
         /// <since>This hint is available since SDL 3.4.2.</since>
         public const string OpenGLForceSrgbFramebuffer = "SDL_OPENGL_FORCE_SRGB_FRAMEBUFFER";
 
+#if !SDL_PREVIEW
         /// <summary>
         /// <para>Mechanism to specify openvr_api library location</para>
         /// <para>By default, when using the OpenVR driver, it will search for the API
@@ -2586,6 +2593,7 @@ public static partial class SDL
         /// </summary>
         /// <since>This hint is available since SDL 3.2.0</since>
         public const string OpenVRLibrary = "SDL_OPENVR_LIBRARY";
+#endif
         
         /// <summary>
         /// <para>A variable controlling which orientations are allowed on iOS/Android.</para>

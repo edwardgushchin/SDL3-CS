@@ -79,6 +79,10 @@ public static partial class SDL
         /// <summary>
         /// Texture supports reads and writes in the same compute shader. This is NOT equivalent to READ | WRITE.
         /// </summary>
-        ComputeStorageSimultaneousReadWrite = 1u << 6
+        ComputeStorageSimultaneousReadWrite = 1u << 6,
+#if SDL_PREVIEW
+        GraphicsStorageWrite = 1u << 7,
+        GraphicsStorageSimultaneousReadWrite = 1u << 8,
+#endif
     }
 }

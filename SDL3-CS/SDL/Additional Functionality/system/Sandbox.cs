@@ -35,6 +35,9 @@ public static partial class SDL
         UnknownContainer,
         Flatpak,
         Snap,
-        MacOS
+        MacOS,
+#if SDL_PREVIEW
+        Lomiri,
+#endif
     }
 }

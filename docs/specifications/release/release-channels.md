@@ -26,6 +26,25 @@ a stable release. Preserve its upstream “since SDL 3.6.0” text. Compile a co
 that calls the binding against each package set. Only Preview should compile and
 load it during that interval. Both Stable builds must expose the same API.
 
+### SDL 3.5.2 bindings
+
+`ShowNotification` requires a non-null title and accepts a null message.
+
+Preview replaces `JoystickThread` with `JoystickAsync` and omits
+`JoystickRawinput`, `JoystickRawinputCorrelateXInput`, `JoystickWGI` and
+`OpenVRLibrary`. Stable retains all five legacy hints.
+`GetCachePath` requires a non-null, non-empty organization. An empty
+organization returns a null pointer.
+
+Expose the new dynapi entries from SDL commit
+`280c04af1645d52b49c59f16d0bf767f5c015a93` only under `SDL_PREVIEW`.
+Use Cdecl, one-byte C booleans, UTF-8 for narrow strings and native
+`wchar_t` buffers for wide conversions. OpenXR handles occupy 64 bits.
+Keep native pointer lifetimes and release rules. A notification action
+occupies 128 bytes. Its label and identifier are caller-owned UTF-8 pointers.
+Use named Cdecl delegates so the Wiki can resolve the XML signatures.
+Keep callbacks alive until SDL has finished using them.
+
 ## Resolve one package set
 
 Resolve the [manifest](../../../.github/release-tools/release-manifest.json) once

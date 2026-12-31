@@ -86,6 +86,9 @@ public static partial class SDL
 
         /* 16-bit Floats */
         Half2,
-        Half4
+        Half4,
+#if SDL_PREVIEW
+        R10G10B10A2Unorm,
+#endif
     }
 }

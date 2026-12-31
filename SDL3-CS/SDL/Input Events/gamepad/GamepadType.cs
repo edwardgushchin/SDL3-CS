@@ -48,6 +48,13 @@ public static partial class SDL
         NintendoSwitchJoyconPair,
         GameCube,
         Steam,
+#if SDL_PREVIEW
+        NES,
+        SNES,
+        N64,
+        Wii,
+        SegaGenesis,
+#endif
         Count
     }
 }

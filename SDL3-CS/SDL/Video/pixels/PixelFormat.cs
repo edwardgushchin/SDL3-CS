@@ -380,6 +380,11 @@ public static partial class SDL
         /// <para>Planar mode: Y + U/V interleaved  (2 planes)</para>
         /// <code>DefinePixelFourCC('P', '0', '1', '0'),</code>
         /// </summary>
+#if SDL_PREVIEW
+        I444 = 0x34343449u,
+        I0FL = 0x4C463049u,
+        I4FL = 0x4C463449u,
+#endif
         P010 = 0x30313050u,
         
         /// <summary>

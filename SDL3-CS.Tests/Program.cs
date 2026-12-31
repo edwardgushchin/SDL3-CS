@@ -1,8 +1,35 @@
+using System.Runtime.InteropServices;
 using SDL3;
 
-if (args.SequenceEqual(["--channel-only"]))
+if (args.SequenceEqual(["--channel-only"]) || args.SequenceEqual(["--preview-imports"]))
 {
-    SDL3.Tests.SDL.Basics.Version.PInvokeTests.GetVersion_MatchesChannel();
+    if (args[0] == "--channel-only")
+    {
+        SDL3.Tests.SDL.Basics.Version.PInvokeTests.GetVersion_MatchesChannel();
+    }
+
+#if SDL_PREVIEW
+    const bool preview = true;
+#else
+    const bool preview = false;
+#endif
+    var hints = typeof(SDL3.SDL.Hints);
+    foreach (var name in new[] { "JoystickThread", "JoystickRawinput", "JoystickRawinputCorrelateXInput", "JoystickWGI", "OpenVRLibrary" })
+    {
+        SDL3.Tests.TestAssert.Equal(!preview, hints.GetField(name) != null, name);
+    }
+    SDL3.Tests.TestAssert.Equal(preview, hints.GetField("JoystickAsync") != null, "JoystickAsync");
+
+#if SDL_PREVIEW
+    if (OperatingSystem.IsWindows() && RuntimeInformation.ProcessArchitecture == Architecture.X64)
+    {
+        SDL3.Tests.PreviewImports.Run();
+    }
+    SDL3.Tests.SDL.InputEvents.Events.EventTypeTests.GroupBoundaries_MatchSupportedEvents();
+    SDL3.Tests.SDL.Video.Pixels.MacroTests.RunAll();
+#else
+    SDL3.Tests.TestAssert.Equal(true, typeof(SDL3.SDL).GetMethod("ShowNotification") == null, "Preview API leaked");
+#endif
     return;
 }
 
@@ -1390,9 +1417,13 @@ if ((int)SDL.GamepadType.Steam != (int)SDL.GamepadType.GameCube + 1)
     throw new InvalidOperationException("Unexpected Steam gamepad type value.");
 }
 
+#if SDL_PREVIEW
+if ((int)SDL.GamepadType.Count != (int)SDL.GamepadType.SegaGenesis + 1)
+#else
 if ((int)SDL.GamepadType.Count != (int)SDL.GamepadType.Steam + 1)
+#endif
 {
-    throw new InvalidOperationException("Unexpected gamepad type count after Steam insertion.");
+    throw new InvalidOperationException("Unexpected gamepad type count for this channel.");
 }
 
 Console.WriteLine("CreateAudioStream overload smoke test passed.");
