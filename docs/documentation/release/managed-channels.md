@@ -101,3 +101,37 @@ pwsh -NoProfile -File .github/release-tools/Test-ReleaseWorkflow.Tests.ps1
 pwsh -NoProfile -File .github/release-tools/Test-NativePackageRepack.Tests.ps1
 pwsh -NoProfile -File .github/release-tools/Test-PreviewVersions.Tests.ps1
 ```
+
+## Examples and Wiki
+
+Examples use Stable and a local wrapper by default. Android also uses the
+local bridge in this mode. Pass `-p:SDLChannel=Preview` to select the test
+versions from the reservation fixture. These packages require a test feed
+until publication. Every SDL package reference uses an exact NuGet range.
+
+Pass `-p:SDL3CSExampleUseLocalWrapper=false` to consume packages for both
+the wrapper and the Android bridge. The example build script accepts
+`-SDLChannel Preview -UsePackages` and checks the selected packages in
+`obj/project.assets.json`. Run the isolated restore and build test without
+publishing packages or installing an Android workload.
+
+```powershell
+./.github/release-tools/Test-ExampleProjects.Tests.ps1
+```
+
+Build the Release wrapper first. The Wiki test builds Preview and publishes
+both candidates to a temporary local Git repository. It checks that the
+Stable content hash, including the sidebar, survives the Preview update.
+
+```powershell
+dotnet build SDL3-CS -c Release -f net8.0 -p:GeneratePackageOnBuild=false
+./.github/wiki-tools/Test-WikiTools.Tests.ps1
+./.github/wiki-tools/Test-WikiReleaseContract.Tests.ps1
+```
+
+Use the same `-Channel` value for generation, validation, publication and
+published Wiki verification. Stable keeps [API-Reference](https://github.com/edwardgushchin/SDL3-CS/wiki/API-Reference).
+Preview uses `Preview-API-Reference` and `Preview-API-SDL` under the same Wiki
+URL. Its candidate directory is `artifacts/wiki/Preview-SDL3-CS`. Supply the
+Preview package version and release commit to the freshness check. Each
+channel has its own nine pages and content hash.

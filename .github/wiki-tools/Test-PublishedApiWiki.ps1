@@ -10,7 +10,9 @@ param(
     [string] $ExpectedGeneratedAtUtc,
     [ValidatePattern('^[0-9a-fA-F]{64}$')]
     [string] $ExpectedContentHash,
-    [switch] $KeepWorkingCopy
+    [switch] $KeepWorkingCopy,
+    [ValidateSet('Stable', 'Preview')]
+    [string] $Channel = 'Stable'
 )
 
 Set-StrictMode -Version Latest
@@ -45,6 +47,7 @@ try {
     }
 
     $validationParameters = @{
+        Channel = $Channel
         WikiPath = $clonePath
         ExpectedManagedVersion = $ExpectedManagedVersion
         ExpectedSourceCommit = $ExpectedSourceCommit
