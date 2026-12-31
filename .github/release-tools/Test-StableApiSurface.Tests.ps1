@@ -48,8 +48,15 @@ public static void StableMethod() {}
 #endif
 '@ | Set-Content -LiteralPath $file
     & $validator -SourceRoot $source -ManifestPath $manifest
+
+    # Preview validates the Stable component pins before checking reservations.
+    $previewManifest = Join-Path $fixture 'no-preview.json'
+    $release = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'release-manifest.json') -Raw |
+        ConvertFrom-Json -Depth 64
+    $release.preview.releases = @()
+    $release | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath $previewManifest
     try {
-        & $validator -SourceRoot $source -SDLChannel Preview *> $null
+        & $validator -SourceRoot $source -ManifestPath $previewManifest -SDLChannel Preview *> $null
         throw 'Preview without a reservation was accepted.'
     }
     catch {
