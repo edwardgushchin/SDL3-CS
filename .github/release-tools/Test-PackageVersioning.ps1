@@ -2,7 +2,9 @@
 [CmdletBinding()]
 param(
     [int] $PackageRevision = -1,
-    [string] $ManifestPath = (Join-Path $PSScriptRoot 'release-manifest.json')
+    [string] $ManifestPath = (Join-Path $PSScriptRoot 'release-manifest.json'),
+    [ValidateSet('Stable', 'Preview')]
+    [string] $SDLChannel = 'Stable'
 )
 
 . (Join-Path $PSScriptRoot 'Release.Common.ps1')
@@ -75,7 +77,7 @@ function Get-ExpectedComponentPackageRevision {
     return $effectiveRevision
 }
 
-$manifest = Get-ReleaseManifest -ManifestPath $ManifestPath
+$manifest = Get-ReleaseManifest -ManifestPath $ManifestPath -SDLChannel $SDLChannel -ValidatePins
 if ($PackageRevision -lt 0) {
     $PackageRevision = [int] $manifest.versioning.packageRevisionDefault
 }
@@ -192,8 +194,12 @@ foreach ($package in @($managedPackageRows + $nativePackageRows)) {
         Add-VersioningError "$($package.Project) PackageId '$packageId' does not match expected project package id '$expectedProjectPackageId' for computed package '$($package.Id)'."
     }
 
-    if ($versionPrefix -ne $package.ExpectedVersionPrefix) {
-        Add-VersioningError "$($package.Project) VersionPrefix '$versionPrefix' does not match $($package.VersionComponent) nativeVersion '$($package.ExpectedVersionPrefix)'."
+    $projectPrefix = $package.ExpectedVersionPrefix
+    if ($SDLChannel -eq 'Preview' -and $package.VersionComponent -eq 'SDL') {
+        $projectPrefix = $manifest.stableSdlVersion
+    }
+    if ($versionPrefix -ne $projectPrefix) {
+        Add-VersioningError "$($package.Project) VersionPrefix '$versionPrefix' does not match $($package.VersionComponent) project baseline '$projectPrefix'."
     }
 
     if ($explicitVersion -and $explicitVersion -ne $versionPrefix) {
@@ -211,6 +217,15 @@ foreach ($package in @($managedPackageRows + $nativePackageRows)) {
         -ComponentId $package.VersionComponent `
         -ReleaseRevision $PackageRevision
     $expectedPackageVersion = "$($package.ExpectedVersionPrefix).$effectivePackageRevision"
+    if ($SDLChannel -eq 'Preview') {
+        $effectivePackageRevision = 0
+        $expectedPackageVersion = $package.ExpectedVersionPrefix
+        if ($package.VersionComponent -ne 'SDL') {
+            $effectivePackageRevision = $manifest.preview.releases[-1].revisions.($package.VersionComponent)
+            $expectedPackageVersion += ".$effectivePackageRevision"
+        }
+        $expectedPackageVersion += "-preview.$($manifest.preview.releases[-1].number)"
+    }
     if ($computed[0].PackageVersion -ne $expectedPackageVersion) {
         Add-VersioningError "$($package.Id) computed PackageVersion '$($computed[0].PackageVersion)' does not match expected '$expectedPackageVersion'."
     }

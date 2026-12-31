@@ -2,12 +2,14 @@
 [CmdletBinding()]
 param(
     [string] $ManifestPath = (Join-Path $PSScriptRoot 'release-manifest.json'),
-    [switch] $SkipSourceCheckoutValidation
+    [switch] $SkipSourceCheckoutValidation,
+    [ValidateSet('Stable', 'Preview')]
+    [string] $SDLChannel = 'Stable'
 )
 
 . (Join-Path $PSScriptRoot 'Release.Common.ps1')
 
-$manifest = Get-ReleaseManifest -ManifestPath $ManifestPath
+$manifest = Get-ReleaseManifest -ManifestPath $ManifestPath -SDLChannel $SDLChannel -ValidatePins
 $repoRoot = Get-ReleaseRepoRoot
 $errors = New-Object System.Collections.Generic.List[string]
 
@@ -382,36 +384,9 @@ if ($componentIds.Count -ne ($componentIds | Select-Object -Unique).Count) {
     Add-ValidationError "Component ids must be unique."
 }
 
-$requiredComponentBaselines = [ordered]@{
-    SDL = [ordered]@{ sourceRef = '4efb4a0d95e8187a77f2574d197e6843e483c5bf'; nativeVersion = '3.4.22' }
-    SDL_image = [ordered]@{ sourceRef = '9c8724d8d375b5576571ab1da7dd4ae384406308'; nativeVersion = '3.4.10' }
-    SDL_mixer = [ordered]@{ sourceRef = '53390b72d605efddbd7385e6fcfcef592e9d82c0'; nativeVersion = '3.2.6' }
-    SDL_ttf = [ordered]@{ sourceRef = 'a1ce3670aec736ecbf0936c43f2f0cc53aa61e5b'; nativeVersion = '3.2.2' }
-    SDL_net = [ordered]@{ sourceRef = '1a84a2a6b9663572f77e2eb5348d42845bac0053'; nativeVersion = '3.2.0' }
-    SDL_shadercross = [ordered]@{ sourceRef = '45ffcfb83004651755c816c196666d0d7456ee63'; nativeVersion = '3.0.0' }
-}
-foreach ($requiredComponent in $requiredComponentBaselines.GetEnumerator()) {
-    $matches = @($manifest.components | Where-Object id -EQ $requiredComponent.Key)
-    if ($matches.Count -ne 1) {
-        Add-ValidationError "Manifest must declare component $($requiredComponent.Key) exactly once."
-        continue
-    }
-
-    if ([string]$matches[0].sourceRef -ne $requiredComponent.Value.sourceRef) {
-        Add-ValidationError "Component $($requiredComponent.Key) sourceRef must be exact commit $($requiredComponent.Value.sourceRef)."
-    }
-    if ([string]$matches[0].nativeVersion -ne $requiredComponent.Value.nativeVersion) {
-        Add-ValidationError "Component $($requiredComponent.Key) nativeVersion must be $($requiredComponent.Value.nativeVersion)."
-    }
-}
-
 $sdlComponents = @($manifest.components | Where-Object id -EQ 'SDL')
 if ($sdlComponents.Count -eq 1) {
-    if (-not $sdlComponents[0].PSObject.Properties.Name.Contains('sourceTag') -or
-        $sdlComponents[0].sourceTag -ne 'release-3.4.22') {
-        Add-ValidationError 'Component SDL sourceTag must be release-3.4.22.'
-    }
-    $expectedSdlRevisionArg = '-DSDL_REVISION=SDL-3.4.22-release-3.4.22'
+    $expectedSdlRevisionArg = "-DSDL_REVISION=SDL-$($sdlComponents[0].nativeVersion)-$($sdlComponents[0].sourceTag)"
     if (@($sdlComponents[0].cmakeArgs) -notcontains $expectedSdlRevisionArg) {
         Add-ValidationError "Component SDL must pin its exact release identity with cmake argument '$expectedSdlRevisionArg'."
     }
@@ -645,7 +620,7 @@ foreach ($requiredManagedPackage in @('SDL3-CS')) {
     }
 }
 
-$computedPackages = @(Get-ReleasePackageVersions -Manifest $manifest -PackageRevision 1)
+$computedPackages = @(Get-ReleasePackageVersions -Manifest $manifest -PackageRevision 0)
 $computedNativePackages = @($computedPackages | Where-Object { $_.Kind -eq 'native' })
 $expectedNativePlatformPackageIds = [ordered]@{
     Windows = 'SDL3-CS.Windows'

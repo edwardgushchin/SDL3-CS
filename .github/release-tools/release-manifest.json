@@ -1,5 +1,10 @@
 {
   "schemaVersion": 1,
+  "preview": {
+    "pins": {},
+    "occupied": [],
+    "releases": []
+  },
   "sourceRoot": "native-forks",
   "artifactsRoot": "artifacts/release",
   "configuration": "Release",
