@@ -101,8 +101,14 @@ try {
     $sha = 'a' * 40
     $first = New-TestBundle win-x64 Stable $sha
     foreach ($case in 'match', 'channel', 'sha', 'both') {
-        $channel = if ($case -in 'channel', 'both') { 'Preview' } else { 'Stable' }
-        $other = if ($case -in 'sha', 'both') { 'b' * 40 } else { $sha }
+        $channel = 'Stable'
+        $other = $sha
+        if ($case -in 'channel', 'both') {
+            $channel = 'Preview'
+        }
+        if ($case -in 'sha', 'both') {
+            $other = 'b' * 40
+        }
         $second = New-TestBundle linux-x64 $channel $other
         try {
             & "$PSScriptRoot/Test-NativeBundleSet.ps1" -BundlePath $first,$second -Components SDL -Rids win-x64,linux-x64 | Out-Null
