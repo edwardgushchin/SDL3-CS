@@ -171,3 +171,11 @@ Preview uses `Preview-API-Reference` and `Preview-API-SDL` under the same Wiki
 URL. Its candidate directory is `artifacts/wiki/Preview-SDL3-CS`. Supply the
 Preview package version and release commit to the freshness check. Each
 channel has its own nine pages and content hash.
+
+## Check Metal fence completion
+
+`Test-ReleaseReadiness.ps1` runs `Test-SDLMetalFenceSemantics.ps1` against the SDL commit selected by `SDLChannel`.
+The check reads `src/gpu/metal/SDL_gpu_metal.m` with Git and compares the query and helper bodies after folding whitespace.
+Stable checks for a negated busy result. Preview accepts Completed or Error as a finished command buffer.
+If the upstream code changes, review both functions before updating the expected bodies and their regression tests.
+This source check does not exercise a Metal device.
