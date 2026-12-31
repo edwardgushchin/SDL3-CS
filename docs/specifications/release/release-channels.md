@@ -121,3 +121,14 @@ manifest digest, package set or run, including after archive extraction.
 Preview must use the full matrix on the verified main commit even for validation.
 Publish both targets together. GitHub must mark the release as a prerelease
 and keep Latest unchanged. See the [release guide](../../documentation/release/managed-channels.md).
+
+## Examples and Wiki
+
+Examples default to Stable and local wrapper projects. Explicit Preview uses
+the reservation fixture until publication. Pin each NuGet reference to its
+exact version. Package mode must resolve the wrapper and Android bridge as
+packages and fail when only newer versions exist.
+
+Keep Stable Wiki URLs and sidebar intact. Generate Preview from its own
+assembly and XML with separate page names, internal links and content hash.
+Validate and update only the selected set in a shared Wiki.

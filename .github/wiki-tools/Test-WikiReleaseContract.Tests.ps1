@@ -32,4 +32,12 @@ Assert-Contains -Text $publisher -Expected '-ExpectedSourceCommit $releaseTarget
 Assert-Contains -Text $policy -Expected 'GitHub Wiki' -Description 'release policy Wiki section'
 Assert-Contains -Text $policy -Expected 'A Wiki publication failure' -Description 'release policy fail-closed Wiki rule'
 
+foreach ($tool in 'Generate-ApiWiki', 'Test-ApiWiki', 'Publish-ApiWiki', 'Test-PublishedApiWiki') {
+    $parameter = (Get-Command "$PSScriptRoot/$tool.ps1").Parameters['Channel']
+    $allowed = $parameter.Attributes | Where-Object { $_ -is [Management.Automation.ValidateSetAttribute] }
+    if (($allowed.ValidValues -join ',') -cne 'Stable,Preview') {
+        throw "$tool must support Stable and Preview."
+    }
+}
+
 Write-Host 'Wiki release contract tests passed.'
