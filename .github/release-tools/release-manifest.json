@@ -11,6 +11,11 @@
         "tag": "preview-3.5.2",
         "sourceRef": "280c04af1645d52b49c59f16d0bf767f5c015a93",
         "number": 1,
+        "androidCompileSdkVersion": "36",
+        "androidPlatformArchiveUrl": "https://dl.google.com/android/repository/platform-36_r02.zip",
+        "androidPlatformArchiveSha256": "37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e",
+        "androidPlatformJarSha256": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a",
+        "androidBridgeJarSha256": "b86b26f77f5ac9bf9a37a6e7e35890654742a305cb4bb530a72aa422d5f8b546",
         "revisions": {
           "SDL_image": 12,
           "SDL_mixer": 1,

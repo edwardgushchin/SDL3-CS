@@ -320,6 +320,47 @@ function Get-ReleaseManifest {
     return $manifest
 }
 
+function Get-RequiredReleaseToolchains {
+    param([Parameter(Mandatory)] $Manifest)
+
+    $requiredToolchains = [ordered]@{
+        androidNdkVersion = '28.2.13676358'
+        androidCompileSdkVersion = '35'
+        androidPlatformArchiveUrl = 'https://dl.google.com/android/repository/platform-35_r02.zip'
+        androidPlatformArchiveSha256 = '0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0'
+        androidPlatformJarSha256 = '4566663c3876e022b4fa4ced8c8697c4ab1688267f090114fd92d027b32e619b'
+        androidBridgeJarSha256 = '50ba4bfa384f74f44a3b43e8c29a3d2b6e6e15881353075ce94b188126f9aa17'
+        androidBridgeJavaRelease = '11'
+        androidBridgeSetupJavaVersion = '11.0.32+9'
+        androidBridgeJavacVersion = '11.0.32'
+        androidBuildToolsVersion = '35.0.0'
+        bundletoolVersion = '1.18.3'
+        bundletoolSha256 = 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29'
+        android16KbSystemImage = 'system-images;android-35;google_apis_ps16k;x86_64'
+        appleXcodeVersion = '26.6'
+        appleXcodeBuild = '17F113'
+        appleDotnetSdkVersion = '10.0.302'
+        appleDotnetWorkloadVersion = '10.0.302.1'
+    }
+    if ($Manifest.PSObject.Properties['stableSdlVersion']) {
+        $pins = Get-PreviewAndroidBridgePins
+        foreach ($key in $pins.Keys) {
+            $requiredToolchains[$key] = $pins[$key]
+        }
+    }
+    return $requiredToolchains
+}
+
+function Get-PreviewAndroidBridgePins {
+    return @{
+        androidCompileSdkVersion = '36'
+        androidPlatformArchiveUrl = 'https://dl.google.com/android/repository/platform-36_r02.zip'
+        androidPlatformArchiveSha256 = '37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e'
+        androidPlatformJarSha256 = 'd9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a'
+        androidBridgeJarSha256 = 'b86b26f77f5ac9bf9a37a6e7e35890654742a305cb4bb530a72aa422d5f8b546'
+    }
+}
+
 function Set-ReleasePreview {
     param($Manifest, $SDL)
 
@@ -367,6 +408,7 @@ function Set-ReleasePreview {
     }
 
     $byTag = @{}
+    $bridgePins = Get-PreviewAndroidBridgePins
     foreach ($entry in $preview.releases) {
         if ($entry.tag -isnot [string] -or $entry.tag -cnotmatch '\Apreview-(3\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))\z' -or
             [version]$Matches[1] -lt [version]'3.5.2') {
@@ -387,7 +429,7 @@ function Set-ReleasePreview {
         if ($entry.number -isnot [long] -or $entry.number -ne $number) {
             throw "Expected Preview number $number for $($entry.tag)."
         }
-        if (@($entry.PSObject.Properties.Name).Count -ne 4) {
+        if (@($entry.PSObject.Properties.Name).Count -ne (4 + $bridgePins.Count)) {
             throw 'Unexpected Preview fields. Use one revision per component.'
         }
         if (@($entry.revisions.PSObject.Properties).Count -ne $Manifest.components.Count - 1) {
@@ -422,6 +464,13 @@ function Set-ReleasePreview {
             }
         }
         $byTag[$entry.tag] = $entry
+    }
+
+    foreach ($key in $bridgePins.Keys) {
+        if ($entry.$key -isnot [string] -or $entry.$key -cne $bridgePins[$key]) {
+            throw "Invalid Preview Android bridge pin: $key."
+        }
+        $Manifest.toolchains.$key = $entry.$key
     }
 
     $net = Get-ReleaseComponent -Manifest $Manifest -Component SDL_net

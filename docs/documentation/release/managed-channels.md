@@ -107,9 +107,14 @@ variable after the check. Use `main`, the verified 40-digit `expected_sha`
 (`-ExpectedSha`), revision zero and an empty RID filter. Leave both publication
 switches off for validation. Managed-only and selective repacks use Stable.
 
-The workflow exports `SDLChannel` to PowerShell and MSBuild. Reserve the
-deterministic bridge SHA-256 in the last Preview release entry as
-`androidBridgeJarSha256`. Assembly validates the generated JAR and includes
+The workflow exports `SDLChannel` to PowerShell and MSBuild. Stable uses API 35
+and the tracked JAR. For SDL 3.5.2 Preview, `Get-ReleaseManifest` takes
+`androidCompileSdkVersion` (36), `androidPlatformArchiveUrl`,
+`androidPlatformArchiveSha256`, `androidPlatformJarSha256` and
+`androidBridgeJarSha256` from the last Preview reservation. The workflow
+checks the platform archive and its `android.jar`, rebuilds twice with
+Temurin 11.0.32+9 and checks the pinned bridge hash before copying the
+candidate to `artifacts/Preview/Android/SDL3Bridge.jar`. Assembly validates the generated JAR and includes
 it in the archive for the production check. Each bundle and receipt records
 the checkout SHA, channel, run ID, package versions and SHA-256 of the UTF-8
 manifest with LF endings. Apple and Android consumers check the assembly job's
