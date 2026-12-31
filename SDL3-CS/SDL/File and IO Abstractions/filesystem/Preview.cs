@@ -59,6 +59,6 @@ public static partial class SDL
     /// <seealso cref="GetBasePath"/>
     [LibraryImport(SDLLibrary, EntryPoint = "SDL_GetCachePath", StringMarshalling = StringMarshalling.Utf8)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial IntPtr GetCachePath(string? org, string app);
+    public static partial IntPtr GetCachePath(string org, string app);
 }
 #endif

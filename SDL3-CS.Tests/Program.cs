@@ -9,6 +9,18 @@ if (args.SequenceEqual(["--channel-only"]) || args.SequenceEqual(["--preview-imp
     }
 
 #if SDL_PREVIEW
+    const bool preview = true;
+#else
+    const bool preview = false;
+#endif
+    var hints = typeof(SDL3.SDL.Hints);
+    foreach (var name in new[] { "JoystickThread", "JoystickRawinput", "JoystickRawinputCorrelateXInput", "JoystickWGI", "OpenVRLibrary" })
+    {
+        SDL3.Tests.TestAssert.Equal(!preview, hints.GetField(name) != null, name);
+    }
+    SDL3.Tests.TestAssert.Equal(preview, hints.GetField("JoystickAsync") != null, "JoystickAsync");
+
+#if SDL_PREVIEW
     if (OperatingSystem.IsWindows() && RuntimeInformation.ProcessArchitecture == Architecture.X64)
     {
         SDL3.Tests.PreviewImports.Run();

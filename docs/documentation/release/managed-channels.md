@@ -35,6 +35,13 @@ pointer and count zero for a notification without buttons. A missing title
 returns zero. Read `SDL.GetError()` for the reason. The action array uses
 128-byte elements. Keep its UTF-8 strings alive through the call.
 
+In Preview, use `SDL.Hints.JoystickAsync` instead of `JoystickThread`.
+Set it to `"1"` before initialization to receive joystick updates on a
+background thread. Connected devices then arrive through hotplug events.
+Preview also removes `JoystickRawinput`, `JoystickRawinputCorrelateXInput`,
+`JoystickWGI` and `OpenVRLibrary`. Stable keeps these settings.
+
+Pass a non-empty organization name to `SDL.GetCachePath`.
 `SDL.EncodeURL` and `SDL.GetCachePath` return owned pointers. Check for
 zero, copy the UTF-8 text and call `SDL.Free` in a finally block. Thread and
 form factor names are borrowed. Pair `AlignedAllocZero` with `AlignedFree`.

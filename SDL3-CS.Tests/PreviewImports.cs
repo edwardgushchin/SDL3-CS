@@ -183,6 +183,24 @@ internal static unsafe partial class PreviewImports
             var renderer = Api.CreateSoftwareRenderer(surface);
             try
             {
+                float initial;
+                float current;
+                TestAssert.Equal(true, Api.GetRenderHDRHeadroom(renderer, &initial), "Read default HDR");
+                TestAssert.Equal(true, Api.SetRenderHDRHeadroom(renderer, 2f), "Override HDR");
+                TestAssert.Equal(true, Api.GetRenderHDRHeadroom(renderer, &current), "Read override");
+                // SDL skips HDR property updates for a renderer without a window.
+                TestAssert.Equal(1f, initial, "Software SDR default");
+                TestAssert.Equal(initial, current, "Windowless output remains SDR");
+                TestAssert.Equal(false, Api.SetRenderHDRHeadroom(renderer, 0.5f), "Invalid HDR");
+                TestAssert.Equal(true, Api.GetRenderHDRHeadroom(renderer, &current), "Read after rejection");
+                TestAssert.Equal(initial, current, "Preserve SDR output");
+                TestAssert.Equal(true, Api.SetRenderHDRHeadroom(renderer, 0f), "Reset HDR");
+                TestAssert.Equal(true, Api.GetRenderHDRHeadroom(renderer, &current), "Read reset HDR");
+                TestAssert.Equal(initial, current, "Restore default");
+
+                CheckImageStream(Api.LoadJPGIO, Api.DestroySurface);
+                CheckImageStream((io, close) => Api.LoadTextureIO(renderer, io, close), Api.DestroyTexture);
+
                 var rect = new Api.FRect { X = 1.5f, Y = 2, W = 12, H = 14 };
                 Api.FRect actual;
                 TestAssert.Equal(true, Api.SetRenderViewportFloat(renderer, &rect), "Set viewport");
@@ -204,6 +222,44 @@ internal static unsafe partial class PreviewImports
         finally
         {
             Api.DestroySurface(surface);
+        }
+    }
+
+    private static void CheckImageStream(Func<IntPtr, bool, IntPtr> load, Action<IntPtr> destroy)
+    {
+        // One gray pixel in a baseline JPEG with single-symbol Huffman tables.
+        var jpeg = Convert.FromBase64String(
+            "/9j/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/" +
+            "wAALCAABAAEBAREA/8QAJgABAAAAAAAAAAAAAAAAAAAAABABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQAAPwA//9k=");
+        foreach (var valid in new[] { true, false })
+        {
+            byte[] data = valid ? jpeg : [0, 1, 2, 3];
+            fixed (byte* bytes = data)
+            {
+                foreach (var close in new[] { false, true })
+                {
+                    var io = Api.IOFromConstMem((IntPtr)bytes, (nuint)data.Length);
+                    var props = Api.GetIOProperties(io);
+                    TestAssert.Equal(true, Api.SetBooleanProperty(props, "open", true), "Mark stream");
+                    var image = load(io, close);
+                    try
+                    {
+                        TestAssert.Equal(valid, image != IntPtr.Zero, "Decode image");
+                        TestAssert.Equal(!close, Api.HasProperty(props, "open"), "Stream ownership");
+                    }
+                    finally
+                    {
+                        if (image != IntPtr.Zero)
+                        {
+                            destroy(image);
+                        }
+                        if (!close)
+                        {
+                            TestAssert.Equal(true, Api.CloseIO(io), "Caller closes stream");
+                        }
+                    }
+                }
+            }
         }
     }
 

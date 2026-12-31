@@ -28,6 +28,12 @@ load it during that interval. Both Stable builds must expose the same API.
 
 ### SDL 3.5.2 bindings
 
+Preview replaces `JoystickThread` with `JoystickAsync` and omits
+`JoystickRawinput`, `JoystickRawinputCorrelateXInput`, `JoystickWGI` and
+`OpenVRLibrary`. Stable retains all five legacy hints.
+`GetCachePath` requires a non-null, non-empty organization. An empty
+organization returns a null pointer.
+
 Expose the new dynapi entries from SDL commit
 `280c04af1645d52b49c59f16d0bf767f5c015a93` only under `SDL_PREVIEW`.
 Use Cdecl, one-byte C booleans, UTF-8 for narrow strings and native
