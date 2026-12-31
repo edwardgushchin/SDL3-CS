@@ -13,8 +13,8 @@ function Test-BridgeSelection {
     $project = 'SDL3-CS.NativePackages/SDL3-CS.Android/SDL3-CS.Android.csproj'
     $items = dotnet msbuild $project "-p:SDLChannel=$Channel" -getItem:AndroidLibrary | ConvertFrom-Json
     $jars = @($items.Items.AndroidLibrary)
-    if ($jars.Count -ne 1 -or $jars[0].FullPath -ne [IO.Path]::GetFullPath($Expected)) {
-        throw "Unexpected $Channel Android bridge path."
+    if ($jars.Count -ne 1 -or $jars[0].FullPath -ne [IO.Path]::GetFullPath($Expected, $PWD.Path)) {
+        throw "Expected one $Channel bridge at $Expected, got [$($jars.FullPath -join ', ')]."
     }
 }
 
@@ -48,7 +48,7 @@ try {
     }
     $archive = [IO.Compression.ZipFile]::OpenRead($path)
     try {
-        [IO.Compression.ZipFileExtensions]::ExtractToFile($archive.GetEntry('SDL3.dll'), "$preview/SDL3.dll", $true)
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($archive.GetEntry('SDL3.dll'), (Join-Path $PWD "$preview/SDL3.dll"), $true)
     }
     finally {
         $archive.Dispose()
