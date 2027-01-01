@@ -6,8 +6,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $validator = Join-Path $PSScriptRoot 'Test-SDLMetalFenceSemantics.ps1'
-$repositoryRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-$tempParent = Join-Path $repositoryRoot '.agents/sdl-metal-fence-tests'
+$originalChannel = $env:SDLChannel
+$tempParent = [System.IO.Path]::GetTempPath()
 $tempRoot = Join-Path $tempParent ([guid]::NewGuid().ToString('N'))
 $fixtureRepository = Join-Path $tempRoot 'SDL'
 
@@ -22,36 +22,54 @@ function Invoke-FixtureGit {
 }
 
 function Get-MetalSource {
-    param([Parameter(Mandatory)][bool] $Corrected)
+    param([string] $Helper, [string] $First, [string] $Second, [string] $Query)
 
-    $queryReturn = if ($Corrected) { '    return !METAL_INTERNAL_IsFenceBusy(metalFence);' } else { '    return METAL_INTERNAL_IsFenceBusy(metalFence);' }
     return @"
-static bool METAL_INTERNAL_IsFenceBusy(MetalFence *fence)
+static bool METAL_INTERNAL_IsFence${Helper}(MetalFence *fence)
 {
     MTLCommandBufferStatus status = fence->commandBuffer.status;
-    return status == MTLCommandBufferStatusCommitted || status == MTLCommandBufferStatusScheduled;
+    return status == MTLCommandBufferStatus${First} || status == MTLCommandBufferStatus${Second};
 }
 
 static bool METAL_QueryFence(SDL_GPURenderer *driverData, SDL_GPUFence *fence)
 {
     MetalFence *metalFence = (MetalFence *)fence;
-$queryReturn
+    return ${Query}(metalFence);
 }
 "@
 }
 
-function Write-FixtureManifest {
-    param([Parameter(Mandatory)][string] $Path, [Parameter(Mandatory)][string] $SourceRef)
+function Test-Fixture {
+    param([string] $Channel, [string] $Source, [string] $ExpectedError)
 
-    [ordered]@{
-        schemaVersion = 1
-        sourceRoot = 'native-forks'
-        components = @([ordered]@{
-            id = 'SDL'
-            sourceRef = $SourceRef
-            sourceFolder = 'SDL'
-        })
-    } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $Path -Encoding utf8NoBOM
+    $env:SDLChannel = $Channel
+    $path = Join-Path $fixtureRepository 'src/gpu/metal/SDL_gpu_metal.m'
+    Set-Content -LiteralPath $path -Value $Source -Encoding utf8NoBOM
+    Invoke-FixtureGit @('add', 'src/gpu/metal/SDL_gpu_metal.m') | Out-Null
+    Invoke-FixtureGit @('commit', '--quiet', '-m', "$Channel fence fixture") | Out-Null
+    $ref = Invoke-FixtureGit @('rev-parse', 'HEAD')
+
+    $manifest = Get-Content (Join-Path $PSScriptRoot 'release-manifest.json') -Raw | ConvertFrom-Json
+    if ($Channel -eq 'Preview') {
+        $entry = $manifest.preview.releases[-1]
+        $manifest.preview.pins.($entry.tag) = $ref
+        $entry.sourceRef = $ref
+    }
+    else {
+        ($manifest.components | Where-Object id -eq 'SDL').sourceRef = $ref
+    }
+    $file = Join-Path $tempRoot 'manifest.json'
+    $manifest | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath $file -Encoding utf8NoBOM
+
+    if ($ExpectedError) {
+        Assert-ValidationFails -ExpectedMessage $ExpectedError -Action {
+            & $validator -ManifestPath $file -SourceRoot $fixtureRepository *> $null
+        }
+    }
+    else {
+        Set-Content -LiteralPath $path -Value '// Uncommitted local changes'
+        & $validator -ManifestPath $file -SourceRoot $fixtureRepository
+    }
 }
 
 function Assert-ValidationFails {
@@ -75,32 +93,25 @@ try {
     Invoke-FixtureGit @('config', 'user.name', 'SDL3-CS Test') | Out-Null
     Invoke-FixtureGit @('config', 'user.email', 'sdl3-cs-test@example.invalid') | Out-Null
 
-    Set-Content -LiteralPath (Join-Path $fixtureRepository 'src/gpu/metal/SDL_gpu_metal.m') -Encoding utf8NoBOM -Value (Get-MetalSource -Corrected $false)
-    Invoke-FixtureGit @('add', 'src/gpu/metal/SDL_gpu_metal.m') | Out-Null
-    Invoke-FixtureGit @('commit', '--quiet', '-m', 'regressed upstream source') | Out-Null
-    $badSourceRef = Invoke-FixtureGit @('rev-parse', 'HEAD')
+    $stable = Get-MetalSource Busy Committed Scheduled '!METAL_INTERNAL_IsFenceBusy'
+    $preview = Get-MetalSource Finished Completed Error 'METAL_INTERNAL_IsFenceFinished'
+    $queryError = 'completion-semantics regression'
 
-    Set-Content -LiteralPath (Join-Path $fixtureRepository 'src/gpu/metal/SDL_gpu_metal.m') -Encoding utf8NoBOM -Value (Get-MetalSource -Corrected $true)
-    Invoke-FixtureGit @('add', 'src/gpu/metal/SDL_gpu_metal.m') | Out-Null
-    Invoke-FixtureGit @('commit', '--quiet', '-m', 'upstream fence fix') | Out-Null
-    $goodSourceRef = Invoke-FixtureGit @('rev-parse', 'HEAD')
-
-    $goodManifest = Join-Path $tempRoot 'good-manifest.json'
-    Write-FixtureManifest -Path $goodManifest -SourceRef $goodSourceRef
-    & $validator -ManifestPath $goodManifest -SourceRoot $fixtureRepository
-
-    Set-Content -LiteralPath (Join-Path $fixtureRepository 'src/gpu/metal/SDL_gpu_metal.m') -Encoding utf8NoBOM -Value (Get-MetalSource -Corrected $false)
-    & $validator -ManifestPath $goodManifest -SourceRoot $fixtureRepository
-
-    $badManifest = Join-Path $tempRoot 'bad-manifest.json'
-    Write-FixtureManifest -Path $badManifest -SourceRef $badSourceRef
-    Assert-ValidationFails -ExpectedMessage 'completion-semantics regression' -Action {
-        & $validator -ManifestPath $badManifest -SourceRoot $fixtureRepository *> $null
-    }
+    Test-Fixture Stable $stable
+    Test-Fixture Stable ($stable.Replace('!METAL', 'METAL')) $queryError
+    Test-Fixture Stable ($stable.Replace('Scheduled', 'Completed')) 'IsFenceBusy'
+    Test-Fixture Preview $preview
+    Test-Fixture Preview ($preview.Replace('return METAL', 'return !METAL')) $queryError
+    Test-Fixture Preview ($preview.Replace('Error', 'Scheduled')) 'IsFenceFinished'
+    Test-Fixture Preview ($preview.Replace('Completed', 'Committed')) 'IsFenceFinished'
+    Test-Fixture Preview ($preview.Replace('IsFenceFinished', 'IsFenceReady')) $queryError
+    Test-Fixture Preview $stable $queryError
+    Test-Fixture Stable $preview $queryError
 
     Write-Host 'SDL Metal fence semantics tests passed.'
 }
 finally {
+    $env:SDLChannel = $originalChannel
     if (Test-Path -LiteralPath $tempRoot) {
         $relative = [System.IO.Path]::GetRelativePath([System.IO.Path]::GetFullPath($tempParent), [System.IO.Path]::GetFullPath($tempRoot))
         if ([System.IO.Path]::IsPathRooted($relative) -or $relative.StartsWith('..')) {

@@ -166,3 +166,10 @@ packages and fail when only newer versions exist.
 Keep Stable Wiki URLs and sidebar intact. Generate Preview from its own
 assembly and XML with separate page names, internal links and content hash.
 Validate and update only the selected set in a shared Wiki.
+
+## Metal fence completion
+
+Release preflight must read the Metal implementation at the selected SDL commit, even if the checkout has local edits.
+Stable must negate `METAL_INTERNAL_IsFenceBusy`, which tests for Committed or Scheduled.
+Preview must return `METAL_INTERNAL_IsFenceFinished` directly. Both Completed and Error are terminal states.
+Reject any other query or helper implementation, including the other channel's predicate.
