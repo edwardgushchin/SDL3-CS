@@ -255,12 +255,6 @@ $expectedVersionParts = @([int]$Matches[1], [int]$Matches[2], [int]$Matches[3])
 $expectedCompileSdk = [int](Get-RequiredToolchainValue -Manifest $manifest -Name 'androidCompileSdkVersion')
 $expectedPlatformHash = ([string](Get-RequiredToolchainValue -Manifest $manifest -Name 'androidPlatformJarSha256')).ToLowerInvariant()
 $expectedBridgeHash = ([string](Get-RequiredToolchainValue -Manifest $manifest -Name 'androidBridgeJarSha256')).ToLowerInvariant()
-if ($env:SDLChannel -eq 'Preview' -and !$SkipPinnedJarHashValidation) {
-    $expectedBridgeHash = $manifest.preview.releases[-1].androidBridgeJarSha256
-    if ($expectedBridgeHash -isnot [string] -or $expectedBridgeHash -cnotmatch '\A[a-f0-9]{64}\z') {
-        throw 'Preview requires the reserved Android bridge SHA-256.'
-    }
-}
 $expectedJavaRelease = [int](Get-RequiredToolchainValue -Manifest $manifest -Name 'androidBridgeJavaRelease')
 $expectedJavacVersion = [string](Get-RequiredToolchainValue -Manifest $manifest -Name 'androidBridgeJavacVersion')
 $expectedClassMajor = $expectedJavaRelease + 44

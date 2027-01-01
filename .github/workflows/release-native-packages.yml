@@ -198,7 +198,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           . ./.github/release-tools/Release.Common.ps1
-          $manifest = Get-ReleaseManifest
+          $manifest = Get-ReleaseManifest -SDLChannel $env:SDLChannel
           if (-not $manifest.toolchains.androidNdkVersion -or [string]$manifest.toolchains.androidNdkVersion -notmatch '^\d+\.\d+\.\d+$') {
             throw 'Release manifest must declare an exact stable toolchains.androidNdkVersion SDK revision.'
           }
@@ -556,11 +556,14 @@ jobs:
             -VerifyDeterministic
           $trackedPath = 'SDL3-CS.NativePackages/SDL3-CS.Android/SDL3Bridge.jar'
           if ($env:SDLChannel -eq 'Preview') {
+            ./.github/release-tools/Test-AndroidBridgeJar.ps1 -JarPath $candidatePath -SourceRoot 'native-forks/SDL'
             $trackedPath = 'artifacts/Preview/Android/SDL3Bridge.jar'
             New-Item -ItemType Directory -Path (Split-Path $trackedPath -Parent) -Force | Out-Null
             Copy-Item -LiteralPath $candidatePath -Destination $trackedPath
           }
-          ./.github/release-tools/Test-AndroidBridgeJar.ps1 -JarPath $candidatePath -SourceRoot 'native-forks/SDL' -SkipPinnedJarHashValidation
+          else {
+            ./.github/release-tools/Test-AndroidBridgeJar.ps1 -JarPath $candidatePath -SourceRoot 'native-forks/SDL' -SkipPinnedJarHashValidation
+          }
           ./.github/release-tools/Test-AndroidBridgeJar.ps1 -JarPath $trackedPath -SourceRoot 'native-forks/SDL'
 
       - name: Setup Java for Android package build

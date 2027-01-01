@@ -83,25 +83,8 @@ foreach ($job in 'apple-consumer', 'android-consumer', 'publish') {
     $jobText = Get-WorkflowJobText -Text $workflowText -JobName $job
     Assert-WorkflowContains -Text $jobText -Expected 'RELEASE_PACKAGE_HASH: ${{ needs.assemble.outputs.package_hash }}' -Description "$job assembly binding"
 }
-$requiredToolchains = [ordered]@{
-    androidNdkVersion = '28.2.13676358'
-    androidCompileSdkVersion = '35'
-    androidPlatformArchiveUrl = 'https://dl.google.com/android/repository/platform-35_r02.zip'
-    androidPlatformArchiveSha256 = '0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0'
-    androidPlatformJarSha256 = '4566663c3876e022b4fa4ced8c8697c4ab1688267f090114fd92d027b32e619b'
-    androidBridgeJarSha256 = '50ba4bfa384f74f44a3b43e8c29a3d2b6e6e15881353075ce94b188126f9aa17'
-    androidBridgeJavaRelease = '11'
-    androidBridgeSetupJavaVersion = '11.0.32+9'
-    androidBridgeJavacVersion = '11.0.32'
-    androidBuildToolsVersion = '35.0.0'
-    bundletoolVersion = '1.18.3'
-    bundletoolSha256 = 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29'
-    android16KbSystemImage = 'system-images;android-35;google_apis_ps16k;x86_64'
-    appleXcodeVersion = '26.6'
-    appleXcodeBuild = '17F113'
-    appleDotnetSdkVersion = '10.0.302'
-    appleDotnetWorkloadVersion = '10.0.302.1'
-}
+$requiredToolchains = Get-RequiredReleaseToolchains -Manifest $manifest
+
 $resolvedToolchains = @{}
 foreach ($toolchain in $requiredToolchains.GetEnumerator()) {
     $value = ''
@@ -159,7 +142,7 @@ foreach ($job in @('native', 'assemble', 'android-consumer', 'publish', 'managed
 }
 
 $plan = Get-WorkflowJobText -Text $workflowText -JobName 'plan'
-Assert-WorkflowContains -Text $plan -Expected '$manifest = Get-ReleaseManifest' -Description 'plan job manifest load'
+Assert-WorkflowContains -Text $plan -Expected '$manifest = Get-ReleaseManifest -SDLChannel $env:SDLChannel' -Description 'plan job manifest load'
 Assert-WorkflowContains -Text $workflowText -Expected '$manifest.rids | ForEach-Object' -Description 'plan job RID enumeration'
 Assert-WorkflowContains -Text $workflowText -Expected 'rid = $_.rid' -Description 'plan job RID field'
 Assert-WorkflowContains -Text $workflowText -Expected 'runner = $_.runner' -Description 'plan job runner field'
@@ -299,6 +282,16 @@ $packageJavaSetup = @(
     "          java-version: '21'"
 ) -join "`n"
 Assert-WorkflowContains -Text $assemblyWorkflowText -Expected $packageJavaSetup -Description 'assembly SHA-pinned Java 21 setup for Android packages'
+foreach ($inputName in 'android_compile_sdk_version', 'android_platform_archive_url', 'android_platform_archive_sha256', 'android_platform_jar_sha256') {
+    $binding = $inputName.ToUpperInvariant() + ': ${{ needs.plan.outputs.' + $inputName + ' }}'
+    Assert-WorkflowContains -Text $assemblyWorkflowText -Expected $binding -Description "Android bridge input $inputName"
+}
+$previewBridge = @(
+    '          if ($env:SDLChannel -eq ''Preview'') {'
+    '            ./.github/release-tools/Test-AndroidBridgeJar.ps1 -JarPath $candidatePath -SourceRoot ''native-forks/SDL'''
+    '            $trackedPath = ''artifacts/Preview/Android/SDL3Bridge.jar'''
+) -join "`n"
+Assert-WorkflowContains -Text $assemblyWorkflowText -Expected $previewBridge -Description 'pinned Preview bridge before staging'
 $bridgeBuildIndex = $workflowText.IndexOf('./.github/release-tools/Build-AndroidBridgeJar.ps1', [System.StringComparison]::Ordinal)
 $androidPackageJavaIndex = $workflowText.IndexOf('Setup Java for Android package build', [System.StringComparison]::Ordinal)
 $assemblyIndex = $workflowText.IndexOf('./.github/release-tools/Invoke-ReleaseAssembly.ps1 @params', [System.StringComparison]::Ordinal)

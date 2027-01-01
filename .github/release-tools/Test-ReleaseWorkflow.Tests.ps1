@@ -29,6 +29,20 @@ function Assert-WorkflowValidationFails {
     }
 }
 
+. (Join-Path $PSScriptRoot 'Release.Common.ps1')
+$preview = Get-ReleaseManifest -ManifestPath $ManifestPath -SDLChannel Preview
+$stable = Get-ReleaseManifest -ManifestPath $ManifestPath -SDLChannel Stable
+if ($preview.toolchains.androidCompileSdkVersion -cne '36' -or
+    $stable.toolchains.androidCompileSdkVersion -cne '35') {
+    throw 'Expected Android API 36 for Preview and 35 for Stable.'
+}
+foreach ($key in 'androidPlatformArchiveUrl', 'androidPlatformArchiveSha256', 'androidPlatformJarSha256', 'androidBridgeJarSha256') {
+    if ($preview.toolchains.$key -cne $preview.preview.releases[-1].$key -or
+        $preview.toolchains.$key -eq $stable.toolchains.$key) {
+        throw "Invalid channel selection for $key."
+    }
+}
+
 $resolvedWorkflow = [System.IO.Path]::GetFullPath($WorkflowPath)
 $workflowText = Get-Content -LiteralPath $resolvedWorkflow -Raw -Encoding UTF8
 $normalizedWorkflowText = $workflowText -replace "\r\n", "`n"
@@ -170,6 +184,21 @@ New-Item -ItemType Directory -Force -Path $tempRoot | Out-Null
 $tempWorkflow = Join-Path $tempRoot 'release-native-packages.yml'
 
 try {
+    foreach ($binding in 'needs.plan.outputs.android_platform_jar_sha256', 'Get-ReleaseManifest -SDLChannel $env:SDLChannel', 'artifacts/Preview/Android/SDL3Bridge.jar') {
+        $workflowText.Replace($binding, 'disabled') | Set-Content -LiteralPath $tempWorkflow
+        Assert-WorkflowValidationFails $binding {
+            & $validator -WorkflowPath $tempWorkflow -ManifestPath $ManifestPath *> $null
+        }
+    }
+    $badManifest = Join-Path $tempRoot 'bad-bridge.json'
+    foreach ($key in (Get-PreviewAndroidBridgePins).Keys) {
+        $data = Get-Content -LiteralPath $ManifestPath -Raw | ConvertFrom-Json
+        $data.preview.releases[-1].$key = $stable.toolchains.$key
+        $data | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath $badManifest
+        Assert-WorkflowValidationFails "Stable pin in Preview: $key" {
+            Get-ReleaseManifest -ManifestPath $badManifest -SDLChannel Preview
+        }
+    }
     $withoutSdk11 = $workflowText.Replace('11.0.x', '7.0.x')
     Set-Content -LiteralPath $tempWorkflow -Value $withoutSdk11 -Encoding UTF8
     Assert-WorkflowValidationFails -Description 'obsolete SDK matrix without .NET 11' -Action {

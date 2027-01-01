@@ -5,6 +5,14 @@ and later official SDL previews. The first tests expose gaps in the existing pip
 Each implementation change must update its release guide under `docs/documentation/release/`
 and enable the corresponding passing tests in CI.
 
+## Android bridge inputs
+
+Stable must keep API 35 and the tracked bridge. SDL 3.5.2 Preview must
+compile against API 36. The latest Preview reservation supplies the SDK
+level, platform archive URL and SHA-256, `android.jar` SHA-256 and bridge
+SHA-256 together. Reject a mismatched platform or bridge before packaging.
+Two builds from the pinned SDL commit must produce identical bytes.
+
 ## Select the API
 
 Keep one permanent wrapper branch, `main`. Use short-lived topic branches from current

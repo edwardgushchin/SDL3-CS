@@ -147,6 +147,7 @@ try {
     $data.preview.netRepository = $upstream
     Test-Selection 'SDL_net fork'
     $data.preview.netRepository = $fork
+    $bridge = $data.preview.releases[-1]
     $data.preview.releases = @()
     Test-Selection 'No Preview release'
     $entry = @{
@@ -160,6 +161,9 @@ try {
             SDL_net = 1
             SDL_mixer = 1
         }
+    }
+    foreach ($key in (Get-PreviewAndroidBridgePins).Keys) {
+        $entry[$key] = $bridge.$key
     }
     $data.preview.pins = @{ 'preview-3.5.2' = 'a' * 40 }
     $data.preview.releases = @($entry)
@@ -234,6 +238,9 @@ try {
         sourceRef = 'c' * 40
         number = 1
         revisions = $entry.revisions.Clone()
+    }
+    foreach ($key in (Get-PreviewAndroidBridgePins).Keys) {
+        $next[$key] = $bridge.$key
     }
     $data.preview.pins[$next.tag] = $next.sourceRef
     $data.preview.releases += $next
