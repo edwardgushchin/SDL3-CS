@@ -18,7 +18,6 @@
     <SDL3CSShadercrossVersion>3.0.0.16</SDL3CSShadercrossVersion>
   </PropertyGroup>
 
-  <!-- Test reservation from Test-PreviewVersions.Tests.ps1 until publication. -->
   <PropertyGroup Condition="'$(SDLChannel)' == 'Preview'">
     <SDL3CSVersion>3.5.2-preview.1</SDL3CSVersion>
     <SDL3CSImageVersion>3.4.10.12-preview.1</SDL3CSImageVersion>

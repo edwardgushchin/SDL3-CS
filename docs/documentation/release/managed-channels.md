@@ -153,15 +153,25 @@ pwsh -NoProfile -File .github/release-tools/Test-PreviewVersions.Tests.ps1
 ## Examples and Wiki
 
 Examples use Stable and a local wrapper by default. Android also uses the
-local bridge in this mode. Pass `-p:SDLChannel=Preview` to select the test
-versions from the reservation fixture. These packages require a test feed
-until publication. Every SDL package reference uses an exact NuGet range.
+local bridge in this mode. To use NuGet for both, pass
+`-p:SDL3CSExampleUseLocalWrapper=false` to `dotnet build`. Add
+`-p:SDLChannel=Preview` for [3.5.2-preview.1](https://github.com/edwardgushchin/SDL3-CS/releases/tag/v3.5.2-preview.1).
+Omit the channel on the next build to return to [Stable](https://www.nuget.org/packages/SDL3-CS/3.4.22).
+Both sets are available on NuGet.org. [Directory.Build.props](../../../SDL3-CS.Examples/Directory.Build.props)
+lists the exact versions for the wrapper, runtimes and individual add-ons.
 
-Pass `-p:SDL3CSExampleUseLocalWrapper=false` to consume packages for both
-the wrapper and the Android bridge. The example build script accepts
-`-SDLChannel Preview -UsePackages` and checks the selected packages in
-`obj/project.assets.json`. Run the isolated restore and build test without
-publishing packages or installing an Android workload.
+With the .NET 10 Android workload and Android SDK installed, run both
+package builds from the repository root. The script checks the resolved
+packages in each project's `obj/project.assets.json`. Add `-Scope Desktop`
+to skip Android.
+
+```powershell
+./.github/release-tools/Test-ExampleProjects.ps1 -UsePackages -SDLChannel Preview
+./.github/release-tools/Test-ExampleProjects.ps1 -UsePackages
+```
+
+The isolated restore and build test runs without publishing packages or
+installing an Android workload.
 
 ```powershell
 ./.github/release-tools/Test-ExampleProjects.Tests.ps1
