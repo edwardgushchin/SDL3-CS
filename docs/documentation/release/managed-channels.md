@@ -92,6 +92,13 @@ XML for the original SDL 3.6.0 availability text. The fixture exports no API
 from SDL3-CS. The final Stable build must preserve the hashes of the wrapper,
 its XML, the native core and the tracked Android bridge.
 
+The Android binding generator uses
+[`Transforms/Metadata.xml`](../../../SDL3-CS.NativePackages/SDL3-CS.Android/Transforms/Metadata.xml)
+to skip `SDLControllerManager.mDeviceListener`. SDL 3.5.2 declares this protected
+field with a package-private type. The Java listener stays in the JAR and
+the public methods `InitializeDeviceListener` and `ShutdownDeviceListener`
+remain available in C#. The Stable bridge has no such field.
+
 The Android project selects its local `SDL3Bridge.jar` for Stable and
 `artifacts/Preview/Android/SDL3Bridge.jar` for Preview. MSBuild checks the
 selected path without building an Android package. Supply a separately built
