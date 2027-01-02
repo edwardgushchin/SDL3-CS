@@ -13,6 +13,14 @@ foreach ($requiredPath in @($validator, $manifestPath, $jarPath)) {
     }
 }
 
+# Preview exposes a protected field whose Java type is package-private.
+$metadataPath = Join-Path (Split-Path $jarPath) 'Transforms/Metadata.xml'
+[xml]$metadata = Get-Content -LiteralPath $metadataPath -Raw
+$fieldPath = "/api/package[@name='org.libsdl.app']/class[@name='SDLControllerManager']/field[@name='mDeviceListener']"
+if ($fieldPath -cnotin $metadata.metadata.'remove-node'.path) {
+    throw 'Exclude only SDLControllerManager.mDeviceListener from the Android binding.'
+}
+
 function Assert-ValidationFails {
     param(
         [Parameter(Mandatory)][string] $Description,

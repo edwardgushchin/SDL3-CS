@@ -13,6 +13,10 @@ level, platform archive URL and SHA-256, `android.jar` SHA-256 and bridge
 SHA-256 together. Reject a mismatched platform or bridge before packaging.
 Two builds from the pinned SDL commit must produce identical bytes.
 
+The Android binding must omit the protected `SDLControllerManager.mDeviceListener`
+field whose type is package-private. Keep the public controller methods in both
+channels, including Preview's listener initialization and shutdown methods.
+
 ## Select the API
 
 Keep one permanent wrapper branch, `main`. Use short-lived topic branches from current
