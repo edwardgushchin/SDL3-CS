@@ -163,7 +163,8 @@ affect this comparison.
 ## Examples and Wiki
 
 Examples default to Stable and local wrapper projects. Explicit Preview uses
-the reservation fixture until publication. Pin each NuGet reference to its
+the published Preview package set. A build without a channel override must
+return to Stable even after a Preview build. Pin each NuGet reference to its
 exact version. Package mode must resolve the wrapper and Android bridge as
 packages and fail when only newer versions exist.
 
